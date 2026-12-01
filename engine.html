@@ -990,7 +990,9 @@ const prog = () => store.get('ayaProgress', { done: {} });
 const doneCount = () => Object.keys(prog().done).length;
 const isDone = (n) => !!prog().done[n];
 /* 一關一關照順序打開 */
-const unlocked = (n) => !!LEVELS[n] && (n === 1 || isDone(n - 1) || TEST);
+/* 測試用：從左上角選單打開「解鎖所有關卡」，不會改到過關進度 */
+const unlockAll = () => store.get('ayaUnlockAll', false);
+const unlocked = (n) => !!LEVELS[n] && (n === 1 || isDone(n - 1) || TEST || unlockAll());
 function show(id) {
   views.forEach((v) => $('#' + v).classList.toggle('hidden', v !== id));
   $('#lesson-top').classList.toggle('hidden', id === 'v-home');
@@ -1250,11 +1252,15 @@ $('#menu-btn').onclick = () => {
   const got = doneCount(), box = document.createElement('div');
   box.className = 'menu'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '說明與設定');
   box.innerHTML = `<div class="sheet"><h2>AI 小偵探</h2><ul><li>關卡一關一關打開，過了這一關，下一關才會解鎖。</li><li>第 14 關是最終魔王，要先完成前 13 關。</li><li>每過一關，阿芽就多長出一個零件。</li><li>進度只存在這台裝置（目前完成 ${got} / 14 關）。</li></ul>
-    ${got ? '<button class="btn ghost" data-r>清除進度，重新開始</button>' : ''}<button class="btn" data-x>關閉</button></div>`;
+    <button class="btn ghost" data-r>清除進度，重新開始</button><button class="btn ghost" data-u>${unlockAll() ? '關閉全部解鎖（測試用）' : '解鎖所有關卡（測試用）'}</button><button class="btn" data-x>關閉</button></div>`;
   document.body.appendChild(box);
   const close = () => box.remove();
   box.onclick = (e) => { if (e.target === box) close(); };
   box.querySelector('[data-x]').onclick = close;
+  box.querySelector('[data-u]').onclick = () => {
+    const on = !unlockAll(); store.set('ayaUnlockAll', on); close(); S.homeW = null; renderHome();
+    toast(on ? '已解鎖所有關卡（測試用）' : '已關閉全部解鎖，回到照順序打開');
+  };
   const r = box.querySelector('[data-r]');
   if (r) r.onclick = () => {
     if (!r.dataset.sure) { r.dataset.sure = '1'; r.textContent = '真的要清除嗎？再按一次'; return; }
