@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阿芽 14 階段預覽</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--blue:#1D3FE0;--yellow:#FFD23F;--green:#2F9E55;--orange:#FF6B2C;--bg:#F3F3F1;--ink:#15172A;--muted:#5A5E70;--lock:#E2E2DE}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:500 17px/1.55 "Huninn","Noto Sans TC","PingFang TC",sans-serif}
+@media(min-width:620px){body{background:#E4E4DF}.app{box-shadow:0 0 0 1px #D6D6D0,0 20px 60px rgba(21,23,42,.08)}}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+button:focus-visible,input:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.app{max-width:480px;min-height:100vh;margin:0 auto;background:var(--bg);padding:16px;display:flex;flex-direction:column;gap:12px}
+h1{margin:0;font-size:24px;font-weight:900}
+.sub{margin:0;color:var(--muted);font-size:15px}
+.frames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#fff;border-radius:999px;padding:5px}
+.frames button{min-height:44px;border-radius:999px;font-weight:900;font-size:15px}
+.frames button[aria-pressed=true]{background:var(--blue);color:#fff}
+.view{position:relative;border-radius:30px;overflow:hidden;transition:background .7s}
+.stage{position:relative;touch-action:pan-y}
+.stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+#f-home{background:var(--blue);padding:16px}
+#f-home .stage{height:210px;background:#2C4BE8;border-radius:24px;overflow:hidden}
+#f-done{background:var(--orange);height:250px;border-radius:30px}
+#f-done .stage{position:absolute;inset:0}
+#f-done.evo,#f-home.evo{background:#0B0D1A}
+#f-home.evo .stage{background:#0B0D1A}
+#f-talk{background:transparent;display:grid;grid-template-columns:116px minmax(0,1fr);gap:4px;align-items:center;overflow:visible}
+#f-talk .stage{height:116px}
+.say{background:#fff;border-radius:22px;padding:12px 15px;font-size:17px;font-weight:700;line-height:1.5;position:relative;min-height:72px;display:flex;align-items:center}
+.say:before{content:"";position:absolute;left:-10px;top:50%;margin-top:-10px;border:10px solid transparent;border-left:0;border-right-color:#fff}
+.cap{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:19px;font-weight:900;color:#fff;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.flash.go{animation:flash 1s ease-out}
+@keyframes flash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+.card{background:#fff;border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.info small{display:block;font-size:14px;font-weight:900;color:var(--blue)}
+.info b{font-size:22px;font-weight:900;line-height:1.3}
+.info p{margin:4px 0 0;font-size:15px;color:var(--muted);line-height:1.6}
+.slider{display:flex;align-items:center;gap:10px}
+.slider input{flex:1;accent-color:var(--blue);height:44px}
+.circle{width:48px;height:48px;border-radius:50%;background:var(--bg);display:grid;place-items:center;flex:none;font-weight:900;font-size:20px}
+.circle[disabled]{opacity:.35;cursor:default}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--blue);color:#fff;border-radius:999px;min-height:58px;padding:0 24px;font-size:19px;font-weight:900;width:100%}
+.btn[disabled]{background:var(--lock);color:var(--muted);cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--blue);border:3px solid var(--blue);min-height:50px;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:44px;padding:0 14px;border-radius:999px;background:var(--bg);font-weight:900;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--blue);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.grid button{border-radius:14px;background:var(--bg);padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:0;min-height:56px;font-size:11px;font-weight:700;line-height:1.25;color:var(--muted)}
+.grid button b{font-size:18px;color:var(--ink)}
+.grid button[aria-pressed=true]{background:var(--blue);color:#fff}.grid button[aria-pressed=true] b{color:#fff}
+.grid .ph{grid-column:1/-1;font-size:13px;font-weight:900;color:var(--muted);margin-top:4px}
+.label{font-size:15px;font-weight:900}
+.hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+  <div><h1>阿芽 14 階段預覽</h1><p class="sub">拖拉選階段，或按「播放進化」看那一關結束時的演出。阿芽可以拖曳轉動，點一下會跳。</p></div>
+  <div class="frames" role="group" aria-label="預覽畫面">
+    <button data-f="done" aria-pressed="true">完成畫面</button>
+    <button data-f="home" aria-pressed="false">首頁</button>
+    <button data-f="talk" aria-pressed="false">對話列</button>
+  </div>
+  <div class="view" id="f-done"><div class="stage" data-slot></div><div class="cap" id="cap-done"></div><div class="flash" id="flash-done"></div></div>
+  <div class="view hidden" id="f-home"><div class="stage" data-slot></div><div class="cap" id="cap-home" style="bottom:24px"></div><div class="flash" id="flash-home"></div></div>
+  <div class="view hidden" id="f-talk"><div class="stage" data-slot data-bg="light"></div><div class="say" id="say">嗨！我是阿芽。</div></div>
+
+  <section class="card">
+    <div class="info" aria-live="polite"><small id="i-k"></small><b id="i-part"></b><p id="i-why"></p></div>
+    <div class="slider">
+      <button class="circle" id="prev" aria-label="上一個階段">‹</button>
+      <input type="range" id="range" min="0" max="14" step="1" value="14" aria-label="階段">
+      <button class="circle" id="nextb" aria-label="下一個階段">›</button>
+    </div>
+    <button class="btn" id="play"></button>
+    <button class="btn ghost" id="playall">從晶片一路進化到完全體</button>
+  </section>
+
+  <section class="card">
+    <div class="label">表情</div>
+    <div class="chips" id="moods"></div>
+  </section>
+
+  <section class="card">
+    <div class="label">全部階段</div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+/*__AYA__*/
+
+const STAGES = [
+  ['開始', '晶片', '只有一片晶片，晶片上的小像素螢幕做表情。'],
+  ['第 1 關・AI 是找規律的高手', '螢幕臉', '醒來、有表情；晶片移到螢幕背後。'],
+  ['第 2 關・用例子教 AI', '雙手', '先裝在螢幕左右兩側（短手臂＋粉色小手），用來分類例子。'],
+  ['第 3 關・AI 怎麼看圖片', '鏡頭眼', '螢幕上方的小攝影機，用來看圖片。'],
+  ['第 4 關・把句子切成小積木', '鍵盤底座', '螢幕坐在鍵盤上，像一台電腦；彩色按鍵就是文字積木。'],
+  ['第 5 關・意思相近的詞住在一起', '天線', '裝在頭頂，連上詞語小鎮的地圖。'],
+  ['第 6 關・聊天機器人在玩接龍', '旋鈕耳朵', '螢幕兩側的圓旋鈕，調整「選哪個詞」的機率。第一階段完成：一台有臉的復古電腦。'],
+  ['第 7 關・把話說清楚', '身體＋喇叭', '長出身體，胸口是喇叭；鍵盤收進身體變成胸前按鍵；雙手移到肩膀。'],
+  ['第 8 關・AI 為什麼會誤導我們', '雙腳', '橘色圓頂腳，站穩了，先查證再走。'],
+  ['第 9 關・先翻書再回答', '書包', '背在背上，裝著資料卡和書。'],
+  ['第 10 關・幫手還是代勞者', '工具腰帶', '腰上的口袋插著畫筆和尺。'],
+  ['第 11 關・對每個人都公平', '彩色護目鏡', '戴在螢幕上方，用不同顏色看世界。'],
+  ['第 12 關・真的還是 AI 做的', '放大鏡', '拿在右手，仔細檢查是真的還是 AI 做的。'],
+  ['第 13 關・我是 AI 的老大', '盾牌徽章', '別在胸前。'],
+  ['第 14 關・打造我的 AI 分類機', '盆栽小芽＋披風', '頭上的盆栽長出小芽（「阿芽」名字的由來）＋披風，完全體！']
+];
+const MOODS = [['happy', '開心', '嗨！我是阿芽，你可以教我嗎？'], ['think', '想一想', '嗯……讓我想一想。'], ['learn', '學習中', '我正在學，努力記起來！'], ['yay', '學會了', '我學會了！謝謝你！'], ['huh', '有點困惑', '咦？我好像搞混了。']];
+
+let frame = 'done', cur = 14, busy = false, chain = null;
+const range = $('#range');
+function slotOf(f) { return $('#f-' + f + ' [data-slot]'); }
+function info(n) {
+  const [k, part, why] = STAGES[n];
+  $('#i-k').textContent = `Stage ${n}・${k}`; $('#i-part').textContent = part; $('#i-why').textContent = why;
+  $('#play').textContent = n === 0 ? '晶片是起點，沒有進化演出' : `播放進化（${n - 1} → ${n}）`;
+  $('#play').disabled = n === 0 || busy; $('#playall').disabled = busy;
+  $('#prev').disabled = n === 0 || busy; $('#nextb').disabled = n === 14 || busy; range.disabled = busy;
+  range.value = n;
+  document.querySelectorAll('#grid button').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.n === n));
+}
+function go(n) { if (busy) return; cur = n; Aya.setStage(n); Aya.mood('happy'); info(n); }
+range.oninput = () => go(+range.value);
+$('#prev').onclick = () => go(Math.max(0, cur - 1));
+$('#nextb').onclick = () => go(Math.min(14, cur + 1));
+
+function evolveTo(n, done) {
+  busy = true; cur = n; info(n);
+  const v = $('#f-' + frame), cap = $('#cap-' + frame), fl = $('#flash-' + frame);
+  const say = (t) => { if (cap) cap.textContent = t; else $('#say').textContent = t; };
+  say('咦？阿芽怎麼了？');
+  Aya.setStage(n - 1);
+  setTimeout(() => Aya.evolve({
+    from: n - 1, to: n,
+    dark: (on) => { v.classList.toggle('evo', on && frame !== 'talk'); if (on) say('阿芽要進化了！'); },
+    flash: () => { if (fl) { fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); } say(`阿芽長出「${STAGES[n][1]}」了！`); },
+    end: () => { busy = false; info(n); done && done(); }
+  }), 400);
+}
+$('#play').onclick = () => evolveTo(cur);
+$('#playall').onclick = () => {
+  if (busy) return;
+  let n = 1; Aya.setStage(0);
+  const step = () => { if (n > 14) { $('#playall').textContent = '從晶片一路進化到完全體'; return; } const k = n++; $('#playall').textContent = `一路進化中…（${k} / 14）`; evolveTo(k, () => setTimeout(step, 900)); };
+  step();
+};
+
+document.querySelectorAll('.frames button').forEach((b) => b.onclick = () => {
+  if (busy) return;
+  frame = b.dataset.f;
+  document.querySelectorAll('.frames button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  ['done', 'home', 'talk'].forEach((f) => $('#f-' + f).classList.toggle('hidden', f !== frame));
+  document.querySelectorAll('.cap').forEach((c) => { c.textContent = ''; });
+  Aya.mount(slotOf(frame));
+});
+
+$('#moods').innerHTML = MOODS.map(([id, t], i) => `<button data-m="${id}" aria-pressed="${i === 0}">${t}</button>`).join('');
+document.querySelectorAll('#moods button').forEach((b) => b.onclick = () => {
+  if (busy) return;
+  const m = MOODS.find((x) => x[0] === b.dataset.m);
+  Aya.mood(m[0]); $('#say').textContent = m[2];
+  document.querySelectorAll('#moods button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+});
+
+$('#grid').innerHTML = STAGES.map(([, part], n) => (n === 0 ? '<div class="ph">第一階段：螢幕頭的電腦（第 1–6 關）</div>' : n === 7 ? '<div class="ph">第二階段：長出身體、配上裝備（第 7–14 關）</div>' : '') + `<button data-n="${n}" aria-pressed="false"><b>${n}</b>${part}</button>`).join('');
+document.querySelectorAll('#grid button').forEach((b) => b.onclick = () => go(+b.dataset.n));
+
+Aya.mount(slotOf(frame));
+const q = new URLSearchParams(location.search);
+go(q.has('s') ? +q.get('s') : 14);
+window.__aya = { Aya, go, evolveTo, frame: (f) => document.querySelector(`.frames [data-f="${f}"]`).click() };
+}
+</script>
+</body>
+</html>
