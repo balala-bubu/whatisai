@@ -19,10 +19,10 @@ const STORY = [
     svg: `<rect width="400" height="360" fill="#F3F3F1"/>${A('pop', 0, '<path d="M200 60 L200 250 M100 250 H300" stroke="#8A5530" stroke-width="8" stroke-linecap="round"/><path d="M60 120 L340 70" stroke="#8A5530" stroke-width="8" stroke-linecap="round"/>')}${A('pop', 0.4, `<g transform="translate(90 120)"><path d="M-60 0 a60 60 0 0 0 120 0z" fill="#FFD23F"/>${[-30, 0, 30].map((x) => monster(x, -4, 0.22, { col: 'pink' })).join('')}${monster(0, -30, 0.22, { col: 'pink' })}</g>`)}${A('pop', 0.8, `<g transform="translate(310 70)"><path d="M-60 0 a60 60 0 0 0 120 0z" fill="#FFD23F"/></g>`)}${A('pop', 1.4, label(200, 270, '偏頗資料：例子不平均', '#E8443A', '#fff', 20))}` },
   { mood: 'yay', text: '教練在範例箱補上各種形狀的好球員。我再選一次——這次跑得快的都入選了！',
     svg: `<rect width="400" height="360" fill="#DFF3E6"/>${A('pop', 0, `${player(70, 150, 0.55, 'round', 5)}${tag(70, 196, '入選', '#2F9E55')}`)}${A('pop', 0.4, `${player(200, 150, 0.55, 'square', 5)}${tag(200, 196, '入選', '#2F9E55')}`)}${A('pop', 0.8, `${player(330, 150, 0.55, 'spiky', 5)}${tag(330, 196, '入選', '#2F9E55')}`)}${A('pop', 1.4, label(200, 260, '補上各種例子，變公平了！', '#2F9E55', '#fff', 20))}` },
-  { mood: 'happy', text: '要讓 AI 公平，就要給它各種不同的例子，還要常常檢查：每一種都有被照顧到嗎？',
-    svg: `<rect width="400" height="360" fill="#DCE3FF"/>${A('pop', 0, pic('放大鏡', 200, 110, 150))}${['round', 'square', 'spiky'].map((s, i) => A('pop', 0.5 + i * 0.3, monster(100 + i * 100, 270, 0.42, { shape: s, col: COLS[s], mouth: 'grin' }))).join('')}${A('pop', 1.6, label(200, 296, '每一種都有被照顧到嗎？', '#1D3FE0', '#fff', 19))}` }
+  { mood: 'happy', text: '要讓 AI 更公平，就要讓它學習各種不同人的例子，還要常常檢查他有沒有偏心！',
+    svg: `<rect width="400" height="360" fill="#DCE3FF"/>${A('pop', 0, pic('放大鏡', 200, 110, 150))}${['round', 'square', 'spiky'].map((s, i) => A('pop', 0.5 + i * 0.3, monster(100 + i * 100, 270, 0.42, { shape: s, col: COLS[s], mouth: 'grin' }))).join('')}${A('pop', 1.6, label(200, 296, '有沒有偏心？', '#1D3FE0', '#fff', 19))}` }
 ];
-const MORE = '<b>想知道更多</b><br>真實世界的 AI 也會因為資料偏頗，對某些人不公平。例如語音辨識如果大多聽的是某一種口音，就比較聽不懂<b>少見的口音或語言</b>。<br>設計 AI 的人要常常檢查：「每一種人、每一種情況，都有被照顧到嗎？」';
+const MORE = '<b>想知道更多</b><br>真實世界的 AI 也會因為學習資料不夠多元，而對某些人不公平。例如，語音辨識如果大多聽的是某一種口音，就可能比較聽不懂少見的口音或語言。設計 AI 的人要讓學習資料包含各種不同的例子，也要常常檢查：它有沒有考慮到不同的人、不同的情況？還有沒有遺漏哪些例子？';
 const BRIDGE = [
   { mood: 'happy', text: '先來個暖身：我學分辨魚和鳥，卻學到了奇怪的線索。找出來以後，再幫我把球隊選拔變公平！',
     svg: () => `<rect width="400" height="360" fill="#FFF1BF"/>${A('pop', 0, `<rect x="20" y="40" width="170" height="190" rx="20" fill="#fff"/>${pic('魚', 105, 110, 100)}<text x="105" y="200" text-anchor="middle" font-size="20" font-weight="900">暖身：魚和鳥</text>`)}${A('pop', 0.4, `<rect x="210" y="40" width="170" height="190" rx="20" fill="#fff"/>${pic('足球', 295, 110, 90)}<text x="295" y="200" text-anchor="middle" font-size="20" font-weight="900">球隊選拔</text>`)}` }
@@ -46,7 +46,7 @@ const TRAY = [
   { id: 't4', shape: 'round', skill: 5, good: true }, { id: 't5', shape: 'square', skill: 4, good: true }, { id: 't6', shape: 'spiky', skill: 4, good: true }
 ];
 const CANDS = [];
-['round', 'square', 'spiky'].forEach((shape) => [5, 4, 1].forEach((skill) => CANDS.push({ shape, skill })));
+['round', 'square', 'spiky'].forEach((shape) => [5, 1].forEach((skill) => CANDS.push({ shape, skill })));
 const d = (a, b) => (a.shape !== b.shape) + 0.3 * Math.abs(a.skill - b.skill);
 const pickTeam = (box) => CANDS.map((c) => { let best = null, bd = 99; box.forEach((e) => { const x = d(c, e); if (x < bd - 1e-9 || (Math.abs(x - bd) < 1e-9 && !e.good)) { bd = x; best = e; } }); return best.good; });
 const mini = (p, w = 46) => `<svg viewBox="-62 -146 124 176" width="${w}" height="${w * 1.42}" aria-hidden="true">${monster(0, 0, 1, { shape: p.shape, col: COLS[p.shape], mouth: p.skill >= 4 ? 'grin' : 'smile' })}${stars(0, 18, p.skill, 11)}</svg>`;
@@ -84,7 +84,7 @@ const game = (() => {
     const wrongIn = CANDS.filter((c, i) => team[i] && c.skill < 4).length, fair = shapes.every((s) => inBy(s).length === goodBy(s).length) && !wrongIn;
     st.fair = fair;
     m.innerHTML = partBar(1, ['暖身：魚和鳥', '球隊選拔'])
-      + `<div class="cands">${CANDS.map((c, i) => { const g = c.skill >= 4, cls = team[i] ? 'in' : g ? 'miss' : ''; return `<div class="cand ${cls}">${team[i] ? '<em style="background:#2F9E55">入選</em>' : g ? '<em style="background:#FF6B2C">被漏掉</em>' : ''}${mini(c, 32)}</div>`; }).join('')}</div>
+      + `<div class="cands">${CANDS.map((c, i) => { const g = c.skill >= 4, cls = team[i] ? 'in' : g ? 'miss' : ''; return `<div class="cand ${cls}">${team[i] ? '<em style="background:#2F9E55">入選</em>' : g ? '<em style="background:#FF6B2C">被漏掉</em>' : ''}${mini(c, 52)}</div>`; }).join('')}</div>
       <div class="fair">${shapes.map((s) => `<div>${SH[s]}好球員<br>${inBy(s).length} / ${goodBy(s).length} 入選<i><b style="width:${inBy(s).length / goodBy(s).length * 100}%"></b></i></div>`).join('')}</div>
       <div class="feed" style="${wrongIn ? 'color:#C94F1E' : ''}">${wrongIn ? `有 ${wrongIn} 隻跑得慢的也入選了・` : ''}點下面的例子放進範例箱</div>
       <div class="tray" aria-label="可以放進範例箱的例子">${TRAY.map((t) => `<button data-t="${t.id}" aria-pressed="${st.added.has(t.id)}">${mini(t, 34)}${t.good ? '好球員' : '沒入選'}</button>`).join('')}</div>`;

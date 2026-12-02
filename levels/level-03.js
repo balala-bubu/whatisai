@@ -32,7 +32,7 @@ const STORY = [
 ];
 const MORE = '<b>想知道更多</b><br>每個像素的顏色，在電腦裡其實是<b>一組數字</b>：紅色有多少、綠色有多少、藍色有多少。所以對 AI 來說，一張照片就是一大串數字！<br>現在有些 AI 可以同時<b>看圖、聽聲音、讀文字</b>，這叫「多模態」。<br>還有一件有趣的事：像素也不是越多越好。很多 AI 看照片之前，會先把照片<b>縮小</b>，只要形狀和顏色看得清楚就夠了，這樣算得比較快。';
 const BRIDGE = [
-  { mood: 'happy', text: '換你來考我！一張圖會一點一點露出像素，看誰先猜到。玩完再換你畫圖給我猜。',
+  { mood: 'happy', text: '換你來挑戰！圖片會從少少的像素慢慢變清楚，看看 AI 猜測的機率有什麼變化，選出正確答案！玩完再換你畫圖給我猜。',
     svg: () => `<rect width="400" height="360" fill="#FFF1BF"/>${A('pop', 0, `<rect x="100" y="24" width="200" height="200" rx="12" fill="#2A2D45"/>${pix(PICS.fish.rows.map((r, j) => [...r].map((c, i) => ((i * 7 + j * 11) % 5 < 2 ? c : '.')).join('')), 108, 32, 11.5, '#3C4060')}`)}${A('pop', 0.6, say2(110, 262, '我來猜！'))}${A('pop', 1.0, say2(290, 262, '我也要猜！'))}${A('pop', 1.4, label(200, 300, '比賽：誰先猜到？', '#1D3FE0', '#fff'))}` }
 ];
 
@@ -108,39 +108,44 @@ const game = (() => {
         <div class="card" style="padding:10px 14px"><div class="note" style="margin-bottom:4px">阿芽的把握度</div>${barsHTML(st.pct || toPct(revealScores(st.target, [])))}</div>`;
       m.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => pickReveal(G, b.dataset.k));
       const last = st.round === ROUNDS - 1;
-      G.setNext(st.over ? (last ? '換你畫圖給阿芽猜' : '下一張') : '猜到就點上面的答案', st.over, () => { if (last) { st.phase = 'draw'; st.n = 16; st.bits = Array(256).fill(0); st.guess = null; G.say('換你畫！在格子上畫太陽、魚、房子、愛心或樹，畫好按「阿芽猜猜看」。', 'think'); render(G); } else { st.round++; newRound(G); render(G); } });
+      G.setNext(st.over ? (last ? '換你畫圖給阿芽猜' : '下一張') : '猜到就點上面的答案', st.over, () => { if (last) { st.phase = 'draw'; st.n = 16; st.bits = Array(256).fill(0); st.guess = null; st.subject = null; st.color = 1; G.say('換你畫！先選你想畫什麼，再開始畫，最後讓我猜猜看。', 'think'); render(G); } else { st.round++; newRound(G); render(G); } });
       return;
     }
     const n = st.n;
+    if (!st.subject) {
+      m.innerHTML = partBar(1, ['猜圖比賽', '畫給阿芽猜'])
+        + `<div class="card" style="padding:12px 14px"><div class="note" style="margin-bottom:8px">第 1 步：選一個你想畫的東西</div><div class="g3" style="grid-template-columns:repeat(5,minmax(0,1fr));gap:5px">${KEYS.map((k) => `<button class="tile" data-sub="${k}" style="min-height:48px;font-size:16px">${PICS[k].n}</button>`).join('')}</div></div>`;
+      m.querySelectorAll('[data-sub]').forEach((b) => b.onclick = () => { st.subject = b.dataset.sub; G.say(`你選了「${PICS[st.subject].n}」！在格子上畫畫看，可以換顏色。畫好按「阿芽猜猜看」，我不會偷看答案喔！`, 'think'); render(G); });
+      G.setNext('先選要畫什麼', false, () => {});
+      return;
+    }
+    const COLORS = ['', '#5B9BFF', '#E8443A', '#2F9E55', '#FFD23F'], CN = ['', '藍', '紅', '綠', '黃'];
     m.innerHTML = partBar(1, ['猜圖比賽', '畫給阿芽猜'])
-      + `<div class="gamehead" style="font-size:15px"><span>${n}×${n} 格子</span><span style="flex:1"></span><button class="small" id="clr" style="min-height:40px;padding:4px 12px">擦掉重畫</button></div>
-      <div class="pgrid draw" id="pg" style="grid-template-columns:repeat(${n},1fr)">${st.bits.map((b, i) => `<i data-i="${i}" class="${b ? 'on' : ''}"></i>`).join('')}</div>
-      ${st.guess ? `<div class="card" style="padding:10px 14px">${barsHTML(st.guess, 2)}${st.asked ? '' : `<div class="note" style="margin:6px 0 4px">你畫的是什麼？</div><div class="chips">${KEYS.map((k) => `<button class="chip" data-real="${k}">${PICS[k].n}</button>`).join('')}</div>`}</div>`
+      + `<div class="gamehead" style="font-size:15px"><span>畫「${PICS[st.subject].n}」· ${n}×${n} 格子</span><span style="flex:1"></span><button class="small" id="clr" style="min-height:40px;padding:4px 12px">擦掉重畫</button></div>
+      <div style="display:flex;gap:6px;justify-content:center;margin:0 0 8px">${[1, 2, 3, 4].map((i) => `<button data-col="${i}" aria-label="${CN[i]}色" style="min-height:40px;min-width:48px;border-radius:12px;font-weight:900;font-size:15px;background:${COLORS[i]};color:${i === 4 ? '#15172A' : '#fff'};border:3px solid ${st.color === i ? '#15172A' : 'transparent'}">${CN[i]}</button>`).join('')}</div>
+      <div class="pgrid draw" id="pg" style="grid-template-columns:repeat(${n},1fr)">${st.bits.map((b, i) => `<i data-i="${i}" class="${b ? 'on' : ''}"${b ? ` style="background:${COLORS[b]}"` : ''}></i>`).join('')}</div>
+      ${st.guess ? `<div class="card" style="padding:10px 14px">${barsHTML(st.guess, 2)}</div>`
         : `<button class="btn ghost" id="guess">阿芽猜猜看</button>`}`;
+    m.querySelectorAll('[data-col]').forEach((b) => b.onclick = () => { st.color = +b.dataset.col; render(G); });
     const pg = m.querySelector('#pg'); let painting = false, val = 1;
-    const paint = (e) => { const el = document.elementFromPoint(e.clientX, e.clientY); if (el && el.parentNode === pg && el.dataset.i) { const i = +el.dataset.i; if (st.bits[i] !== val) { st.bits[i] = val; el.classList.toggle('on', !!val); } } };
-    pg.onpointerdown = (e) => { const el = e.target; if (!el.dataset.i) return; painting = true; val = st.bits[+el.dataset.i] ? 0 : 1; pg.setPointerCapture(e.pointerId); paint(e); if (st.guess) { st.guess = null; st.asked = false; render(G); } };
+    const paint = (e) => { const el = document.elementFromPoint(e.clientX, e.clientY); if (el && el.parentNode === pg && el.dataset.i) { const i = +el.dataset.i; if (st.bits[i] !== val) { st.bits[i] = val; el.classList.toggle('on', !!val); el.style.background = val ? COLORS[val] : ''; } } };
+    pg.onpointerdown = (e) => { const el = e.target; if (!el.dataset.i) return; painting = true; val = st.bits[+el.dataset.i] === st.color ? 0 : st.color; pg.setPointerCapture(e.pointerId); paint(e); if (st.guess) { st.guess = null; render(G); } };
     pg.onpointermove = (e) => { if (painting) paint(e); };
     pg.onpointerup = pg.onpointercancel = () => { painting = false; };
-    m.querySelector('#clr').onclick = () => { st.bits = Array(n * n).fill(0); st.guess = null; st.asked = false; render(G); };
+    m.querySelector('#clr').onclick = () => { st.bits = Array(n * n).fill(0); st.guess = null; render(G); };
     const gb = m.querySelector('#guess');
     if (gb) gb.onclick = () => {
       const cnt = st.bits.filter(Boolean).length;
       if (cnt < (n === 16 ? 12 : 5)) { G.say('格子還太空了，多畫幾格我才看得出來！', 'huh'); return; }
-      const sc = drawScores(n === 16 ? st.bits : (() => { const b = Array(256).fill(0); st.bits.forEach((v, i) => { if (v) { const x = (i % 8) * 2, y = Math.floor(i / 8) * 2; [0, 1].forEach((a) => [0, 1].forEach((c) => { b[(y + a) * 16 + x + c] = 1; })); } }); return b; })(), n);
-      st.guess = toPct(sc); st.asked = false;
-      const top = KEYS.slice().sort((a, b) => st.guess[b] - st.guess[a]);
-      G.say(`我猜是「${PICS[top[0]].n}」，把握度 ${st.guess[top[0]]}%。你畫的是什麼？`, 'think'); render(G);
-    };
-    m.querySelectorAll('[data-real]').forEach((b) => b.onclick = () => {
-      const real = b.dataset.real, top = KEYS.slice().sort((a, c) => st.guess[c] - st.guess[a])[0];
-      st.asked = true; st.done[n] = true; if (top === real) st.drawRight++;
-      const sure = st.guess[top];
-      if (n === 16) G.say(top === real ? `我猜對了！你畫的${PICS[real].n}，像素的形狀跟我學過的很像。現在按下面，把格子變成 8×8 再畫一次。` : `我猜錯了，原來是${PICS[real].n}！這些像素排起來，比較像我學過的${PICS[top].n}。按下面試試 8×8。`, top === real ? 'yay' : 'huh');
-      else G.say(top === real ? `這次也猜對了，不過格子變少，把握度只有 ${sure}%，很多圖看起來都差不多。` : `格子變少，細節不見了，我就猜錯了！像素越少，越容易猜錯。`, top === real ? 'happy' : 'huh');
+      const ink = st.bits.map((v) => (v ? 1 : 0)); const sc = drawScores(n === 16 ? ink : (() => { const b = Array(256).fill(0); ink.forEach((v, i) => { if (v) { const x = (i % 8) * 2, y = Math.floor(i / 8) * 2; [0, 1].forEach((a) => [0, 1].forEach((c) => { b[(y + a) * 16 + x + c] = 1; })); } }); return b; })(), n);
+      st.guess = toPct(sc);
+      const top = KEYS.slice().sort((a, b) => st.guess[b] - st.guess[a])[0], real = st.subject, sure = st.guess[top];
+      if (!st.done[n]) { st.done[n] = true; if (top === real) st.drawRight++; }
+      if (n === 16) G.say(top === real ? `我猜是「${PICS[top].n}」，把握度 ${sure}%，猜對了！你畫的${PICS[real].n}，像素的形狀跟我學過的很像。現在按下面，把格子變成 8×8 再畫一次。` : `我猜是「${PICS[top].n}」，把握度 ${sure}%，可是你畫的是${PICS[real].n}，我猜錯了！這些像素排起來，比較像我學過的${PICS[top].n}。按下面試試 8×8。`, top === real ? 'yay' : 'huh');
+      else G.say(top === real ? `這次也猜對了，不過格子變少，把握度只有 ${sure}%，很多圖看起來都差不多。` : `我猜是「${PICS[top].n}」，格子變少，細節不見了，我就猜錯了！像素越少，越容易猜錯。`, top === real ? 'happy' : 'huh');
       render(G);
-    });
-    if (n === 16) G.setNext(st.done[16] ? '把格子變成 8×8' : '畫好讓阿芽猜，再告訴它答案', !!st.done[16], () => { st.n = 8; st.bits = Array(64).fill(0); st.guess = null; st.asked = false; G.say('格子變大、變少了，只有 64 格。再畫一次同樣的東西，看我還猜不猜得出來！', 'think'); render(G); });
+    };
+    if (n === 16) G.setNext(st.done[16] ? '把格子變成 8×8' : '畫好後，讓阿芽猜猜看', !!st.done[16], () => { st.n = 8; st.bits = Array(64).fill(0); st.guess = null; G.say(`格子變大、變少了，只有 64 格。再畫一次同樣的「${PICS[st.subject].n}」看我還猜不猜得出來！`, 'think'); render(G); });
     else G.setNext(st.done[8] ? '去做小測驗' : '用 8×8 再畫一次', !!st.done[8], () => { stopT(); G.done(); });
   }
   return {
