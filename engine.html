@@ -1005,11 +1005,39 @@ function setSteps(n, task) {
   S.step = n; $('#task').textContent = task || '';
   $('#steps').innerHTML = STEPS.map((t, i) => `<div class="${i < n ? 'ok' : i === n ? 'now' : ''}"><i></i>${t}</div>`).join('');
 }
-function say(text, mood) { S.saying = text; $('#say').textContent = text; if (mood) Aya.mood(mood); }
+function say(text, mood) { S.saying = text; $('#say').textContent = text; if (mood) Aya.mood(mood); if (mood === 'yay') SFX.play('right'); else if (mood === 'huh') SFX.play('wrong'); }
+/* 遊戲區任何按鈕都有點擊聲（第一次互動同時喚醒音訊） */
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('#main button, #main .tile, #main .opt'); if (b && !b.disabled) SFX.play('pop'); }, true);
+/* ===== 音效（Web Audio 合成，不用音檔；全部關卡共用） ===== */
+const SFX = (() => {
+  let ctx = null;
+  const on = () => { try { return localStorage.getItem('sfxMute') !== '1'; } catch (e) { return true; } };
+  const ac = () => { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); } if (ctx.state === 'suspended') ctx.resume(); return ctx; };
+  function tone(f, t0, d, type = 'sine', v = 0.18, f2 = 0) {
+    const c = ac(); if (!c) return;
+    const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0;
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.03);
+  }
+  const seq = (notes, step, d, type, v) => notes.forEach((f, i) => tone(f, i * step, d, type, v));
+  const P = {
+    tap: () => tone(660, 0, 0.07, 'triangle', 0.1),
+    pop: () => tone(520, 0, 0.09, 'sine', 0.12, 900),
+    right: () => seq([659, 880, 1319], 0.085, 0.16, 'triangle', 0.2),
+    wrong: () => { tone(260, 0, 0.2, 'sawtooth', 0.1, 170); tone(200, 0.14, 0.26, 'sawtooth', 0.1, 120); },
+    think: () => seq([784, 988], 0.09, 0.1, 'sine', 0.1),
+    paint: () => tone(900 + Math.random() * 300, 0, 0.04, 'square', 0.04),
+    win: () => { seq([523, 659, 784, 1047], 0.11, 0.2, 'triangle', 0.2); tone(1319, 0.5, 0.5, 'triangle', 0.2); tone(784, 0.5, 0.5, 'sine', 0.12); },
+    evolve: () => { seq([392, 523, 659, 784, 1047, 1319], 0.09, 0.18, 'triangle', 0.18); tone(1568, 0.62, 0.7, 'triangle', 0.2); tone(1047, 0.62, 0.7, 'sine', 0.12); }
+  };
+  let lastPaint = 0;
+  return { play(n) { if (!on() || !P[n]) return; if (n === 'paint') { const now = performance.now(); if (now - lastPaint < 70) return; lastPaint = now; } try { P[n](); } catch (e) {} } };
+})();
 const nextBtn = $('#next');
 function setNext(label, enabled, fn) {
   nextBtn.innerHTML = label + ' <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  nextBtn.disabled = !enabled; nextBtn.onclick = enabled ? fn : null;
+  nextBtn.disabled = !enabled; nextBtn.onclick = enabled ? () => { SFX.play('tap'); fn(); } : null;
 }
 function toast(t, ms = 3800) { const el = $('#toast'); el.textContent = t; el.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add('hidden'), ms); }
 const lockSvg = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3" fill="#fff"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#fff" stroke-width="2.4"/></svg>';
@@ -1165,7 +1193,7 @@ function goBridge(i) {
 /* 玩遊戲：交給關卡自己的 game.start(G) */
 function goGame() {
   setSteps(1, S.L.tasks.game); show('v-lesson');
-  const G = { main: $('#main'), say, setNext, toast, done: goQuiz, $ };
+  const G = { main: $('#main'), say, setNext, toast, done: goQuiz, $, sfx: (n) => SFX.play(n) };
   S.L.game.start(G);
 }
 
@@ -1190,6 +1218,7 @@ function answer(i, b) {
 function finish() {
   const L = S.L, n = L.no, was = isDone(n), from = doneCount() - (was ? 1 : 0);
   setSteps(3, '阿芽要進化了！');
+  SFX.play('evolve');
   const P = prog(); P.done[n] = { firstTry: S.firstTry, at: Date.now() }; store.set('ayaProgress', P);
   Timer.levelDone();
   const [statL, statV] = L.game.stat ? L.game.stat() : ['完成遊戲', '✓'];
