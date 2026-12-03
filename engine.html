@@ -1333,7 +1333,7 @@ $('#menu-btn').onclick = () => {
   const got = doneCount(), box = document.createElement('div');
   box.className = 'menu'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '說明與設定');
   box.innerHTML = `<div class="sheet"><h2>AI 小偵探</h2><ul><li>關卡一關一關打開，過了這一關，下一關才會解鎖。</li><li>第 14 關是最終魔王，要先完成前 13 關。</li><li>每過一關，阿芽就多長出一個零件。</li><li>進度只存在這台裝置（目前完成 ${got} / 14 關）。</li></ul>
-    <button class="btn ghost" data-r>清除進度，重新開始</button><button class="btn ghost" data-u>${unlockAll() ? '關閉全部解鎖（測試用）' : '解鎖所有關卡（測試用）'}</button><button class="btn" data-x>關閉</button></div>`;
+    <a class="btn ghost" href="https://www.figma.com/make/3gKRuyUYOQPn4PLUgFYHPd/AI-%E5%AD%B8%E7%BF%92%E7%B8%BD%E8%A6%BD?code-node-id=0-6&p=f&t=Zj9gIWQ5AIJHlJID-0&fullscreen=1" target="_blank" rel="noopener" style="text-decoration:none;display:flex;align-items:center;justify-content:center">老師後台</a><button class="btn ghost" data-r>清除進度，重新開始</button><button class="btn ghost" data-u>${unlockAll() ? '關閉全部解鎖（測試用）' : '解鎖所有關卡（測試用）'}</button><button class="btn" data-x>關閉</button></div>`;
   document.body.appendChild(box);
   const close = () => box.remove();
   box.onclick = (e) => { if (e.target === box) close(); };
