@@ -8,8 +8,6 @@ const blkW = (t) => t.length * 26 + 22;
 const row = (x, y, parts, ids, gap = 8, anim = true) => { let cx = x; return parts.map((t, i) => { const s = blk(cx, y, t, i, ids ? ids[i] : null); cx += blkW(t) + gap; return anim ? A('pop', 0.3 + i * 0.25, s) : s; }).join(''); };
 const belt = (y) => `<rect x="0" y="${y}" width="400" height="26" fill="#5A5E70"/>${Array.from({ length: 9 }, (_, i) => `<circle cx="${22 + i * 46}" cy="${y + 13}" r="8" fill="#2A2D45"/>`).join('')}`;
 const cutter = (x, y) => `<g transform="translate(${x} ${y})"><rect x="-46" y="-80" width="92" height="70" rx="12" fill="#1D3FE0" stroke="#15172A" stroke-width="4"/><text y="-38" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">切割機</text><path d="M-14 -10 h28 l-14 34z" fill="#E2E2DE" stroke="#15172A" stroke-width="3" stroke-linejoin="round"/></g>`;
-/* 一種念法的小卡：上面是加了標點的句子，下面是意思 */
-const readCard = (y, sent, mean, color) => `<rect x="14" y="${y}" width="372" height="106" rx="14" fill="#fff" stroke="${color}" stroke-width="4"/><text x="200" y="${y + 40}" text-anchor="middle" font-size="24" font-weight="900" fill="#15172A">${sent}</text><rect x="100" y="${y + 56}" width="200" height="38" rx="19" fill="${color}"/><text x="200" y="${y + 82}" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">${mean}</text>`;
 
 const STORY = [
   { mood: 'happy', text: '今天的任務：幫我讀懂一句話！我走進「語言工廠」，看到一條長長的輸送帶，上面放著一句話。',
@@ -20,10 +18,11 @@ const STORY = [
     svg: `<rect width="400" height="360" fill="#FCDDEB"/>${row(24, 70, ['我', '喜歡', '吃', '蘋果'], [25, 1814, 203, 9527])}${A('pop', 1.6, '<path d="M60 180 h280" stroke="#15172A" stroke-width="4" stroke-dasharray="4 8" stroke-linecap="round"/>')}${A('pop', 1.9, `<text x="200" y="232" text-anchor="middle" font-size="28" font-weight="900" fill="#1D3FE0">25　1814　203　9527</text>`)}${A('pop', 2.3, label(200, 270, '阿芽看到的是號碼', '#1D3FE0', '#fff'))}` },
   { mood: 'yay', text: '「我／喜歡／吃／蘋果」，切成 4 塊，每塊的號碼我都認得。我讀懂了！',
     svg: `<rect width="400" height="360" fill="#F3F3F1"/>${row(24, 60, ['我', '喜歡', '吃', '蘋果'], [25, 1814, 203, 9527])}${A('pop', 1.5, chipSvg(200, 230, 0.6))}${A('pop', 1.8, label(200, 296, '切對了，讀懂了！', '#2F9E55', '#fff'))}` },
-  { mood: 'huh', text: '可是來了一句沒有標點的話：「沒有雞鴨也可以」。停在不同的地方，意思就完全不一樣！停在「雞鴨」後面，是說不吃肉也沒關係；停在「雞」後面，是說沒有雞就換鴨，還是要吃肉！',
-    svg: `<rect width="400" height="360" fill="#F3F3F1"/>${A('fly', 0, '<rect x="14" y="14" width="372" height="56" rx="12" fill="#fff" stroke="#15172A" stroke-width="3"/><text x="200" y="52" text-anchor="middle" font-size="26" font-weight="900">沒有雞鴨也可以</text>')}
-      ${A('pop', 0.8, readCard(90, '沒有雞鴨，也可以。', '不吃肉也沒關係', '#2F9E55'))}
-      ${A('pop', 1.6, readCard(212, '沒有雞，鴨也可以。', '還是要吃肉！', '#FF6B2C'))}` },
+  { mood: 'huh', text: '可是來了一句「今天是下雨天地面積水」。切的地方不一樣，唸出來的意思就差很多！',
+    svg: `<rect width="400" height="360" fill="#F3F3F1"/>${A('fly', 0, '<rect x="14" y="30" width="372" height="56" rx="12" fill="#fff" stroke="#15172A" stroke-width="3"/><text x="200" y="68" text-anchor="middle" font-size="25" font-weight="900">今天是下雨天地面積水</text>')}
+      ${A('pop', 0.8, '<text x="200" y="150" text-anchor="middle" font-size="24" font-weight="900" fill="#15172A">今天／是／下雨天／地面／積水</text>')}${A('pop', 0.8, '<text x="200" y="196" text-anchor="middle" font-size="17" font-weight="900" fill="#2F9E55">地上有一灘一灘的水</text>')}
+      ${A('pop', 1.6, '<text x="200" y="250" text-anchor="middle" font-size="24" font-weight="900" fill="#15172A">今天／是／下雨／天地／面積／水</text>')}${A('pop', 1.6, '<text x="200" y="296" text-anchor="middle" font-size="17" font-weight="900" fill="#FF6B2C">天地？面積？好奇怪！</text>')}
+      ${A('wig', 2.2, '<g transform="translate(360 300)"><circle r="24" fill="#FF6B2C" stroke="#15172A" stroke-width="3"/><text y="10" text-anchor="middle" font-size="30" font-weight="900" fill="#fff">?</text></g>')}` },
   { mood: 'happy', text: '人是看意思來斷句。可是我切積木的時候不看意思，只照我的「積木表」切：常見的字黏成一塊，少見的就拆開。這些小積木叫作「詞元」。',
     svg: `<rect width="400" height="360" fill="#DCE3FF"/><g font-size="20" font-weight="900" text-anchor="middle" fill="#15172A">
       ${A('pop', 0.1, '<rect x="14" y="40" width="110" height="150" rx="22" fill="#fff"/><text x="69" y="108" font-size="22">一句話</text><text x="69" y="172">讀進來</text>')}
@@ -36,7 +35,7 @@ const STORY = [
 const MORE = '<b>想知道更多</b><br>AI 切出來的積木，<b>不一定是我們認得的詞</b>，有時候一個詞被切成好幾塊，有時候好幾個字黏成一塊。<br>有些 AI 讀的大多是英文，積木表裡的中文積木比較少，所以同樣的意思，<b>中文要切成比英文更多塊</b>。積木越多，AI 要花的力氣和錢就越多，這對說中文的人有點不公平，叫作「符元不公平」。<br>遊戲裡的切割機是簡化版。真正的 AI 每一個的積木表都不一樣，切出來的塊數也不同。';
 const BRIDGE = [
   { mood: 'happy', text: '換你來操作切割機！在兩個字中間點一下，就會切一刀；再點一下，刀子就收起來。',
-    svg: () => `<rect width="400" height="360" fill="#FFF1BF"/>${cutter(200, 110)}${belt(210)}${A('pop', 0.3, `<rect x="40" y="150" width="320" height="58" rx="10" fill="#fff" stroke="#15172A" stroke-width="3"/>${[...'沒有雞鴨也可以'].map((c, i) => `<text x="${110 + i * 30}" y="188" text-anchor="middle" font-size="24" font-weight="900">${c}</text>`).join('')}`)}${A('pop', 0.9, '<path d="M155 140 v80" stroke="#FF6B2C" stroke-width="5" stroke-dasharray="6 6"/><circle cx="155" cy="140" r="10" fill="#FF6B2C"/>')}${A('pop', 1.3, label(200, 280, '點一下 = 切一刀', '#1D3FE0', '#fff'))}` }
+    svg: () => `<rect width="400" height="360" fill="#FFF1BF"/>${cutter(200, 110)}${belt(210)}${A('pop', 0.3, `<rect x="40" y="150" width="320" height="58" rx="10" fill="#fff" stroke="#15172A" stroke-width="3"/>${[...'今天是下雨天地面積水'].map((c, i) => `<text x="${64 + i * 30}" y="188" text-anchor="middle" font-size="24" font-weight="900">${c}</text>`).join('')}`)}${A('pop', 0.9, '<path d="M124 140 v80" stroke="#FF6B2C" stroke-width="5" stroke-dasharray="6 6"/><circle cx="124" cy="140" r="10" fill="#FF6B2C"/>')}${A('pop', 1.3, label(200, 280, '點一下 = 切一刀', '#1D3FE0', '#fff'))}` }
 ];
 
 /* ---- 小型斷詞器：從一小段文字算出常見的詞，再用「最長的先配」來切（真的在瀏覽器裡算） ---- */
@@ -54,13 +53,11 @@ const zhTok = (s) => [...s].flatMap((c) => (COMMON.has(c) ? [c] : [c + '¹', c +
 const EN = { 'I like kittens.': ['I', ' like', ' kit', 'tens', '.'], 'The weather is nice today.': ['The', ' weather', ' is', ' nice', ' today', '.'] };
 const PAIRS = [['我喜歡小貓。', 'I like kittens.'], ['今天天氣很好。', 'The weather is nice today.']];
 
-/* 0沒 1有 2雞 3鴨 4也 5可 6以；數字＝在第幾個字後面切 */
 const READ = {
-  A: { cuts: ['3', '1,3'], parts: ['沒有雞鴨', '也可以'], say: '「沒有雞鴨，也可以。」客人說：沒有肉也沒關係，吃青菜就好！' },
-  B: { cuts: ['2', '1,2'], parts: ['沒有雞', '鴨也可以'], say: '「沒有雞，鴨也可以。」客人說：沒有雞的話，換鴨也行，還是要吃肉！' }
+  A: { cuts: ['1,2,5,7'], parts: ['今天', '是', '下雨天', '地面', '積水'], say: '「今天／是／下雨天／地面／積水」，下雨了，地上積了好多水！' },
+  B: { cuts: ['1,2,4,6,8'], parts: ['今天', '是', '下雨', '天地', '面積', '水'], say: '「今天／是／下雨／天地／面積／水」，天地？面積？字都一樣，意思卻變得好奇怪！' }
 };
-const MEAN = { A: '不吃肉也可以', B: '還是要吃肉' };
-const S1 = '沒有雞鴨也可以';
+const S1 = '今天是下雨天地面積水';
 const SENTS = ['我喜歡吃草莓蛋糕', '小朋友去動物園看長頸鹿'];
 
 document.head.insertAdjacentHTML('beforeend', `<style>
@@ -80,12 +77,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 const blocksHTML = (parts, ids, diff, mini) => `<div class="blocks ${mini ? 'mini' : ''}">${parts.map((t, i) => `<span class="${diff && diff.has(i) ? 'diff' : ''}" style="background:${BC[i % BC.length]}">${ICONS[t] ? picon(t, mini ? 26 : 32) : ''}${t.replace(/[¹²]/, '')}${t.match(/[¹²]/) ? `<small>${t.endsWith('¹') ? '前半' : '後半'}</small>` : ids ? `<small>#${ids[i]}</small>` : ''}</span>`).join('')}</div>`;
 const split = (s, cuts) => { const out = []; let a = 0; [...cuts].sort((x, y) => x - y).forEach((c) => { out.push(s.slice(a, c + 1)); a = c + 1; }); out.push(s.slice(a)); return out; };
 
-/* 第一部分的小劇場：客人在餐桌前；切對了就演出那個意思（A 盤子裡是青菜，B 盤子裡是雞腿） */
-const veg = (x, y) => `<g transform="translate(${x} ${y})"><circle cx="-12" cy="-6" r="12" fill="#2F9E55"/><circle cx="10" cy="-8" r="13" fill="#5CC46F"/><circle cx="0" cy="-16" r="11" fill="#7EE2A8"/><path d="M-4 -2 v-12 M6 -4 v-10" stroke="#1F7A40" stroke-width="3" stroke-linecap="round"/></g>`;
-const leg = (x, y) => `<g transform="translate(${x} ${y}) rotate(-20)"><ellipse cx="-6" cy="-10" rx="20" ry="15" fill="#C9592A"/><ellipse cx="-10" cy="-14" rx="8" ry="5" fill="#E8853F"/><rect x="10" y="-14" width="20" height="8" rx="4" fill="#FFF1BF" stroke="#15172A" stroke-width="2"/><circle cx="31" cy="-14" r="5" fill="#FFF1BF" stroke="#15172A" stroke-width="2"/><circle cx="31" cy="-6" r="5" fill="#FFF1BF" stroke="#15172A" stroke-width="2"/></g>`;
-const scene0 = (k) => `<svg viewBox="0 0 360 120" role="img" aria-label="${k === 'A' ? '客人說吃青菜就好' : k === 'B' ? '客人說還是要吃肉' : '客人坐在餐桌前'}"><rect width="360" height="120" fill="${k === 'A' ? '#DFF3E6' : k === 'B' ? '#FFE3D0' : '#FFF1BF'}"/><rect x="0" y="96" width="360" height="24" fill="#A0582A"/>${pic('客人', 70, 66, 64)}
-  <ellipse cx="210" cy="94" rx="56" ry="12" fill="#fff" stroke="#15172A" stroke-width="3"/>${k === 'A' ? veg(210, 92) : k === 'B' ? leg(206, 92) : '<text x="210" y="82" text-anchor="middle" font-size="34" font-weight="900" fill="#FF6B2C">?</text>'}
-  ${k ? `<rect x="268" y="16" width="84" height="40" rx="14" fill="#fff" stroke="#15172A" stroke-width="3"/><text x="310" y="43" text-anchor="middle" font-size="16" font-weight="900" fill="${k === 'A' ? '#2F9E55' : '#FF6B2C'}">${k === 'A' ? '青菜就好' : '要吃肉！'}</text>` : ''}</svg>`;
+/* 第一部分的小劇場：下雨天、主人家、客人；切對了就演出那個意思 */
+const scene0 = (k) => `<svg viewBox="0 0 360 120" role="img" aria-label="${k === 'A' ? '下雨天，地上積了水' : k === 'B' ? '切錯了，意思變奇怪' : '下雨天'}"><rect width="360" height="120" fill="${k ? '#DCE3FF' : '#C9D3F5'}"/>${pic('下雨', 50, 34, 60)}${pic('下雨', 300, 30, 50)}<path d="M0 108 h360" stroke="#8FA0D8" stroke-width="6"/>${pic('房子', 150, 70, 84)}
+  ${k === 'A' ? '<ellipse cx="80" cy="110" rx="40" ry="6" fill="#6F8FE8"/><ellipse cx="250" cy="110" rx="55" ry="7" fill="#6F8FE8"/>' : k === 'B' ? '<text x="250" y="80" font-size="40" font-weight="900" fill="#FF6B2C">?!</text>' : ''}</svg>`;
 const SENT_PIC = [['草莓', '蛋糕'], ['大象', '長頸鹿']], PAIR_PIC = ['貓', '太陽'];
 const game = (() => {
   let st;
@@ -101,15 +95,15 @@ const game = (() => {
         ${cutUI(S1, st.cuts)}
         <div class="card" style="padding:10px">${blocksHTML(split(S1, st.cuts), null, null, true)}</div>
         <button class="btn ghost" id="readit">唸唸看，是什麼意思？</button>
-        <div class="chips" style="justify-content:center">${['A', 'B'].map((k) => `<span class="chip ${st.found.has(k) ? 'ok' : ''}">${st.found.has(k) ? '✓ ' + MEAN[k] : '？ 還沒找到'}</span>`).join('')}</div>`;
+        <div class="chips" style="justify-content:center">${['A', 'B'].map((k) => `<span class="chip ${st.found.has(k) ? 'ok' : ''}">${st.found.has(k) ? '✓ ' + (k === 'A' ? '地面積水' : '天地、面積') : '？ 還沒找到'}</span>`).join('')}</div>`;
       bindGaps(G);
       m.querySelector('#readit').onclick = () => {
         const key = [...st.cuts].sort((a, b) => a - b).join(','), hit = ['A', 'B'].find((k) => READ[k].cuts.includes(key));
         st.tries++;
         st.last = hit || null;
-        if (hit) { const isNew = !st.found.has(hit); st.found.add(hit); G.say(READ[hit].say + (st.found.size < 2 ? '　換個地方切，找找另一個意思！' : '　同一句話，停的地方不同，意思就相反了！人是看意思來斷句的，等一下看看我切積木，跟你有什麼不一樣。'), isNew ? 'yay' : 'happy'); }
+        if (hit) { const isNew = !st.found.has(hit); st.found.add(hit); G.say(READ[hit].say + (st.found.size < 2 ? '　換個地方切，找找另一個意思！' : '　同一句話，停的地方不同，意思就差很多！人是看意思來斷句的，等一下看看我切積木，跟你有什麼不一樣。'), isNew ? 'yay' : 'happy'); }
         else if (!st.cuts.size) G.say('一刀都還沒切喔！在字和字中間點一下。', 'huh');
-        else G.say(st.tries >= 3 ? `這樣切念起來怪怪的。提示：${st.found.has('A') ? '只切一刀，切在「雞」後面試試。' : '只切一刀，切在「雞鴨」後面試試。'}` : '這樣切念起來怪怪的，意思不太通。再換個地方切切看！', 'huh');
+        else G.say(st.tries >= 3 ? `這樣切念起來怪怪的。提示：${st.found.has('A') ? "把「下雨天」切開，切成「下雨」和「天地」試試。" : "照詞來切：今天／是／下雨天／地面／積水。"}` : '這樣切念起來怪怪的，意思不太通。再換個地方切切看！', 'huh');
         render(G);
       };
       G.setNext(st.found.size === 2 ? '下一部分：比比看' : `還有 ${2 - st.found.size} 個意思沒找到`, st.found.size === 2, () => { st.part = 1; st.si = 0; st.cuts = new Set(); st.shown = false; G.say('現在換你斷詞：把句子切成一個一個「詞」，再看看我是怎麼切的。', 'think'); render(G); });
@@ -159,7 +153,7 @@ const game = (() => {
     G.setNext(ok ? (last ? '去做小測驗' : '下一組') : '數一數，選一個答案', ok, () => { if (last) G.done(); else { st.pi++; st.ans = null; G.say('再比一組！', 'think'); render(G); } });
   }
   return {
-    start(G) { st = { part: 0, cuts: new Set(), found: new Set(), tries: 0, zhMore: 0 }; G.say('點字和字中間切一刀，切好按「唸唸看」。找出兩種不一樣的意思！', 'think'); render(G); },
+    start(G) { st = { part: 0, cuts: new Set(), found: new Set(), tries: 0, zhMore: 0 }; G.say('點字和字中間切一刀，切好按「唸唸看」。找出兩種不一樣的切法！', 'think'); render(G); },
     stat() { return ['找到的意思', `${st ? st.found.size : 0} / 2`]; }
   };
 })();
