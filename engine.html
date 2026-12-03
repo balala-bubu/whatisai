@@ -213,7 +213,7 @@ h1,h2{margin:0;font-weight:900}
 .testbar{position:fixed;right:8px;top:8px;z-index:40;background:#fff;border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:4px;font-size:13px;box-shadow:0 4px 18px rgba(0,0,0,.15)}
 .testbar button{background:var(--bg);border-radius:10px;padding:5px 8px;font-size:13px;font-weight:700}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.tabpane{display:flex;flex-direction:column;gap:12px}#v-home{padding-bottom:78px}
+.tabpane{display:flex;flex-direction:column;gap:12px}#v-home{padding-bottom:78px;overflow-x:clip}
 .bnav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:480px;display:flex;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -4px 16px rgba(21,23,42,.08);z-index:30;padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
 .bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:14px;font-weight:700;color:var(--muted);background:none;border:0;border-radius:14px}
 .bnav button.on{color:var(--blue);background:#EEF1FF}
@@ -226,14 +226,14 @@ h1,h2{margin:0;font-weight:900}
 .me-tag{font-size:13px;padding:3px 10px;border-radius:99px;background:#DFF5E6;color:var(--green);font-weight:700}
 .me-note{font-size:13px;color:var(--muted);text-align:center}
 .pf-out{min-height:50px;border-radius:16px;border:2px solid var(--ink);background:#fff;font:inherit;font-weight:800;font-size:17px;color:var(--ink);transition:transform .12s}.pf-out:active{transform:scale(.96)}
-.bnav{isolation:isolate}.bnav .me-pill{position:absolute;top:6px;bottom:calc(6px + env(safe-area-inset-bottom));left:10px;width:calc(50% - 10px);border-radius:14px;background:#EEF1FF;z-index:-1;transition:transform .38s cubic-bezier(.34,1.56,.64,1)}
+.bnav{isolation:isolate;overflow:hidden}.bnav .me-pill{position:absolute;top:6px;bottom:calc(6px + env(safe-area-inset-bottom));left:10px;width:calc(50% - 10px);border-radius:14px;background:#EEF1FF;z-index:-1;transition:transform .5s cubic-bezier(.22,1,.36,1)}
 .bnav[data-on=profile] .me-pill{transform:translateX(100%)}
-.bnav button{background:none!important;transition:color .25s,transform .12s}.bnav button:active{transform:scale(.9)}
-.bnav button.on svg{animation:nbounce .45s cubic-bezier(.34,1.56,.64,1)}
-@keyframes nbounce{0%{transform:translateY(0) scale(1)}40%{transform:translateY(-6px) scale(1.18)}100%{transform:none}}
-.tabpane.in-r{animation:pin-r .32s ease-out}.tabpane.in-l{animation:pin-l .32s ease-out}
-@keyframes pin-r{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
-@keyframes pin-l{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.bnav button{background:none!important;transition:color .35s ease,transform .2s ease}.bnav button:active{transform:scale(.96)}
+.bnav button.on svg{animation:nbounce .5s cubic-bezier(.22,1,.36,1)}
+@keyframes nbounce{0%{transform:translateY(0) scale(1)}45%{transform:translateY(-3px) scale(1.08)}100%{transform:none}}
+.tabpane.in-r{animation:pin-r .45s cubic-bezier(.22,1,.36,1)}.tabpane.in-l{animation:pin-l .45s cubic-bezier(.22,1,.36,1)}
+@keyframes pin-r{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+@keyframes pin-l{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
