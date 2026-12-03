@@ -234,6 +234,14 @@ h1,h2{margin:0;font-weight:900}
 .tabpane.in-r{animation:pin-r .45s cubic-bezier(.22,1,.36,1)}.tabpane.in-l{animation:pin-l .45s cubic-bezier(.22,1,.36,1)}
 @keyframes pin-r{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
 @keyframes pin-l{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+.me-pf{border:1px solid #E4E4DF}
+.me-head{display:flex;align-items:center;gap:14px}
+.me-av{width:60px;height:60px;border-radius:50%;background:#E3E7FF;color:var(--blue);display:grid;place-items:center;font-size:22px;font-weight:900;flex:none;margin:0}
+.me-nm{display:block;font-size:20px;font-weight:900}.me-sub{font-size:14px;color:var(--muted)}
+.me-box{background:var(--bg);border-radius:18px;padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.me-k{display:block;font-size:13px;color:var(--muted)}.me-v{font-size:18px}
+.me-bar{height:12px;border-radius:6px;background:#E4E4DF;overflow:hidden}.me-bar i{display:block;height:100%;border-radius:6px;background:var(--blue)}
+.me-tag{display:inline-block;margin-top:4px;font-size:14px;padding:4px 12px;border-radius:99px;background:#DFF5E6;color:var(--green);font-weight:800}
 </style>
 </head>
 <body>
@@ -261,15 +269,15 @@ h1,h2{margin:0;font-weight:900}
 <div class="tabpane hidden" id="tab-profile">
   <h1 style="font-size:26px">你好，林子晴</h1>
   <div class="me-pf">
-    <div class="me-av" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4" fill="#fff" stroke="#15172A" stroke-width="1.6"/><path d="M5 21c1-4 3.5-6 7-6s6 2 7 6" fill="#1D3FE0" stroke="#15172A" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 6h10l-1-3H8z" fill="#15172A"/></svg></div>
-    <div class="me-r"><span>名稱</span><b>林子晴</b></div>
-    <div class="me-r"><span>班級</span><b>五年三班</b></div>
+    <div class="me-head"><div class="me-av">林</div><div style="flex:1"><b class="me-nm">林子晴</b><span class="me-sub">三年甲班</span></div><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="#B4B6C0" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div class="me-box"><div><span class="me-k">本週學習時間</span><b class="me-v">4 小時 35 分</b></div><div><span class="me-k">學習狀態</span><span class="me-tag">進度正常</span></div></div>
+    <div class="me-r" style="border:0;padding:4px 0 0"><b>闖關完成率</b><b style="color:var(--blue)">50%</b></div>
+    <div class="me-bar"><i style="width:50%"></i></div>
+    <p class="me-k" style="margin:2px 0 0">目前到第 7 關，共 14 關</p>
+    <div class="me-r"><div><span class="me-k">最近學習活動</span><b style="display:block">把話說清楚</b></div><span class="me-k">今天 10:24</span></div>
   </div>
   <div class="me-pf">
-    <div class="me-r" style="border:0"><span>學習進度</span><b>第 7 關 / 共 14 關（一半囉）</b></div>
-    <div class="me-bar"><i style="width:50%"></i></div>
-    <div class="me-r"><span>本週使用時間</span><b>4 小時 35 分鐘</b></div>
-    <div class="me-r"><span>登入狀態</span><span class="me-tag">已登入</span></div>
+    <div class="me-r" style="border:0;padding:0"><b>登入狀態</b><span class="me-tag">已登入</span></div>
     <button id="pf-logout" class="pf-out">登出</button>
     <p class="me-note">登出需要家長同意喔！</p>
   </div>
