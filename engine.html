@@ -213,6 +213,18 @@ h1,h2{margin:0;font-weight:900}
 .testbar{position:fixed;right:8px;top:8px;z-index:40;background:#fff;border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:4px;font-size:13px;box-shadow:0 4px 18px rgba(0,0,0,.15)}
 .testbar button{background:var(--bg);border-radius:10px;padding:5px 8px;font-size:13px;font-weight:700}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tabpane{display:flex;flex-direction:column;gap:12px}#v-home{padding-bottom:78px}
+.bnav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:480px;display:flex;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -4px 16px rgba(21,23,42,.08);z-index:30;padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:14px;font-weight:700;color:var(--muted);background:none;border:0;border-radius:14px}
+.bnav button.on{color:var(--blue);background:#EEF1FF}
+.pf{background:#fff;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.pf .av{width:72px;height:72px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;font-size:34px;margin:0 auto}
+.pf label{font-size:14px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.pf input{font:inherit;padding:10px 12px;border-radius:12px;border:2px solid var(--lock);background:var(--bg)}
+.pf .r{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px dashed var(--lock)}
+.pf .bar{height:10px;border-radius:5px;background:var(--lock);overflow:hidden}.pf .bar i{display:block;height:100%;width:40%;background:var(--green)}
+.pf .tag{font-size:13px;padding:3px 10px;border-radius:99px;background:#DFF5E6;color:var(--green);font-weight:700}
+.pf .note{font-size:13px;color:var(--muted);text-align:center}
 </style>
 </head>
 <body>
@@ -220,6 +232,7 @@ h1,h2{margin:0;font-weight:900}
 
 <!-- 首頁 -->
 <section id="v-home" style="display:flex;flex-direction:column;gap:12px">
+<div class="tabpane" id="tab-levels">
   <button class="brand" id="menu-btn" aria-label="AI 小偵探：說明與設定"><b><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="#7EE2A8"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></b>AI 小偵探</button>
   <div class="prog" id="prog" aria-label="阿芽組裝進度"></div>
   <div class="hero" id="hero">
@@ -234,6 +247,29 @@ h1,h2{margin:0;font-weight:900}
     <button class="btn go" id="go"></button>
     <button class="btn line hidden" id="home-cert" style="min-height:52px;font-size:18px">看我的結業證書</button>
   </div>
+</div>
+</div>
+<!-- 個人頁面（原型，未實裝） -->
+<div class="tabpane hidden" id="tab-profile">
+  <h1 style="font-size:24px">我的頁面</h1>
+  <div class="pf">
+    <div class="av" aria-hidden="true">🕵️</div>
+    <label>名稱<input placeholder="例如：小明" value="小偵探"></label>
+    <label>幾年幾班<input placeholder="例如：五年三班" value="五年三班"></label>
+  </div>
+  <div class="pf">
+    <div class="r" style="border:0"><span>學習進度</span><b>第 3 關 / 共 15 關</b></div>
+    <div class="bar"><i></i></div>
+    <div class="r"><span>總使用時間</span><b>2 小時 15 分</b></div>
+    <div class="r"><span>登入狀態</span><span class="tag">已登入</span></div>
+    <button class="btn line" id="pf-logout" style="min-height:50px">登出</button>
+    <p class="note">登出需要家長同意喔！</p>
+  </div>
+</div>
+<nav class="bnav" aria-label="主選單">
+  <button class="on" data-tab="levels"><span style="font-size:22px">🗺️</span>關卡</button>
+  <button data-tab="profile"><span style="font-size:22px">🙂</span>個人</button>
+</nav>
 </section>
 
 <!-- 課程頁上方 -->
@@ -1348,6 +1384,10 @@ if (location.hash === '#test') { $('#testbar').classList.remove('hidden'); $('#t
 renderHome();
 Timer.locked();
 }
+</script>
+<script>
+document.querySelectorAll('.bnav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.bnav button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('tab-levels').classList.toggle('hidden',b.dataset.tab!=='levels');document.getElementById('tab-profile').classList.toggle('hidden',b.dataset.tab!=='profile');scrollTo(0,0)});
+document.getElementById('pf-logout').onclick=()=>{const c=prompt('請家長輸入同意碼才能登出（原型示範，任意輸入即可）');if(c)alert('（原型）家長已同意，之後這裡會真的登出')};
 </script>
 </body>
 </html>
