@@ -403,7 +403,8 @@ const Saga = (() => {
     return g;
   }
   /* ===== 亂碼魔王：巨大機器人（照首頁魔王島上的小魔王放大：紫色機身、黑螢幕臉、紅眼睛、黃色角）
-     身上每個零件都是一種「壞用法」，最終章會被阿芽的道具一個一個拆掉，最後只剩一顆邪惡晶片 ===== */
+     身上每個零件都是一種「壞用法」，最終章會被阿芽的道具一個一個拆掉，最後只剩一顆晶片。
+     動機（小學生版）：它很孤單，想要大家注意它、跟它做朋友，卻用錯了方法。 ===== */
   const EVIL = 0x4B2E6B;
   function evilChip() {
     const g = new T.Group();
@@ -414,11 +415,16 @@ const Saga = (() => {
       if (s === 2) { p.position.set(-0.92, off, 0); p.rotation.z = Math.PI / 2; } if (s === 3) { p.position.set(0.92, off, 0); p.rotation.z = Math.PI / 2; }
     }
     const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d');
-    const d = (a, b, w = 1, h = 1, col = '#FF2E4D') => { x.fillStyle = col; x.fillRect(a * 2, b * 2, w * 2, h * 2); };
-    x.fillStyle = '#1A0820'; x.fillRect(0, 0, 32, 32);
-    d(2, 4); d(3, 5); d(4, 6, 2); d(13, 4); d(12, 5); d(10, 6, 2); d(3, 8, 3, 2); d(10, 8, 3, 2);
-    for (let i = 0; i < 9; i++) d(3 + i, 12 - (i % 2));
     const t = new T.CanvasTexture(c); t.magFilter = t.minFilter = T.NearestFilter; t.colorSpace = T.SRGBColorSpace;
+    /* 晶片的臉：angry＝搗蛋時的紅色怒臉；happy＝重新學習後的綠色笑臉 */
+    g.userData.face = (m) => {
+      const col = m === 'happy' ? MINT : '#FF2E4D', d = (a, b, w = 1, h = 1, k = col) => { x.fillStyle = k; x.fillRect(a * 2, b * 2, w * 2, h * 2); };
+      x.fillStyle = '#1A0820'; x.fillRect(0, 0, 32, 32);
+      if (m === 'happy') { d(3, 7); d(4, 6); d(5, 7); d(10, 7); d(11, 6); d(12, 7); d(2, 9, 2, 1, PINK); d(12, 9, 2, 1, PINK); d(5, 10); d(6, 11, 4); d(10, 10); }
+      else { d(2, 4); d(3, 5); d(4, 6, 2); d(13, 4); d(12, 5); d(10, 6, 2); d(3, 8, 3, 2); d(10, 8, 3, 2); for (let i = 0; i < 9; i++) d(3 + i, 12 - (i % 2)); }
+      t.needsUpdate = true;
+    };
+    g.userData.face('angry');
     add(g, new T.PlaneGeometry(1.2, 1.2), basic(0xffffff, { map: t, fog: false }), 0, 0, 0.17);
     return g;
   }
@@ -474,7 +480,7 @@ const Saga = (() => {
     const pen = new T.Group(); pen.position.set(0, -2.5, 0.3); pen.rotation.x = -0.9; penArm.add(pen);
     add(pen, new T.CylinderGeometry(0.22, 0.22, 2.2, 6), C.yellow); add(pen, new T.CylinderGeometry(0.23, 0.23, 0.35, 6), C.pink, 0, 1.25, 0);
     add(pen, new T.ConeGeometry(0.22, 0.5, 6), 0xF2D2A9, 0, -1.35, 0).rotation.x = Math.PI;
-    // 核心：邪惡晶片（最後才露出來）
+    // 核心：孤單的小晶片（最後才露出來）
     const core = P.core = evilChip(); core.position.set(0, 3.9, 0.2); core.visible = false; B.add(core);
     P.label = label('亂碼魔王', '#7A0B5A', '#fff', 1.5); P.label.position.y = 10.9; B.add(P.label);
     P.orig = [legs, body, head, visor, ant, mega, proj, claw, hand, penArm, core].map((o) => [o, o.parent, o.position.clone(), o.quaternion.clone(), o.scale.clone()]);
@@ -585,7 +591,7 @@ const Saga = (() => {
     props.capsule = new T.Group();
     props.capsule.add(new T.Mesh(new T.BoxGeometry(2.3, 2.3, 2.3), basic(0xFFE680, { transparent: true, opacity: 0.25, fog: false, depthWrite: false })));
     props.capsule.add(new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(2.3, 2.3, 2.3)), new T.LineBasicMaterial({ color: 0xFFD23F, fog: false })));
-    { const tag = label('證物', '#FFD23F', '#15172A', 0.6); tag.position.set(0, 1.6, 0); props.capsule.add(tag); }
+    { const tag = label('重新學習', '#FFD23F', '#15172A', 0.6); tag.position.set(0, 1.6, 0); props.capsule.add(tag); }
     Object.values(props).forEach((p) => { p.visible = false; scene.add(p); });
     return { renderer, scene, cam, hemi, sun, rim, isles, spin, stars, A, mins, extras, boss, rocket, parts, bolts, rings, beams, pillars, props, flying: [] };
   }
@@ -748,7 +754,7 @@ const Saga = (() => {
     A.flower.scale.setScalar(0.001); glow(A.bot, 0, 1);
     faceOf(A, 'happy'); chipOf(A, 'happy');
     Object.values(W.mins).concat(W.extras).forEach((m) => { m.visible = false; m.userData.look = null; m.rotation.set(0, 0, 0); });
-    boss.visible = false; boss.position.set(0, GROUND, -7.6); boss.scale.setScalar(1); P.core.visible = false; P.coreLift = 0; P.label.visible = true; P.eyeM.color.setHex(0xFF2E4D); W.rocket.visible = false;
+    boss.visible = false; boss.position.set(0, GROUND, -7.6); boss.scale.setScalar(1); P.core.visible = false; P.core.userData.face('angry'); P.coreLift = 0; P.label.visible = true; P.eyeM.color.setHex(0xFF2E4D); W.rocket.visible = false;
     W.parts.forEach((p) => { p.life = 0; p.m.visible = false; }); W.bolts.forEach((b) => { b.t = -1; b.m.visible = false; });
     W.pillars.forEach((m) => { m.visible = false; }); Object.values(W.props).forEach((p) => { p.visible = false; p.scale.setScalar(1); });
     W.stars.visible = false; setFog(0xBFE3FF, 0.006); W.rim.intensity = 0; W.hemi.color.set(0xffffff); light(1.3, 1.5);
@@ -816,8 +822,8 @@ const Saga = (() => {
         const b = W.boss; b.position.y = GROUND - 11 + easeOut(seg(t, 0, 2.4)) * 11; if (t < 2.4) shake = Math.max(shake, 0.25);
         view = { look: V(0, 5.5, -7.6), dir: V(0.15, 0.05, 1), r: 9 - ease(seg(t, 2.6, 3.2)) * 3 };
         once(s, 'e', t > 2.6, () => { P.eyeM.color.setHex(0xFF2E4D); SFX.play('boom'); shake = 0.8; fx.impact(clock); fx.speed(true, '#FF3EA5'); fx.boom('轟——！', 50, 22, '#FF3E6C', 6); });
-        once(s, 'n', t > 3.1, () => { fx.speed(false); fx.card('亂碼魔王', '想讓大家吵架、難過的大壞蛋', '#7A0B5A'); });
-        once(s, 'b', t > 3.9, () => fx.bub('讓大家都分不清真假吧！', 50, 70, 'evil'));
+        once(s, 'n', t > 3.1, () => { fx.speed(false); fx.card('亂碼魔王', '想讓全世界都注意它的大機器人', '#7A0B5A'); });
+        once(s, 'b', t > 3.9, () => fx.bub('大家都看過來！只准看我一個！', 50, 70, 'evil'));
       } },
       { d: 3.2, enter() { fx.sky('alarm'); fx.speed(true); faceOf(A, 'angry'); SFX.play('power'); }, up(p, t, dt, s) {
         view = { look: V(0, 3.35, 0), dir: V(0.12, 0.05, 1), r: 1.7 - p * 0.25, fov: 36 };
@@ -835,7 +841,7 @@ const Saga = (() => {
       { d: 3.4, enter() { SFX.play('glitch'); A.yaw = 0; }, up(p, t, dt, s) {
         view = { look: V(0, 4, -3.8), dir: V(1, 0.25, 0.35), r: 7 };
         const hand = P.hand, from = wpos(hand), to = wpos(A.head);
-        once(s, 'say', t > 0.1, () => fx.bub('滾開吧！', 50, 18, 'evil'));
+        once(s, 'say', t > 0.1, () => fx.bub('別擋路！大家要看的是我！', 50, 18, 'evil'));
         once(s, 'go', t > 0.8, () => { hand.visible = false; W.rocket.visible = true; W.rocket.position.copy(from); SFX.play('whoosh'); fx.speed(true); s.from = from; });
         if (s.from && t < 1.5) { W.rocket.position.copy(s.from).lerp(to, seg(t, 0.8, 1.45)); W.rocket.lookAt(to); W.rocket.rotateX(-Math.PI / 2); }
         once(s, 'hit', t > 1.45, () => { SFX.play('boom'); fx.impact(clock); shake = 1; fx.boom('轟！！', 50, 36, '#fff', -10); faceOf(A, 'hurt'); knock(A.cape, 1.2); knock(A.pot, 1.2); burst(to, 20, 6); fx.speed(false);
@@ -868,7 +874,7 @@ const Saga = (() => {
       { d: 5.2, enter() { fx.gray(false); fx.sky('fog'); W.boss.visible = true; SFX.play('laugh'); W.rim.intensity = 2; }, up(p, t, dt, s) {
         view = { look: lerpV(V(0, 6, -7.6), V(-45, -2, -14), ease(seg(t, 1.8, 5))), dir: V(0.3, 0.3, 1), r: 8 + ease(seg(t, 1.8, 5)) * 26 };
         fogTo(0x4B3F66, 0.03, dt * 0.8); light(1.3 - p * 0.7, 1.5 - p * 1.0);
-        once(s, 'b', t > 0.6, () => fx.bub('哈哈哈！再也沒有人能阻止我了！', 50, 22, 'evil'));
+        once(s, 'b', t > 0.6, () => fx.bub('哈哈哈！這下大家只能注意我了！', 50, 22, 'evil'));
         once(s, 'l2', t > 2.4, () => SFX.play('laugh'));
         once(s, 'c', t > 2.2, () => fx.cap('迷霧慢慢蓋住了四個世界。'));
       } },
@@ -899,7 +905,7 @@ const Saga = (() => {
         fx.bub('螢幕前的你——對，就是你！', 50, 16, 'hero', 'chip'); SFX.play('blip');
         setTimeout(() => { if (running && shots[si] === s) fx.bub('你願意當我的老師，陪我一關一關把零件找回來嗎？', 50, 16, 'hero', 'chip'); }, 2600);
         ui.menu.className = 'sg-menu end'; ui.menu.classList.remove('hidden');
-        ui.menu.innerHTML = `<p>阿芽需要一位<b style="color:#FFD23F">螢幕前的勇士</b>。<br>從世界一出發，教會它 14 件事、找回 14 個零件，一起打敗亂碼魔王！</p><button class="btn white sg-pulse" id="sg-yes">我願意！出發</button><button class="btn line" id="sg-re" style="min-height:50px;font-size:17px">再看一次</button>`;
+        ui.menu.innerHTML = `<p>阿芽需要一位<b style="color:#FFD23F">螢幕前的勇士</b>。<br>從世界一出發，教會它 14 件事、找回 14 個零件，一起阻止亂碼魔王！</p><button class="btn white sg-pulse" id="sg-yes">我願意！出發</button><button class="btn line" id="sg-re" style="min-height:50px;font-size:17px">再看一次</button>`;
         el('sg-yes').onclick = (e) => { e.stopPropagation(); SFX.play('win'); store.set(SEEN, true); setTimeout(() => end(false), 500); };
         el('sg-re').onclick = (e) => { e.stopPropagation(); ui.menu.classList.add('hidden'); resetWorld('day'); SFX.startMusic('hero'); startShot(1); };
       } }
@@ -908,14 +914,14 @@ const Saga = (() => {
   }
 
   /* ======================= 最終章 =======================
-     阿芽用每個世界學到的道具，一個一個拆掉亂碼魔王身上的「壞用法」零件；最後魔王變回一顆邪惡晶片，被收進證物盒。 */
+     阿芽用每個世界學到的道具，一個一個拆掉亂碼魔王身上的「壞用法」零件；最後魔王變回一顆孤單的小晶片：它只是想交朋友、用錯了方法；阿芽陪它重新學習，變成好朋友。 */
   const SKILLS = [
     { part: 'goggles', bp: 'visor', fx: 'rainbow', r2: 2.2, foeSay: '戴上偏見眼罩，我只看得見跟我一樣的！', aya: '每個人都該被公平對待。', skill: '彩虹護目鏡・公平之眼！', lesson: '第 11 關：AI 看的例子不夠多元，就會不公平。' },
     { part: 'magnifier', bp: 'proj', fx: 'lens', r2: 2.6, foeSay: '看！這張照片百分之百是真的！', aya: '等等，我仔細看看……', skill: '放大鏡・破綻搜查！', lesson: '第 12 關：AI 做的假照片，常常藏著破綻。', boom: '6 根手指？假的！' },
     { part: 'pack', bp: 'mega', fx: 'card', r2: 1.9, foeSay: '月亮是起司做的！我說的都是真的！', aya: '我先翻書查一查。', skill: '資料卡・先查再說！', lesson: '第 9 關：不確定的事，要找可靠的資料確認。' },
     { part: 'badge', bp: 'claw', fx: 'shield', r2: 2.6, foeSay: '把你的住址和密碼交出來！', aya: '個人資料，不給！', skill: '盾牌徽章・個資守護！', lesson: '第 13 關：名字、地址、密碼，不隨便告訴別人。' },
     { part: 'pen', bp: 'penArm', fx: 'check', r2: 2.6, foeSay: '作文我幫你寫好了，抄就好！', aya: '謝謝，但我想自己寫。', skill: '工具腰帶・自己動手！', lesson: '第 10 關：AI 可以當幫手，但學習要自己來。' },
-    { part: 'legs', bp: 'antenna', fx: 'stomp', r2: 2.2, foeSay: '快轉傳！不轉就倒大楣！', aya: '先查證，再轉傳！', skill: '穩穩雙腳・不被牽著走！', lesson: '第 8 關：看到嚇人的消息，先停一下、查一查。' }
+    { part: 'legs', bp: 'antenna', fx: 'stomp', r2: 2.2, foeSay: '快轉傳！讓全世界都在講我！', aya: '先查證，再轉傳！', skill: '穩穩雙腳・不被牽著走！', lesson: '第 8 關：看到嚇人的消息，先停一下、查一查。' }
   ];
   const BOSS_NAME = { visor: '偏見眼罩', proj: '假照片投影機', mega: '亂編大喇叭', claw: '偷資料大爪', penArm: '代寫機械手', antenna: '轉傳天線' };
   function skillShot(k, i) {
@@ -987,18 +993,18 @@ const Saga = (() => {
       } },
       { d: 4.2, enter() { fx.sky('boss'); SFX.play('laugh'); }, up(p, t, dt, s) {
         view = { look: V(0, 7.6, -7.6), dir: V(0, -0.05, 1), r: 3.6 - p * 0.4 };
-        once(s, 'b', t > 0.4, () => fx.bub('又是你？你不過是一台機器！', 50, 76, 'evil'));
+        once(s, 'b', t > 0.4, () => fx.bub('又是你？大家都圍著你，都沒有人理我！', 50, 76, 'evil'));
       } },
       { d: 4.6, enter() { fx.sky('hero'); fx.speed(true, '#FFF6C8'); SFX.play('power'); }, up(p, t, dt, s) {
         view = { look: V(0, 3.4, 0), dir: V(-0.15, 0.06, 1), r: 1.75, fov: 36 };
-        once(s, 'a', t > 0.3, () => fx.bub('沒錯，我是 AI。', 50, 16, 'hero', 'aya'));
-        once(s, 'b', t > 2.0, () => { faceOf(A, 'yay'); fx.bub('但教我的小偵探，一直跟我在一起！', 50, 16, 'hero', 'aya'); SFX.play('sparkle'); });
+        once(s, 'a', t > 0.3, () => fx.bub('原來你是想要大家注意你？', 50, 16, 'hero', 'aya'));
+        once(s, 'b', t > 2.0, () => { faceOf(A, 'yay'); fx.bub('可是用錯方法，只會把大家嚇跑！我來阻止你！', 50, 16, 'hero', 'aya'); SFX.play('sparkle'); });
       } },
       ...SKILLS.map(skillShot),
       { d: 4.4, enter() { fx.sky('boss'); A.yaw = Math.PI; SFX.play('glitch'); }, up(p, t, dt, s) {
         shake = Math.max(shake, 0.2);
         view = { look: V(0, 5, -7.6), dir: V(0.2, 0.1, 1), r: 6.5 + p };
-        once(s, 'b', t > 0.4, () => fx.bub('可惡……就算零件全被拆掉，我還是要讓大家吵架！', 50, 72, 'evil'));
+        once(s, 'b', t > 0.4, () => fx.bub('不要……沒有這些，就沒有人會看我了！', 50, 72, 'evil'));
       } },
       { d: 7.8, enter(s) {
         fx.sky('gold'); faceOf(A, 'angry'); A.yaw = 0; s.rings = [];
@@ -1022,18 +1028,20 @@ const Saga = (() => {
       } },
       { d: 6.6, enter() { fx.flash(); fx.speed(false); A.pose.R = A.pose.L = 0; glow(A.bot, 0, 1); fx.sky('boss'); SFX.play('glitch'); }, up(p, t, dt, s) {
         view = { look: wpos(P.core), dir: V(0.15, 0.08, 1), r: 1.7, fov: 36 };
-        once(s, 'n', t > 0.5, () => fx.card('真面目：邪惡晶片', '亂碼魔王的核心', '#7A0B5A'));
-        once(s, 'b', t > 1.5, () => fx.bub('我只是……想讓大家吵架、難過……', 50, 74, 'evil'));
-        once(s, 'c', t > 3.6, () => fx.cap('原來，亂碼魔王也只是一顆晶片——一顆只學了壞例子、被拿來做壞事的晶片。'));
+        once(s, 'n', t > 0.5, () => fx.card('真面目：孤單的小晶片', '亂碼魔王的核心', '#7A0B5A'));
+        once(s, 'b', t > 1.5, () => fx.bub('我只是……好想有人陪我玩……', 50, 74, 'evil'));
+        once(s, 'c', t > 3.6, () => fx.cap('原來，亂碼魔王只是一顆孤單的晶片。它想交朋友，卻只學到了壞方法。'));
       } },
-      { d: 5.6, enter() { fx.sky('fog'); faceOf(A, 'happy'); }, up(p, t, dt, s) {
+      { d: 8.2, enter() { fx.sky('fog'); faceOf(A, 'happy'); }, up(p, t, dt, s) {
         view = { look: V(0, 3.6, -3.8), dir: V(0.9, 0.25, 0.5), r: 6.5 };
         const cap = W.props.capsule;
-        once(s, 'a', t > 0.2, () => fx.bub('AI 學了什麼，就會變成什麼。你只是學錯了。', 50, 16, 'hero', 'aya'));
+        once(s, 'a', t > 0.2, () => fx.bub('想交朋友，不用搗蛋。說一聲「一起玩好嗎？」就好！', 50, 16, 'hero', 'aya'));
         once(s, 'go', t > 2.0, () => { cap.visible = true; SFX.play('power'); });
         if (cap.visible) { cap.position.copy(wpos(P.core)); cap.scale.setScalar(Math.max(1, 4 - seg(t, 2.0, 2.9) * 3)); cap.rotation.y = t * 0.6; }
-        once(s, 'lock', t > 2.9, () => { SFX.play('land'); fx.boom('證物收押！', 50, 34, '#FFD23F', -5); shake = 0.4; });
-        once(s, 'c', t > 3.4, () => fx.cap('邪惡晶片被收進了證物盒，再也不能亂來了。'));
+        once(s, 'lock', t > 2.9, () => { SFX.play('sparkle'); P.core.userData.face('happy'); ring(wpos(P.core), 0x7EE2A8, 3, 0.8, false); fx.boom('重新學習！', 50, 34, '#7EE2A8', -5); });
+        once(s, 'c', t > 3.4, () => fx.cap('AI 學了什麼，就會變成什麼。這一次，小晶片只學好例子。'));
+        once(s, 'ask', t > 5.0, () => fx.bub('那……我們可以一起玩嗎？', 50, 74, 'small', 'chip'));
+        once(s, 'yes', t > 6.4, () => { fx.bub('當然好！', 50, 16, 'hero', 'aya'); A.hop = 0; SFX.play('blip'); });
       } },
       { d: 6.4, enter() { fx.sky('fog'); W.rim.intensity = 0; SFX.play('sparkle'); W.stars.visible = true;
         const from = wpos(P.core); let n = 0;
