@@ -66,6 +66,7 @@ h1,h2{margin:0;font-weight:900}
 .pbar{display:flex;gap:6px}
 .pbar .seg{display:flex;flex-direction:column;gap:3px;flex:var(--n) 1 0}
 .pbar .seg.boss{flex:0 0 34px}
+.pbar .seg.hid{flex:0 0 34px}.pbar .hid i{background:#E8DDF5}.pbar .hid i.now{background:#B78CFF}.pbar .hid i.got{background:#2F9E55}
 .pbar .seg>div{display:flex;gap:2px}
 .pbar i{flex:1;height:12px;border-radius:4px;background:var(--lock)}
 .pbar i.got{background:var(--blue)}
@@ -75,7 +76,8 @@ h1,h2{margin:0;font-weight:900}
 .pbar .seg.on small{color:var(--blue)}
 /* 首頁：世界卡（浮島＋關卡點＋開始按鈕） */
 .hero{--soft:#4F6BEA;border-radius:30px;padding:14px 14px 16px;display:flex;flex-direction:column;gap:8px;color:#fff;background:var(--blue);transition:background .4s}
-.hero.w1{background:#16867A;--soft:#4AA399}.hero.w2{background:#C2541B;--soft:#D47B4E}.hero.w3{background:#2C8A4B;--soft:#5DA673}.hero.w4{background:#08060C;--soft:#3A2A3E;box-shadow:0 0 28px rgba(255,30,60,.55),inset 0 0 60px rgba(255,30,60,.25)}
+.hero.w1{background:#16867A;--soft:#4AA399}.hero.w2{background:#C2541B;--soft:#D47B4E}.hero.w3{background:#2C8A4B;--soft:#5DA673}.hero.w5{background:linear-gradient(170deg,#3B2A7A 0%,#7A4FB8 55%,#F08FB8 100%);--soft:#9C84D6}
+.hero.w4{background:#08060C;--soft:#3A2A3E;box-shadow:0 0 28px rgba(255,30,60,.55),inset 0 0 60px rgba(255,30,60,.25)}
 .hero.w4 .stage{background:radial-gradient(closest-side at 50% 50%,rgba(255,130,110,1) 0,rgba(255,30,60,.95) 30%,rgba(220,10,45,.6) 58%,rgba(150,0,30,.22) 82%,rgba(150,0,30,0) 100%);animation:bossglow 2.2s ease-in-out infinite}
 @keyframes bossglow{0%,100%{filter:brightness(1) saturate(1)}50%{filter:brightness(1.5) saturate(1.4)}}
 @media (prefers-reduced-motion:reduce){.hero.w4 .stage{animation:none}}
@@ -673,6 +675,29 @@ const Aya = (() => {
     [[0xE8443A, 0], [0x1D3FE0, 0.75], [0x2F9E55, 1.5]].forEach(([c, x]) => { P(box(0.62, 0.55, 0.62), c, 1.3 + x - 0.75, 0.28, -1.4); P(box(0.66, 0.06, 0.66), 0xffffff, 1.3 + x - 0.75, 0.58, -1.4); });
     [[2.6, 0.8, 0.9], [-2.7, 0.9, 0.7], [2.5, 1.7, 0.6], [-0.4, -1.95, 0.5]].forEach(([x, z, h]) => P(new T.ConeGeometry(0.28, h, 5), 0x2A2D45, x, h / 2, z));
   });
+  /* 隱藏關・重新學習：開滿花的草地、櫻花樹、打勾的小黑板，還有變善良的小碼 */
+  island(0x9FE08A, 0x9A5A2E, (g, P) => {
+    P(cyl(0.2, 0.28, 1.3, 6), C.brown, -2.35, 0.65, -1.3);
+    [[0, 1.85, 0, 0.95], [0.5, 2.25, 0.3, 0.6], [-0.45, 2.15, 0.2, 0.55]].forEach(([x, y, z, r]) => P(new T.IcosahedronGeometry(r, 0), 0xFFA6C9, -2.35 + x, y, -1.3 + z));
+    P(box(1.55, 1.05, 0.1), C.brown, 2.2, 1.35, -1.5); P(box(1.35, 0.85, 0.06), 0x2F6B4F, 2.2, 1.35, -1.44);
+    { const ck = new T.Group(); ck.position.set(2.2, TOPY + 1.35, -1.39); g.add(ck);
+      add(ck, box(0.3, 0.09, 0.03), 0xffffff, -0.17, -0.06, 0).rotation.z = -0.8; add(ck, box(0.6, 0.09, 0.03), 0xffffff, 0.12, 0.08, 0).rotation.z = 0.9; }
+    [-1, 1].forEach((s) => P(cyl(0.05, 0.05, 0.8, 5), C.brown, 2.2 + s * 0.6, 0.4, -1.55));
+    // 小碼：紫黑色晶片、金色腳、綠色笑臉
+    const xm = new T.Group(); xm.position.set(2.15, TOPY + 0.75, 1.0); xm.rotation.y = -0.5; g.add(xm);
+    add(xm, box(0.95, 0.95, 0.2), 0x2A2D45);
+    for (let i = 0; i < 3; i++) { const o = -0.28 + i * 0.28; add(xm, box(0.09, 0.2, 0.08), C.gold, o, 0.55, 0); add(xm, box(0.09, 0.2, 0.08), C.gold, o, -0.55, 0); add(xm, box(0.2, 0.09, 0.08), C.gold, 0.55, o, 0); add(xm, box(0.2, 0.09, 0.08), C.gold, -0.55, o, 0); }
+    { const cv = document.createElement('canvas'); cv.width = cv.height = 32; const x = cv.getContext('2d'), d = (a, b, w = 1, h = 1, col = '#7EE2A8') => { x.fillStyle = col; x.fillRect(a * 2, b * 2, w * 2, h * 2); };
+      x.fillStyle = '#15172A'; x.fillRect(0, 0, 32, 32); d(3, 7); d(4, 6); d(5, 7); d(10, 7); d(11, 6); d(12, 7); d(2, 9, 2, 1, '#F7A8CB'); d(12, 9, 2, 1, '#F7A8CB'); d(5, 10); d(6, 11, 4); d(10, 10);
+      const tx = new T.CanvasTexture(cv); tx.magFilter = tx.minFilter = T.NearestFilter; tx.colorSpace = T.SRGBColorSpace;
+      add(xm, new T.PlaneGeometry(0.72, 0.72), new T.MeshBasicMaterial({ map: tx }), 0, 0, 0.11); }
+    spinners.push([xm, 'hop']);
+    // 小花
+    [[-1.0, 1.6, 0xFF8FB8], [-0.3, 1.9, 0xFFD23F], [0.7, 1.75, 0xB78CFF], [-2.5, 0.8, 0xFFD23F], [-1.7, 1.5, 0xFF6B2C], [1.3, 1.9, 0xFF8FB8], [2.6, 0.2, 0xB78CFF]].forEach(([x, z, c]) => { P(cyl(0.02, 0.02, 0.3, 4), C.green, x, 0.15, z); P(new T.IcosahedronGeometry(0.12, 0), c, x, 0.33, z); });
+    // 愛心
+    { const hs = new T.Shape(); hs.moveTo(0, -0.15); hs.bezierCurveTo(-0.32, 0.05, -0.2, 0.32, 0, 0.16); hs.bezierCurveTo(0.2, 0.32, 0.32, 0.05, 0, -0.15);
+      const h = P(new T.ExtrudeGeometry(hs, { depth: 0.06, bevelEnabled: false }), 0xFF5C93, 2.15, 1.75, 1.0); spinners.push([h, 'heart']); }
+  });
   let world = 0, islandOn = false, islPop = 1;
   function setWorld(i) { world = Math.max(0, Math.min(islands.length - 1, i)); islands.forEach((g, j) => { g.visible = j === world; }); islPop = 0; }
 
@@ -923,6 +948,8 @@ const Aya = (() => {
         if (k === 'bob') { o.position.y = TOPY + 2.55 + ((t * 0.4) % 1) * 0.4; o.scale.setScalar(1 + ((t * 0.4) % 1) * 0.3); }
         if (k === 'slide') o.position.x = ((t * 0.5) % 1) - 0.5;
         if (k === 'tilt') o.rotation.z = Math.sin(t * 1.2) * 0.12;
+        if (k === 'hop') o.position.y = TOPY + 0.75 + Math.abs(Math.sin(t * 2.4)) * 0.18;
+        if (k === 'heart') { o.position.y = TOPY + 1.55 + ((t * 0.35) % 1) * 0.7; o.scale.setScalar(1 - ((t * 0.35) % 1) * 0.6); }
       });
       blinkers.forEach(([m, k]) => { m.visible = k === 'eye' ? Math.sin(t * 1.3) > -0.85 : Math.floor(t / 1.2) % 3 === k; });
     }
@@ -1007,14 +1034,16 @@ const dev = (icon, x, y, sc = 1.3) => `<g transform="translate(${x - 32 * sc} ${
 const tickSvg = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 /* ================= 課綱：14 關與 4 個世界（關卡內容放在 LEVELS[n]） ================= */
-const TITLES = ['', 'AI 是找規律的高手', '用例子教 AI', 'AI 怎麼看圖片', '把句子切成小積木', '意思相近的詞住在一起', '聊天機器人在玩接龍', '把話說清楚', 'AI 為什麼會誤導我們', '先翻書再回答', 'AI 是幫手還是代勞者', '對每個人都公平', '真的還是 AI 做的', '我是 AI 的老大', '打造我的 AI 分類機'];
+const TITLES = ['', 'AI 是找規律的高手', '用例子教 AI', 'AI 怎麼看圖片', '把句子切成小積木', '意思相近的詞住在一起', '聊天機器人在玩接龍', '把話說清楚', 'AI 為什麼會誤導我們', '先翻書再回答', 'AI 是幫手還是代勞者', '對每個人都公平', '真的還是 AI 做的', '我是 AI 的老大', '打造我的 AI 分類機', '幫小碼變善良'];
 /* 每個世界：名稱、一句話說明「在學什麼」、關卡。boss＝最終魔王 */
 const WORLDS = [
   { name: '世界一・阿芽學習中', short: '世界一', desc: '先懂原理：AI 怎麼從例子學、怎麼看圖片', levels: [1, 2, 3] },
   { name: '世界二・語言工廠', short: '世界二', desc: '聊天機器人怎麼讀句子、接句子', levels: [4, 5, 6] },
   { name: '世界三・聰明使用館', short: '世界三', desc: '把話說清楚，學會查證 AI 的回答', levels: [7, 8, 9, 10] },
   { name: '世界四・AI 小公民', short: '世界四', desc: '公平、認出假內容、保護自己', levels: [11, 12, 13] },
-  { name: '期末挑戰・最終魔王', short: '魔王', desc: '用學過的一切，打造自己的 AI 分類機', levels: [14], boss: true }
+  { name: '期末挑戰・最終魔王', short: '魔王', desc: '用學過的一切，打造自己的 AI 分類機', levels: [14], boss: true },
+  /* 隱藏關：第 14 關完成後才出現 */
+  { name: '隱藏關・重新學習', short: '隱藏', desc: '帶著小碼複習 14 關，幫它變善良', levels: [15], hidden: true }
 ];
 /* 卡關提示：沒過關又回來玩時，開場先給的小撇步（關卡檔可用 retryHint 覆寫） */
 const HINTS = {
@@ -1031,7 +1060,8 @@ const HINTS = {
   11: '看看被漏掉的是哪一種怪獸，把那一種好球員補進範例箱。',
   12: '仔細看手指、時鐘、文字和影子；真的找不到，可以按「我找不到了」。',
   13: '名字、學校、住址、電話、生日，都換成不會認出你的說法。',
-  14: '每一類都給差不多多的例子；猜錯的卡片，就把它補成新的例子。'
+  14: '每一類都給差不多多的例子；猜錯的卡片，就把它補成新的例子。',
+  15: '每一題都對應一關。不確定的時候，想想那一關的遊戲裡，阿芽是怎麼做的。'
 };
 const LEVELS = {};
 /*__LEVELS__*/
@@ -1042,7 +1072,7 @@ const TEST = location.hash === '#test';
 const S = { L: null, step: 0, picks: {}, panel: 0, more: false, qi: 0, wrong: new Set(), firstTry: 0, qDone: false, saying: '' };
 const views = ['v-home', 'v-intro', 'v-lesson', 'v-done'];
 const prog = () => store.get('ayaProgress', { done: {} });
-const doneCount = () => Object.keys(prog().done).length;
+const doneCount = () => Object.keys(prog().done).filter((k) => +k <= 14).length;
 const isDone = (n) => !!prog().done[n];
 /* 一關一關照順序打開 */
 /* 測試用：從左上角選單打開「解鎖所有關卡」，不會改到過關進度 */
@@ -1102,10 +1132,12 @@ const goArrow = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="tr
 
 /* ================= 首頁：總進度條＋世界卡（浮島、關卡點、開始按鈕） ================= */
 function nextLevel() { for (let n = 1; n <= 14; n++) if (unlocked(n) && !isDone(n)) return n; return null; }
-const worldOf = (n) => Math.max(0, WORLDS.findIndex((w) => w.levels.includes(n)));
+/* 看得到的世界：隱藏關要等第 14 關完成（或測試用全部解鎖）才出現 */
+const showW = () => WORLDS.filter((w) => !w.hidden || isDone(14) || TEST || unlockAll());
+const worldOf = (n) => Math.max(0, showW().findIndex((w) => w.levels.includes(n)));
 function renderHome() {
   const got = doneCount(), nx = nextLevel();
-  if (S.homeW == null) S.homeW = worldOf(nx || 14);
+  if (S.homeW == null) S.homeW = worldOf(nx || (LEVELS[15] && !isDone(15) ? 15 : 14));
   S.homeSel = null;
   Aya.setStage(got); Aya.mood('happy');
   $('#home-cert').classList.toggle('hidden', got < 14);
@@ -1115,29 +1147,29 @@ function renderHome() {
 function renderProg() {
   const got = doneCount(), nx = nextLevel();
   $('#prog').innerHTML = `<div class="row1"><span>阿芽組裝進度</span><span><b>${got}</b> / 14 關</span></div>
-    <div class="pbar">${WORLDS.map((w, i) => `<div class="seg ${w.boss ? 'boss' : ''} ${i === S.homeW ? 'on' : ''}" style="--n:${w.levels.length}"><div>${w.levels.map((n) => `<i class="${isDone(n) ? 'got' : n === nx ? 'now' : ''}"></i>`).join('')}</div><small>${w.short}</small></div>`).join('')}</div>`;
+    <div class="pbar">${showW().map((w, i) => `<div class="seg ${w.boss ? 'boss' : ''} ${w.hidden ? 'hid' : ''} ${i === S.homeW ? 'on' : ''}" style="--n:${w.levels.length}"><div>${w.levels.map((n) => `<i class="${isDone(n) ? 'got' : n === nx ? 'now' : ''}"></i>`).join('')}</div><small>${w.short}</small></div>`).join('')}</div>`;
 }
-function moveWorld(d) { const j = S.homeW + d; if (j < 0 || j >= WORLDS.length) return; S.homeW = j; S.homeSel = null; renderWorld(); }
+function moveWorld(d) { const j = S.homeW + d; if (j < 0 || j >= showW().length) return; S.homeW = j; S.homeSel = null; renderWorld(); }
 function renderWorld() {
-  const i = S.homeW, W = WORLDS[i], nx = nextLevel(), open = W.levels.some(unlocked), first = W.levels[0];
+  const WS = showW(), i = Math.min(S.homeW, WS.length - 1), W = WS[i], nx = nextLevel(), open = W.levels.some(unlocked), first = W.levels[0];
   const d = W.levels.filter(isDone).length;
   renderProg();
   Aya.setWorld(i);
   $('#hero').className = `hero w${i}`;
-  $('#w-no').textContent = W.boss ? '期末挑戰' : `${W.short}・完成 ${d} / ${W.levels.length} 關`;
+  $('#w-no').textContent = W.hidden ? '隱藏關・祕密世界' : W.boss ? '期末挑戰' : `${W.short}・完成 ${d} / ${W.levels.length} 關`;
   $('#w-name').textContent = W.name.split('・')[1];
   $('#w-desc').textContent = W.desc;
-  $('#w-prev').disabled = i === 0; $('#w-next').disabled = i === WORLDS.length - 1;
+  $('#w-prev').disabled = i === 0; $('#w-next').disabled = i === WS.length - 1;
   $('#w-stage').classList.toggle('dim', !open);
   $('#w-lock').classList.toggle('hidden', open);
   $('#w-lock').innerHTML = `${lockMini}${W.boss ? '完成前 13 關就打開' : `完成第 ${first - 1} 關就打開`}`;
-  $('#w-dots').innerHTML = WORLDS.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('');
+  $('#w-dots').innerHTML = WS.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('');
   // 預設選到：這個世界裡現在要玩的那關 → 沒有的話選第一關
   if (S.homeSel == null || !W.levels.includes(S.homeSel)) S.homeSel = W.levels.includes(nx) ? nx : W.levels.find((n) => !isDone(n) && unlocked(n)) || W.levels[0];
   $('#nodes').className = `nodes ${W.levels.length === 1 ? 'one' : ''}`;
   $('#nodes').innerHTML = W.levels.map((n) => {
-    const ok = unlocked(n), dn = isDone(n), now = n === nx, boss = n === 14;
-    const st = dn ? '✓ 完成' : now ? (boss ? '挑戰魔王' : '現在') : '';
+    const ok = unlocked(n), dn = isDone(n), now = n === nx, boss = n === 14 || n === 15;
+    const st = dn ? '✓ 完成' : now ? (boss ? '挑戰魔王' : '現在') : n === 15 && ok ? '新發現！' : '';
     const inner = ok ? n : `<span class="lk">${lockBig}<b>${n}</b></span>`;
     return `<button class="node ${dn ? 'done' : ''} ${now ? 'now' : ''} ${ok ? '' : 'lock'} ${boss ? 'boss' : ''}" data-n="${n}" aria-pressed="${n === S.homeSel}" aria-label="第 ${n} 關 ${TITLES[n]}，${dn ? '完成' : now ? '現在' : ok ? '可以玩' : '上鎖'}"><span class="ball">${inner}</span><span class="nt">${TITLES[n]}</span>${st ? `<span class="st">${st}</span>` : ''}</button>`;
   }).join('');
@@ -1145,7 +1177,7 @@ function renderWorld() {
   const n = S.homeSel, ok = unlocked(n);
   const go = $('#go');
   go.disabled = !ok;
-  go.innerHTML = !ok ? `${lockMini} 先完成第 ${n - 1} 關` : `${isDone(n) ? '再玩' : n === 14 ? '挑戰魔王' : '開始'}第 ${n} 關 ${goArrow}`;
+  go.innerHTML = !ok ? `${lockMini} 先完成第 ${n - 1} 關` : `${isDone(n) ? '再玩' : n === 14 ? '挑戰魔王' : n === 15 ? '進入隱藏關・' : '開始'}第 ${n} 關 ${goArrow}`;
   go.onclick = ok ? () => startLevel(n) : null;
 }
 $('#w-prev').onclick = () => moveWorld(-1);
@@ -1159,7 +1191,7 @@ function startLevel(n) {
   S.L = LEVELS[n];
   S.homeW = null;
   Object.assign(S, { picks: {}, panel: 0, more: false, qi: 0, wrong: new Set(), firstTry: 0, qDone: false });
-  $('#lesson-pill').textContent = `第 ${n} 關・${n === 14 ? '最終魔王・' : ''}${S.L.title}`;
+  $('#lesson-pill').textContent = `第 ${n} 關・${n === 14 ? '最終魔王・' : n === 15 ? '隱藏關・' : ''}${S.L.title}`;
   Aya.setStage(doneCount() - (isDone(n) ? 1 : 0));
   const tries = store.get('ayaTries', {}), retry = !isDone(n) && tries[n] > 0;
   tries[n] = (tries[n] || 0) + 1; store.set('ayaTries', tries);
@@ -1288,6 +1320,11 @@ function finish() {
   body.classList.add('wait'); top.classList.remove('evo');
   $('#evo-cap').textContent = '咦？阿芽怎麼了？'; S.saying = '咦？阿芽怎麼了？';
   Aya.setStage(from);
+  if (L.hidden) {   // 隱藏關：阿芽已經是完全體，不進化，改成「交到新朋友」
+    SFX.play('win'); Aya.setStage(14); Aya.mood('yay');
+    setTimeout(() => { const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); $('#evo-cap').textContent = `小碼變善良了！拿到「${L.part}」！`; body.classList.remove('wait'); S.saying = L.doneText; $('#cert').classList.toggle('hidden', doneCount() < 14); showNextBtn(n); }, 700);
+    return;
+  }
   setTimeout(() => Aya.evolve({
     from, to: from + 1,
     dark: (on) => { top.classList.toggle('evo', on); if (on) $('#evo-cap').textContent = '阿芽要進化了！'; },
@@ -1298,8 +1335,8 @@ function finish() {
 /* 完成畫面：直接往下一關（第 14 關之後沒有下一關） */
 function showNextBtn(n) {
   const b = $('#nextlv'), nx = n + 1;
-  b.classList.toggle('hidden', !(nx <= 14 && unlocked(nx)));
-  b.innerHTML = `下一關：第 ${nx} 關 ${goArrow}`;
+  b.classList.toggle('hidden', !(LEVELS[nx] && unlocked(nx)));
+  b.innerHTML = nx === 15 ? `發現隱藏關：第 15 關 ${goArrow}` : `下一關：第 ${nx} 關 ${goArrow}`;
 }
 /* 從完成畫面繼續玩之前，先看是不是該休息了 */
 const goOn = (n) => { if (!Timer.restIfDue()) startLevel(n); };
@@ -1335,7 +1372,7 @@ $('#read').onclick = () => {
 $('#menu-btn').onclick = () => {
   const got = doneCount(), box = document.createElement('div');
   box.className = 'menu'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '說明與設定');
-  box.innerHTML = `<div class="sheet"><h2>AI 小偵探</h2><ul><li>關卡一關一關打開，過了這一關，下一關才會解鎖。</li><li>第 14 關是最終魔王，要先完成前 13 關。</li><li>每過一關，阿芽就多長出一個零件。</li><li>進度只存在這台裝置（目前完成 ${got} / 14 關）。</li></ul>
+  box.innerHTML = `<div class="sheet"><h2>AI 小偵探</h2><ul><li>關卡一關一關打開，過了這一關，下一關才會解鎖。</li><li>第 14 關是最終魔王，要先完成前 13 關。</li><li>完成第 14 關以後，會出現一個隱藏關。</li><li>每過一關，阿芽就多長出一個零件。</li><li>進度只存在這台裝置（目前完成 ${got} / 14 關）。</li></ul>
     <a class="btn ghost" href="https://www.figma.com/make/3gKRuyUYOQPn4PLUgFYHPd/AI-%E5%AD%B8%E7%BF%92%E7%B8%BD%E8%A6%BD?code-node-id=0-6&p=f&t=Zj9gIWQ5AIJHlJID-0&fullscreen=1" target="_blank" rel="noopener" style="text-decoration:none;display:flex;align-items:center;justify-content:center">老師後台</a><button class="btn ghost" data-r>清除進度，重新開始</button><button class="btn ghost" data-u>${unlockAll() ? '關閉全部解鎖（測試用）' : '解鎖所有關卡（測試用）'}</button><button class="btn" data-x>關閉</button></div>`;
   document.body.appendChild(box);
   const close = () => box.remove();

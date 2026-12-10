@@ -1072,6 +1072,7 @@ const Saga = (() => {
         el('sg-re').onclick = (e) => { e.stopPropagation(); ui.menu.classList.add('hidden'); startShot(0); };
         /* 從選單「測試」播放、還沒完成 14 關時，不出現結業證書按鈕 */
         if (!Saga.allDone()) el('sg-cert').classList.add('hidden');
+        else ui.menu.querySelector('p').insertAdjacentHTML('afterend', '<p style="color:#FFB6D5;font-size:15px">咦？首頁好像多了一個「隱藏關」……小碼在等你喔！</p>');
       } }
     ];
     return list;
