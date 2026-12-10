@@ -65,6 +65,20 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .xm-opts{display:flex;flex-direction:column;gap:8px}
 .xm-opts .opt{min-height:56px;font-size:17px;padding:10px 12px}
 .xm-hearts{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}
+.hi5{position:absolute;inset:0;pointer-events:none;z-index:2}
+.hi5 svg{width:100%;height:100%;overflow:visible}
+.hi5 .xm{animation:hi5in .8s cubic-bezier(.2,1.3,.4,1) .2s both}
+@keyframes hi5in{0%{transform:translateX(260px)}100%{transform:none}}
+.hi5 .bob{animation:hi5bob .9s ease-in-out 1.6s infinite}
+@keyframes hi5bob{50%{transform:translateY(-6px)}}
+.hi5 .arm{transform-box:fill-box;transform-origin:100% 100%;animation:hi5arm .35s ease-out 1s both}
+@keyframes hi5arm{0%{transform:rotate(-70deg)}100%{transform:none}}
+.hi5 .clap{transform-box:fill-box;transform-origin:center;animation:hi5clap .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes hi5clap{0%{transform:scale(0);opacity:0}25%{opacity:1}80%{opacity:1}100%{transform:scale(1);opacity:0}}
+.hi5 .word{transform-box:fill-box;transform-origin:center;animation:hi5word 1.4s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes hi5word{0%{transform:scale(2.4) rotate(-8deg);opacity:0}20%{transform:scale(1) rotate(-8deg);opacity:1}85%{opacity:1}100%{transform:scale(1.05) rotate(-8deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.hi5 .xm,.hi5 .bob,.hi5 .arm{animation:none}}
+
 </style>`);
 
 const game = (() => {
@@ -114,12 +128,28 @@ const QUIZ = [
     hint: '小碼最後學到的是哪一句話？', why: '答對了！用溫柔的話好好說，大家才會開心地跟你玩。' }
 ];
 
+
+/* 過關畫面：小碼從右邊跑進來，跟阿芽擊掌（阿芽在畫面中間，揮右手） */
+function celebrate(top) {
+  /* 3D 的小碼跑進來，跟 3D 阿芽擊掌；擊掌那一下，在兩隻手碰到的地方出現「啪！」。之後小碼長出身體，在粉紅愛心框裡飄起來 */
+  const box = document.createElement('div'); box.className = 'hi5'; box.setAttribute('aria-hidden', 'true'); top.appendChild(box);
+  const rays = Array.from({ length: 10 }, (_, i) => { const a = i / 10 * Math.PI * 2; return `<path d="M${(Math.cos(a) * 14).toFixed(1)} ${(Math.sin(a) * 14).toFixed(1)} L${(Math.cos(a) * 34).toFixed(1)} ${(Math.sin(a) * 34).toFixed(1)}" stroke="#FFD23F" stroke-width="6" stroke-linecap="round"/>`; }).join('');
+  Aya.friend(true, {
+    clap(x, y) {
+      if (!box.isConnected) return; SFX.play('right'); Aya.mood('yay');
+      box.innerHTML = `<div style="position:absolute;left:${x}%;top:${y}%;width:0;height:0"><svg viewBox="-50 -90 100 140" style="position:absolute;left:-50px;top:-90px;width:100px;height:140px;overflow:visible"><g class="clap">${rays}<circle r="12" fill="#fff"/></g><g transform="translate(0 -52)"><g class="word"><text text-anchor="middle" font-size="34" font-weight="900" fill="#FFD23F" stroke="#15172A" stroke-width="6" paint-order="stroke">啪！</text></g></g></svg></div>`;
+    },
+    morph() { if (box.isConnected) { SFX.play('win'); $('#evo-cap').textContent = '小碼變成機器人朋友了！'; } }
+  });
+  setTimeout(() => { if (box.isConnected) Aya.raise(true); }, 600);
+}
+
 LEVELS[15] = {
   no: 15, hidden: true, title: '幫小碼變善良', part: '友情徽章',
   tasks: { story: '隱藏關：幫小碼變善良', bridge: '換你當老師', game: '總複習：教小碼 15 件事', quiz: '選一個答案，答錯可以再試' },
   story: STORY, more: MORE,
   bridge: BRIDGE, bridgeGo: '開始教小碼',
-  game, quiz: QUIZ,
+  game, quiz: QUIZ, celebrate,
   retryHint: '每一題都對應一關。不確定的時候，想想那一關的遊戲裡，阿芽是怎麼做的。',
   doneText: '小碼變成善良的小晶片，也成了阿芽的新朋友！你把 14 關學到的事都教會了它。記得：AI 學什麼，就會變成什麼——而教它的人，就是你。'
 };

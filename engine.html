@@ -363,7 +363,7 @@ const Aya = (() => {
   try { if (ok) renderer = new T.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { ok = false; }
   if (!ok) {
     const svg = '<svg viewBox="0 0 100 100" style="position:absolute;inset:20%;width:60%;height:60%" role="img" aria-label="阿芽"><rect x="22" y="22" width="56" height="56" rx="8" fill="#2A2D45"/><rect x="32" y="32" width="36" height="36" rx="4" fill="#15172A"/><rect x="40" y="44" width="5" height="5" fill="#7EE2A8"/><rect x="55" y="44" width="5" height="5" fill="#7EE2A8"/><rect x="44" y="56" width="12" height="3" fill="#7EE2A8"/></svg>';
-    return { mount(el) { if (!el.querySelector('svg[aria-label="阿芽"]')) el.insertAdjacentHTML('beforeend', svg); }, mood() {}, setStage() {}, setWorld() {}, assemble() {}, evolve(cb) { cb && cb.flash && setTimeout(cb.flash, 300); cb && cb.end && setTimeout(cb.end, 600); }, hop() {} };
+    return { mount(el) { if (!el.querySelector('svg[aria-label="阿芽"]')) el.insertAdjacentHTML('beforeend', svg); }, mood() {}, raise() {}, friend() {}, setStage() {}, setWorld() {}, assemble() {}, evolve(cb) { cb && cb.flash && setTimeout(cb.flash, 300); cb && cb.end && setTimeout(cb.end, 600); }, hop() {} };
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const scene = new T.Scene();
@@ -699,6 +699,7 @@ const Aya = (() => {
       const h = P(new T.ExtrudeGeometry(hs, { depth: 0.06, bevelEnabled: false }), 0xFF5C93, 2.15, 1.75, 1.0); spinners.push([h, 'heart']); }
   });
   let world = 0, islandOn = false, islPop = 1;
+  let raiseK = -1;   // 舉右手（隱藏關擊掌用）：-1＝不舉
   function setWorld(i) { world = Math.max(0, Math.min(islands.length - 1, i)); islands.forEach((g, j) => { g.visible = j === world; }); islPop = 0; }
 
   /* --- 表情特效 --- */
@@ -915,7 +916,8 @@ const Aya = (() => {
       z = Math.max(z, (hh + m) / TAN, (hw + m * 0.6) / (TAN * camera.aspect));
       lookY = Math.max(lookY, (hi + lo) / 2);
     }
-    camera.position.set(0, lookY + 0.15, z); camera.lookAt(0, lookY, 0);
+    if (frShift > 0) { z *= 1 + frShift * 0.16; lookY += frShift * 0.12; }
+    camera.position.set(frShift, lookY + 0.15, z); camera.lookAt(frShift, lookY, 0);
     camera.updateProjectionMatrix();
   }
   function mount(target) {
@@ -934,7 +936,7 @@ const Aya = (() => {
     const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
     if (!dragging) { vel *= 0.92; rotY += vel; rotY *= 0.985; }
     const shake = evoTick(dt, t);
-    root.rotation.y = evoT >= 0 && !flashed ? 0 : rotY + Math.sin(t * 0.7) * 0.28;
+    root.rotation.y = (evoT >= 0 && !flashed) ? 0 : frT >= 0 ? root.rotation.y * 0.9 : rotY + Math.sin(t * 0.7) * 0.28;
     let y = Math.sin(t * 2.2) * 0.06;
     if (hopT >= 0) { hopT += dt; const p = hopT / 0.55; if (p >= 1) hopT = -1; else y += Math.sin(p * Math.PI) * 0.6; }
     bot.position.y = y + evoLift;
@@ -957,7 +959,9 @@ const Aya = (() => {
     const still = evoT >= 0;
     if (!still) {
       armL.rotation.z = armL.userData.base + Math.sin(t * 2.2) * 0.08;
-      armR.rotation.z = armR.userData.base + (mode === 'yay' ? 0.5 + Math.sin(t * 9) * 0.35 : Math.sin(t * 2.2 + 1) * 0.08);
+      if (raiseK >= 0) { raiseK = Math.min(1, raiseK + 1 / 60 * 4); armR.rotation.z = armR.userData.base + (2.95 + Math.sin(t * 3) * 0.04) * (1 - Math.pow(1 - raiseK, 3)); }   // 擊掌：右手舉高
+      else armR.rotation.z = armR.userData.base + (mode === 'yay' ? 0.5 + Math.sin(t * 9) * 0.35 : Math.sin(t * 2.2 + 1) * 0.08);
+      friendTick(dt, t);
       antRod.rotation.z = Math.sin(t * 3.1) * 0.12;
       antRing.scale.setScalar(1 + ((t * 0.8) % 1) * 1.6); antRing.material.opacity = 0.8 * (1 - ((t * 0.8) % 1));
       knobs.forEach((k, i) => { k.rotation.y = Math.sin(t * 0.9 + i * 2) * 0.9; });
@@ -997,7 +1001,61 @@ const Aya = (() => {
   for (let n = 0; n <= 14; n++) boxOf(n);
   setWorld(0); islPop = 1;
   applyStage(); showFx(); tick();
-  return { mount, mood: setMood, setWorld, setStage(n) { stage = Math.max(0, Math.min(14, n)); assembleT = -1; evoT = -1; evoG.visible = false; whiten(false); evoLift = 0; fitStage = null; facePart.position.set(0, 0, 0.05); facePart.rotation.y = 0; facePart.scale.setScalar(1); applyStage(); resize(); }, assemble, evolve, hop() { hopT = 0; }, get stage() { return stage; } };
+  /* ===== 隱藏關過關：小碼（3D）跑進來跟阿芽擊掌，然後長出身體、在粉紅愛心框裡飄起來 ===== */
+  const FR = new T.Group(); FR.visible = false; FR.scale.setScalar(1.25); scene.add(FR);
+  const frHead = new T.Group(); FR.add(frHead);
+  add(frHead, new T.BoxGeometry(1.1, 1.1, 0.26), 0x2A2D45);
+  for (let i = 0; i < 3; i++) { const o = -0.32 + i * 0.32; add(frHead, new T.BoxGeometry(0.1, 0.22, 0.1), C.gold, o, 0.64, 0); add(frHead, new T.BoxGeometry(0.1, 0.22, 0.1), C.gold, o, -0.64, 0); add(frHead, new T.BoxGeometry(0.22, 0.1, 0.1), C.gold, 0.64, o, 0); add(frHead, new T.BoxGeometry(0.22, 0.1, 0.1), C.gold, -0.64, o, 0); }
+  { const cv = document.createElement('canvas'); cv.width = cv.height = 32; const x = cv.getContext('2d'), d = (a, b, w = 1, h = 1, col = '#7EE2A8') => { x.fillStyle = col; x.fillRect(a * 2, b * 2, w * 2, h * 2); };
+    x.fillStyle = '#15172A'; x.fillRect(0, 0, 32, 32); d(3, 7); d(4, 6); d(5, 7); d(10, 7); d(11, 6); d(12, 7); d(2, 9, 2, 1, '#F7A8CB'); d(12, 9, 2, 1, '#F7A8CB'); d(5, 10); d(6, 11, 4); d(10, 10);
+    const tx = new T.CanvasTexture(cv); tx.magFilter = tx.minFilter = T.NearestFilter; tx.colorSpace = T.SRGBColorSpace;
+    add(frHead, new T.PlaneGeometry(0.84, 0.84), new T.MeshBasicMaterial({ map: tx }), 0, 0, 0.14); }
+  // 擊掌的手臂（從左肩伸到手）
+  const frArm = add(FR, new T.CylinderGeometry(0.07, 0.07, 1, 6), C.ink); const frHand = add(FR, new T.IcosahedronGeometry(0.2, 0), C.gold);
+  // 變身後的身體：小小的機器人身體、腳、頭上的愛心天線
+  const frBody = new T.Group(); frBody.scale.setScalar(0.001); FR.add(frBody);
+  add(frBody, roundSlab(0.9, 0.7, 0.5, 0.2, 0.06), 0x7A5AC8, 0, -0.98, 0);
+  add(frBody, new T.BoxGeometry(0.34, 0.2, 0.06), 0xFF8FB8, 0, -0.95, 0.3);
+  [-1, 1].forEach((sd) => { add(frBody, new T.CylinderGeometry(0.07, 0.07, 0.4, 6), C.ink, sd * 0.24, -1.5, 0); add(frBody, new T.SphereGeometry(0.17, 7, 3, 0, Math.PI * 2, 0, Math.PI / 2), C.gold, sd * 0.24, -1.72, 0.04).scale.set(1, 0.8, 1.3);
+    add(frBody, new T.CylinderGeometry(0.06, 0.06, 0.5, 6), C.ink, sd * 0.56, -0.98, 0).rotation.z = sd * 0.5; add(frBody, new T.IcosahedronGeometry(0.13, 0), C.gold, sd * 0.68, -1.18, 0); });
+  add(frBody, new T.CylinderGeometry(0.03, 0.03, 0.5, 5), C.ink, 0, 0.82, 0);
+  const heartShape = (k) => { const h = new T.Shape(); h.moveTo(0, -1 * k); h.bezierCurveTo(-1.9 * k, 0.15 * k, -1.2 * k, 1.75 * k, 0, 0.95 * k); h.bezierCurveTo(1.2 * k, 1.75 * k, 1.9 * k, 0.15 * k, 0, -1 * k); return h; };
+  { const tip = add(frBody, new T.ExtrudeGeometry(heartShape(0.13), { depth: 0.08, bevelEnabled: false }), new T.MeshStandardMaterial({ color: 0xFF5C93, emissive: 0xFF5C93, emissiveIntensity: 0.4, flatShading: true }), 0, 1.12, -0.04); }
+  // 粉紅愛心框
+  const frFrame = new T.Group(); frFrame.scale.setScalar(0.001); FR.add(frFrame);
+  { const outer = heartShape(1.7); outer.holes.push(heartShape(1.42)); const fm = add(frFrame, new T.ExtrudeGeometry(outer, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 1, curveSegments: 18 }), new T.MeshStandardMaterial({ color: 0xFF8FC0, emissive: 0xFF5C93, emissiveIntensity: 0.45, roughness: 0.5 }), 0, -0.55, -0.3);
+    const glowM = add(frFrame, new T.ShapeGeometry(heartShape(1.6), 24), new T.MeshBasicMaterial({ color: 0xFFC2DC, transparent: true, opacity: 0.35, depthWrite: false }), 0, -0.55, -0.4); }
+  let frT = -1, frCb = null, frClap = false, frShift = 0;
+  const frV = new T.Vector3(), frUp = new T.Vector3(0, 1, 0);
+  function friend(on, cb) { frT = on ? 0 : -1; frCb = cb || null; frClap = false; FR.visible = !!on; FR.position.set(8, 2.6, 0.6); frBody.scale.setScalar(0.001); frFrame.scale.setScalar(0.001); frHead.rotation.set(0, 0, 0); if (!on) { frShift = 0; resize(); } }
+  function friendTick(dt, t) {
+    if (frT < 0) return; frT += dt; const T0 = frT;
+    if (frShift < 2.199) { frShift += (2.2 - frShift) * Math.min(1, dt * 3); if (frShift > 2.195) frShift = 2.2; resize(); }
+    const hw = armR.userData.hand.getWorldPosition(frV.set(0, 0, 0)).clone();
+    const e3 = (p) => 1 - Math.pow(1 - Math.max(0, Math.min(1, p)), 3);
+    if (T0 < 2.3) {   // 跑進來、擊掌
+      const tx = hw.x + 1.6, ty = hw.y - 0.3;
+      FR.position.x += (tx - FR.position.x) * Math.min(1, dt * (T0 < 0.9 ? 4 : 8)); FR.position.y += (ty - FR.position.y) * Math.min(1, dt * 6);
+      frHead.rotation.z = Math.sin(T0 * 14) * 0.06 * (T0 < 0.9 ? 1 : 0);
+      const sh = FR.localToWorld(new T.Vector3(-0.62, 0.05, 0.1));
+      const reach = T0 < 0.9 ? 0 : T0 < 1.3 ? e3((T0 - 0.9) / 0.4) : T0 < 1.9 ? 1 : 1 - e3((T0 - 1.9) / 0.4);
+      const hp = sh.clone().add(new T.Vector3(-0.15, -0.35, 0)).lerp(hw.clone().add(new T.Vector3(0.18, 0.05, 0)), reach);
+      frHand.position.copy(FR.worldToLocal(hp.clone())); const shL = FR.worldToLocal(sh.clone()), d = frHand.position.clone().sub(shL);
+      frArm.position.copy(shL).addScaledVector(d, 0.5); frArm.scale.set(1, Math.max(0.01, d.length()), 1); frArm.quaternion.setFromUnitVectors(frUp, d.normalize());
+      if (T0 >= 1.3 && !frClap) { frClap = true; const p = hw.clone().project(camera); frCb && frCb.clap && frCb.clap((p.x + 1) / 2 * 100, (1 - p.y) / 2 * 100); }
+    } else {   // 變身：長出身體、愛心框，飄起來
+      if (raiseK >= 0) raiseK = -1;
+      frArm.visible = frHand.visible = false;
+      const k = e3((T0 - 2.3) / 0.8);
+      frBody.scale.setScalar(Math.max(0.001, k)); frFrame.scale.setScalar(Math.max(0.001, e3((T0 - 2.6) / 0.7) * (1 + Math.sin(t * 3) * 0.03)));
+      FR.position.x += (4.1 - FR.position.x) * Math.min(1, dt * 2);
+      FR.position.y += (3.1 + Math.sin(t * 1.8) * 0.18 - FR.position.y) * Math.min(1, dt * 2.5);
+      FR.rotation.y = Math.sin(t * 0.9) * 0.3; frHead.rotation.z = Math.sin(t * 2) * 0.05;
+      if (T0 > 2.3 && T0 - dt <= 2.3 && frCb && frCb.morph) frCb.morph();
+    }
+    if (FR.position.y < 0) FR.position.y = 0;
+  }
+  return { mount, mood: setMood, setWorld, friend, raise(on) { raiseK = on ? 0 : -1; if (!on) friend(false); }, setStage(n) { stage = Math.max(0, Math.min(14, n)); assembleT = -1; evoT = -1; evoG.visible = false; whiten(false); evoLift = 0; fitStage = null; facePart.position.set(0, 0, 0.05); facePart.rotation.y = 0; facePart.scale.setScalar(1); applyStage(); resize(); }, assemble, evolve, hop() { hopT = 0; }, get stage() { return stage; } };
 })();
 
 /* ================= 朗讀 ================= */
@@ -1139,7 +1197,7 @@ function renderHome() {
   const got = doneCount(), nx = nextLevel();
   if (S.homeW == null) S.homeW = worldOf(nx || (LEVELS[15] && !isDone(15) ? 15 : 14));
   S.homeSel = null;
-  Aya.setStage(got); Aya.mood('happy');
+  Aya.raise(false); Aya.setStage(got); Aya.mood('happy');
   $('#home-cert').classList.toggle('hidden', got < 14);
   show('v-home');
   renderWorld();
@@ -1188,7 +1246,7 @@ $('#home-cert').onclick = () => certificate();
 function startLevel(n) {
   if (Timer.locked() || !LEVELS[n] || !unlocked(n)) return;
   Timer.start();
-  S.L = LEVELS[n];
+  S.L = LEVELS[n]; Aya.raise(false);
   S.homeW = null;
   Object.assign(S, { picks: {}, panel: 0, more: false, qi: 0, wrong: new Set(), firstTry: 0, qDone: false });
   $('#lesson-pill').textContent = `第 ${n} 關・${n === 14 ? '最終魔王・' : n === 15 ? '隱藏關・' : ''}${S.L.title}`;
@@ -1317,11 +1375,12 @@ function finish() {
   $('#d-quiz').textContent = `${S.firstTry} / ${L.quiz.length}`;
   show('v-done');
   const top = $('.top-o'), body = $('#v-done .body');
+  top.querySelectorAll('.hi5').forEach((e) => e.remove()); Aya.raise(false);   // 隱藏關的擊掌動畫，換關時拿掉
   body.classList.add('wait'); top.classList.remove('evo');
   $('#evo-cap').textContent = '咦？阿芽怎麼了？'; S.saying = '咦？阿芽怎麼了？';
   Aya.setStage(from);
   if (L.hidden) {   // 隱藏關：阿芽已經是完全體，不進化，改成「交到新朋友」
-    SFX.play('win'); Aya.setStage(14); Aya.mood('yay');
+    SFX.play('win'); Aya.setStage(14); Aya.mood('yay'); if (L.celebrate) L.celebrate(top);
     setTimeout(() => { const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); $('#evo-cap').textContent = `小碼變善良了！拿到「${L.part}」！`; body.classList.remove('wait'); S.saying = L.doneText; $('#cert').classList.toggle('hidden', doneCount() < 14); showNextBtn(n); }, 700);
     return;
   }
