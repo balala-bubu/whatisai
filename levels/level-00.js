@@ -2,18 +2,45 @@
 /* 這個檔案不在 IIFE 裡，定義的東西所有關卡都能用 */
 const MCOL = { pink: '#F7A8CB', yellow: '#FFD23F', green: '#7EE2A8', purple: '#B78CFF', orange: '#FF8A4C', sky: '#8FC3FF' };
 const MCOL_NAME = { pink: '粉紅色', yellow: '黃色', green: '綠色', purple: '紫色', orange: '橘色', sky: '天藍色' };
-/* 毛球怪獸：原點在腳底中間，身體約 110 寬、110 高
-   m = { shape: 'round'|'square'|'spiky', col, eyes: 1|2|3, horn: bool, mouth: 'smile'|'grin'|'o'|'sad', size: 1 } */
+/* 原創塗鴉小怪獸（第二版畫風）：原點在腳底中間，身體約 96 寬、110 高（範圍約 x -70～70、y -148～4）
+   m = { shape: 'round'|'square'|'spiky', col, eyes: 1|2|3, horn: bool, mouth: 'smile'|'grin'|'o'|'sad', size: 1 }
+   畫風：瘦高、歪歪的身體；線條用同色系的深色（不是黑框）；眼睛一大一小；長長的細腳；身上有短毛線條和雀斑。
+   同一組屬性一定畫得一模一樣（第 2、7、11 關要靠屬性比對）。 */
+const mshade = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = (v) => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k); return '#' + [n >> 16, (n >> 8) & 255, n & 255].map((v) => f(v).toString(16).padStart(2, '0')).join(''); };
 const monster = (x, y, s, m = {}) => {
-  const c = MCOL[m.col] || m.col || MCOL.green, sz = m.size || 1, eyes = m.eyes || 2, sh = m.shape || 'round';
-  const body = sh === 'square' ? '<rect x="-55" y="-112" width="110" height="104" rx="18" fill="C" stroke="#15172A" stroke-width="4"/>'
-    : sh === 'spiky' ? `<path d="${Array.from({ length: 16 }, (_, i) => { const a = i / 16 * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 46 : 62; return `${i ? 'L' : 'M'}${(Math.cos(a) * r).toFixed(1)} ${(-60 + Math.sin(a) * r).toFixed(1)}`; }).join(' ')}Z" fill="C" stroke="#15172A" stroke-width="4" stroke-linejoin="round"/>`
-    : '<ellipse cx="0" cy="-60" rx="58" ry="54" fill="C" stroke="#15172A" stroke-width="4"/>';
-  const ex = eyes === 1 ? [0] : eyes === 2 ? [-20, 20] : [-28, 0, 28];
-  const eye = ex.map((e, i) => { const ey = eyes === 3 && i === 1 ? -84 : -72; return `<circle cx="${e}" cy="${ey}" r="12" fill="#fff" stroke="#15172A" stroke-width="3"/><circle cx="${e + 2}" cy="${ey + 2}" r="5.5" fill="#15172A"/>`; }).join('');
-  const mouths = { smile: '<path d="M-16 -42 q16 14 32 0" fill="none" stroke="#15172A" stroke-width="4" stroke-linecap="round"/>', grin: '<path d="M-18 -46 h36 q-4 18 -18 18 q-14 0 -18 -18z" fill="#15172A"/><rect x="-6" y="-46" width="10" height="6" fill="#fff"/>', o: '<ellipse cx="0" cy="-40" rx="8" ry="10" fill="#15172A"/>', sad: '<path d="M-14 -36 q14 -12 28 0" fill="none" stroke="#15172A" stroke-width="4" stroke-linecap="round"/>' };
-  const horns = m.horn ? `<path d="M-30 -104 l-10 -30 l24 18z" fill="#FFF1BF" stroke="#15172A" stroke-width="3.5" stroke-linejoin="round"/><path d="M30 -104 l10 -30 l-24 18z" fill="#FFF1BF" stroke="#15172A" stroke-width="3.5" stroke-linejoin="round"/>` : '';
-  return `<g transform="translate(${x} ${y}) scale(${s * sz})"><ellipse cx="-22" cy="-4" rx="16" ry="8" fill="#15172A"/><ellipse cx="22" cy="-4" rx="16" ry="8" fill="#15172A"/>${horns}${body.replace('C', c)}${eye}${mouths[m.mouth || 'smile']}</g>`;
+  const c = MCOL[m.col] || m.col || MCOL.green, sz = m.size || 1, eyes = m.eyes || 2, sh = m.shape || 'round', mouth = m.mouth || 'smile';
+  const LN = mshade(c, -0.62), dk = mshade(c, -0.18), lt = mshade(c, 0.55), st = `stroke="${LN}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+  const seed = [...(m.col || 'x') + sh + eyes + mouth + (m.horn ? 'h' : '')].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 9973, 7), rr = (i) => ((seed * (i + 3) * 37) % 100) / 100;
+  const lean = (rr(1) - 0.5) * 8;   // 身體微微歪一邊
+  /* 身體：round＝瘦高的西洋梨、square＝缺一角的高積木、spiky＝頭頂和兩側亂翹的尖毛 */
+  const body = sh === 'square' ? 'M-38 -122 L30 -124 Q44 -124 44 -110 L46 -96 Q38 -92 40 -84 L44 -34 Q44 -22 32 -22 L-34 -22 Q-46 -22 -46 -34 L-48 -110 Q-48 -122 -38 -122Z'
+    : sh === 'spiky' ? 'M-30 -24 Q-50 -26 -48 -48 L-62 -54 L-48 -64 L-64 -78 L-46 -84 L-56 -104 L-34 -102 L-36 -126 L-16 -110 L-6 -134 L6 -112 L22 -130 L24 -106 L44 -116 L40 -94 L60 -92 L46 -78 L62 -66 L46 -58 L56 -42 Q48 -24 30 -24Z'
+    : 'M0 -126 C24 -126 34 -108 34 -92 C34 -80 50 -70 50 -50 C50 -30 34 -22 0 -22 C-34 -22 -50 -30 -50 -50 C-50 -70 -34 -80 -34 -92 C-34 -108 -24 -126 0 -126Z';
+  const top = sh === 'spiky' ? -118 : sh === 'square' ? -122 : -124;
+  const down = mouth === 'sad';
+  /* 手：一隻細手臂＋圓圓的小手掌；難過時垂下 */
+  const hand = (d) => { const sx = d * (sh === 'round' ? 44 : 44), ex = d * 64, ey = down ? -38 : d > 0 ? -96 : -64;
+    return `<path d="M${sx} -62 Q${d * 58} ${down ? -56 : -70} ${ex} ${ey}" fill="none" ${st}/><circle cx="${ex}" cy="${ey}" r="5" fill="${c}" ${st} stroke-width="2.5"/>`; };
+  /* 腳：長長的細腳＋往外的小腳丫 */
+  const legs = [-1, 1].map((d) => `<path d="M${d * 14} -24 Q${d * 16} -12 ${d * 14} -4" fill="none" ${st}/><path d="M${d * 14} -4 q${d * 10} -1 ${d * 14} 2" fill="none" ${st} stroke-width="4"/>`).join('');
+  /* 角：一長一短、往外彎（第 2 關要靠「有沒有角」分隊，所以要明顯） */
+  const horns = m.horn ? [-1, 1].map((d) => { const h = d < 0 ? 26 : 20; return `<path d="M${d * 12} ${top + 8} Q${d * 14} ${top - h} ${d * 32} ${top - h + 2} Q${d * 24} ${top - h / 2} ${d * 26} ${top + 10}Z" fill="#FFE9A8" ${st}/>`; }).join('') : '';
+  /* 肚子、雀斑、短毛 */
+  const belly = sh === 'spiky' ? '' : `<path d="M-22 -30 Q0 -${46 + rr(2) * 10} 22 -30 Z" fill="${lt}" opacity=".8"/>`;
+  const freck = [0, 1, 2].map((i) => `<circle cx="${(-34 + i * 5 + rr(i + 4) * 4).toFixed(1)}" cy="${(-52 + (i % 2) * 5).toFixed(1)}" r="1.8" fill="${dk}"/><circle cx="${(26 + i * 5).toFixed(1)}" cy="${(-50 + ((i + 1) % 2) * 5).toFixed(1)}" r="1.8" fill="${dk}"/>`).join('');
+  const fur = [0, 1, 2, 3].map((i) => { const fx = -30 + i * 18 + rr(i + 9) * 6, fy = -98 + rr(i + 11) * 50; return `<path d="M${fx.toFixed(1)} ${fy.toFixed(1)} l3 -5 M${(fx + 5).toFixed(1)} ${fy.toFixed(1)} l3 -5" stroke="${dk}" stroke-width="2.2" stroke-linecap="round"/>`; }).join('');
+  /* 眼睛：一大一小、上眼皮半蓋；三隻眼時排成弧線 */
+  const E = eyes === 1 ? [[0, -84, 17]] : eyes === 2 ? [[-14, -84, 13], [16, -88, 9.5]] : [[-22, -80, 9], [0, -96, 11], [22, -82, 8]];
+  const eye = E.map(([ex, ey, r], i) => { const px = ex + (i % 2 ? -1 : 1) * r * 0.18;
+    return `<ellipse cx="${ex}" cy="${ey}" rx="${r}" ry="${(r * 1.12).toFixed(1)}" fill="#fff" ${st} stroke-width="2.8"/><circle cx="${px.toFixed(1)}" cy="${(ey + r * 0.2).toFixed(1)}" r="${(r * 0.42).toFixed(1)}" fill="${LN}"/>`
+      + (down ? `<path d="M${ex - r - 2} ${ey - r * 0.4} Q${ex} ${ey - r * 1.3} ${ex + r + 2} ${ey - r * 0.4}" fill="${c}" ${st} stroke-width="2.6"/>` : ''); }).join('');
+  const mouths = {
+    smile: `<path d="M-12 -58 q10 9 22 -2" fill="none" ${st}/><path d="M6 -57 q2 6 6 0" fill="#FF7BA6" ${st} stroke-width="2"/>`,
+    grin: `<path d="M-18 -64 q18 6 34 -2 q-4 20 -18 20 q-14 0 -16 -18z" fill="${LN}" ${st} stroke-width="2.6"/><path d="M-12 -62 l4 7 l4 -6 M6 -62 l4 7 l3 -7" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>`,
+    o: `<ellipse cx="2" cy="-56" rx="6" ry="7.5" fill="${LN}"/>`,
+    sad: `<path d="M-12 -50 q12 -10 24 0" fill="none" ${st}/>`
+  };
+  return `<g transform="translate(${x} ${y}) scale(${s * sz})">${legs}<g transform="rotate(${lean.toFixed(1)} 0 -24)">${hand(-1)}${hand(1)}${horns}<path d="${body}" fill="${c}" ${st}/>${belly}${fur}${freck}${eye}${mouths[mouth] || mouths.smile}</g></g>`;
 };
 /* 64×64 小圖示框 */
 const ico = (inner, w = 64) => `<svg viewBox="0 0 64 64" width="${w}" height="${w}" aria-hidden="true">${inner}</svg>`;
