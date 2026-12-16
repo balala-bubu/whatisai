@@ -328,7 +328,7 @@ h1,h2{margin:0;font-weight:900}
     <div class="trio">
       <div><small>新零件卡</small><strong class="blue" id="d-part"></strong></div>
       <div><small id="d-stat-l"></small><strong id="d-stat"></strong></div>
-      <div><small>第一次就答對</small><strong id="d-quiz"></strong></div>
+      <div><small>小測驗</small><strong id="d-quiz"></strong></div>
     </div>
     <div class="row"><button class="btn white hidden" id="cert">看我的結業證書</button><button class="btn white hidden" id="nextlv"></button><div class="two"><button class="btn line" id="home" style="min-height:54px;font-size:18px">回到首頁</button><button class="btn line" id="again" style="min-height:54px;font-size:18px">再玩一次</button></div></div>
   </div>
@@ -1343,10 +1343,11 @@ function goGame() {
 }
 
 /* 小測驗 */
-function goQuiz() { if (S.L.makeQuiz) S.L.quiz = S.L.makeQuiz(); setSteps(2, S.L.tasks.quiz); S.qi = 0; S.firstTry = 0; S.qDone = false; S.wrong = new Set(); show('v-lesson'); renderQuiz(); }
+function shuffleOpts(q) { const idx = q.opts.map((_, i) => i); for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; } return Object.assign({}, q, { opts: idx.map((i) => q.opts[i]), a: idx.indexOf(q.a) }); }
+function goQuiz() { if (S.L.makeQuiz) S.L.quiz = S.L.makeQuiz(); S.L.quiz = S.L.quiz.map(shuffleOpts); setSteps(2, S.L.tasks.quiz); S.qi = 0; S.firstTry = 0; S.qDone = false; S.wrong = new Set(); show('v-lesson'); renderQuiz(); }
 function renderQuiz() {
   const QZ = S.L.quiz, Q = QZ[S.qi];
-  $('#main').innerHTML = `<div class="q" style="display:flex;flex-direction:column;gap:10px"><div class="qn">第 ${S.qi + 1} 題，共 ${QZ.length} 題・不計分</div><h2>${Q.q}</h2>
+  $('#main').innerHTML = `<div class="q" style="display:flex;flex-direction:column;gap:10px"><div class="qn">第 ${S.qi + 1} 題，共 ${QZ.length} 題・答錯沒關係，可以再試</div><h2>${Q.q}</h2>
     ${Q.opts.map((o, i) => `<button class="opt ${S.qDone && i === Q.a ? 'right' : ''} ${S.wrong.has(i) ? 'wrong' : ''}" data-i="${i}" ${S.qDone || S.wrong.has(i) ? 'disabled' : ''}><b>${'ABC'[i]}</b>${o}</button>`).join('')}</div>`;
   $('#main').querySelectorAll('.opt').forEach((b) => b.onclick = () => answer(+b.dataset.i, b));
   if (!S.qDone && !S.wrong.size) say('選一個你覺得對的答案吧！', 'think');
@@ -1372,7 +1373,7 @@ function finish() {
   $('#done-text').textContent = L.doneText;
   $('#d-part').textContent = L.part;
   $('#d-stat-l').textContent = statL; $('#d-stat').textContent = statV;
-  $('#d-quiz').textContent = `${S.firstTry} / ${L.quiz.length}`;
+  $('#d-quiz').textContent = S.firstTry === L.quiz.length ? '全對 ⭐' : '完成 ✓';
   show('v-done');
   const top = $('.top-o'), body = $('#v-done .body');
   top.querySelectorAll('.hi5').forEach((e) => e.remove()); Aya.raise(false);   // 隱藏關的擊掌動畫，換關時拿掉

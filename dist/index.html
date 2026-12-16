@@ -66,6 +66,7 @@ h1,h2{margin:0;font-weight:900}
 .pbar{display:flex;gap:6px}
 .pbar .seg{display:flex;flex-direction:column;gap:3px;flex:var(--n) 1 0}
 .pbar .seg.boss{flex:0 0 34px}
+.pbar .seg.hid{flex:0 0 34px}.pbar .hid i{background:#E8DDF5}.pbar .hid i.now{background:#B78CFF}.pbar .hid i.got{background:#2F9E55}
 .pbar .seg>div{display:flex;gap:2px}
 .pbar i{flex:1;height:12px;border-radius:4px;background:var(--lock)}
 .pbar i.got{background:var(--blue)}
@@ -75,7 +76,11 @@ h1,h2{margin:0;font-weight:900}
 .pbar .seg.on small{color:var(--blue)}
 /* 首頁：世界卡（浮島＋關卡點＋開始按鈕） */
 .hero{--soft:#4F6BEA;border-radius:30px;padding:14px 14px 16px;display:flex;flex-direction:column;gap:8px;color:#fff;background:var(--blue);transition:background .4s}
-.hero.w1{background:#16867A;--soft:#4AA399}.hero.w2{background:#C2541B;--soft:#D47B4E}.hero.w3{background:#2C8A4B;--soft:#5DA673}.hero.w4{background:#241B3D;--soft:#4A4263}
+.hero.w1{background:#16867A;--soft:#4AA399}.hero.w2{background:#C2541B;--soft:#D47B4E}.hero.w3{background:#2C8A4B;--soft:#5DA673}.hero.w5{background:linear-gradient(170deg,#3B2A7A 0%,#7A4FB8 55%,#F08FB8 100%);--soft:#9C84D6}
+.hero.w4{background:#08060C;--soft:#3A2A3E;box-shadow:0 0 28px rgba(255,30,60,.55),inset 0 0 60px rgba(255,30,60,.25)}
+.hero.w4 .stage{background:radial-gradient(closest-side at 50% 50%,rgba(255,130,110,1) 0,rgba(255,30,60,.95) 30%,rgba(220,10,45,.6) 58%,rgba(150,0,30,.22) 82%,rgba(150,0,30,0) 100%);animation:bossglow 2.2s ease-in-out infinite}
+@keyframes bossglow{0%,100%{filter:brightness(1) saturate(1)}50%{filter:brightness(1.5) saturate(1.4)}}
+@media (prefers-reduced-motion:reduce){.hero.w4 .stage{animation:none}}
 .hero .htop{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
 .hero .wno{font-size:14px;font-weight:900;background:rgba(255,255,255,.2);border-radius:999px;padding:2px 12px}
 .hero h1{font-size:28px;line-height:1.3}
@@ -323,7 +328,7 @@ h1,h2{margin:0;font-weight:900}
     <div class="trio">
       <div><small>新零件卡</small><strong class="blue" id="d-part"></strong></div>
       <div><small id="d-stat-l"></small><strong id="d-stat"></strong></div>
-      <div><small>第一次就答對</small><strong id="d-quiz"></strong></div>
+      <div><small>小測驗</small><strong id="d-quiz"></strong></div>
     </div>
     <div class="row"><button class="btn white hidden" id="cert">看我的結業證書</button><button class="btn white hidden" id="nextlv"></button><div class="two"><button class="btn line" id="home" style="min-height:54px;font-size:18px">回到首頁</button><button class="btn line" id="again" style="min-height:54px;font-size:18px">再玩一次</button></div></div>
   </div>
@@ -358,7 +363,7 @@ const Aya = (() => {
   try { if (ok) renderer = new T.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { ok = false; }
   if (!ok) {
     const svg = '<svg viewBox="0 0 100 100" style="position:absolute;inset:20%;width:60%;height:60%" role="img" aria-label="阿芽"><rect x="22" y="22" width="56" height="56" rx="8" fill="#2A2D45"/><rect x="32" y="32" width="36" height="36" rx="4" fill="#15172A"/><rect x="40" y="44" width="5" height="5" fill="#7EE2A8"/><rect x="55" y="44" width="5" height="5" fill="#7EE2A8"/><rect x="44" y="56" width="12" height="3" fill="#7EE2A8"/></svg>';
-    return { mount(el) { if (!el.querySelector('svg[aria-label="阿芽"]')) el.insertAdjacentHTML('beforeend', svg); }, mood() {}, setStage() {}, setWorld() {}, assemble() {}, evolve(cb) { cb && cb.flash && setTimeout(cb.flash, 300); cb && cb.end && setTimeout(cb.end, 600); }, hop() {} };
+    return { mount(el) { if (!el.querySelector('svg[aria-label="阿芽"]')) el.insertAdjacentHTML('beforeend', svg); }, mood() {}, raise() {}, friend() {}, setStage() {}, setWorld() {}, assemble() {}, evolve(cb) { cb && cb.flash && setTimeout(cb.flash, 300); cb && cb.end && setTimeout(cb.end, 600); }, hop() {} };
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const scene = new T.Scene();
@@ -670,7 +675,31 @@ const Aya = (() => {
     [[0xE8443A, 0], [0x1D3FE0, 0.75], [0x2F9E55, 1.5]].forEach(([c, x]) => { P(box(0.62, 0.55, 0.62), c, 1.3 + x - 0.75, 0.28, -1.4); P(box(0.66, 0.06, 0.66), 0xffffff, 1.3 + x - 0.75, 0.58, -1.4); });
     [[2.6, 0.8, 0.9], [-2.7, 0.9, 0.7], [2.5, 1.7, 0.6], [-0.4, -1.95, 0.5]].forEach(([x, z, h]) => P(new T.ConeGeometry(0.28, h, 5), 0x2A2D45, x, h / 2, z));
   });
+  /* 隱藏關・重新學習：開滿花的草地、櫻花樹、打勾的小黑板，還有變善良的小碼 */
+  island(0x9FE08A, 0x9A5A2E, (g, P) => {
+    P(cyl(0.2, 0.28, 1.3, 6), C.brown, -2.35, 0.65, -1.3);
+    [[0, 1.85, 0, 0.95], [0.5, 2.25, 0.3, 0.6], [-0.45, 2.15, 0.2, 0.55]].forEach(([x, y, z, r]) => P(new T.IcosahedronGeometry(r, 0), 0xFFA6C9, -2.35 + x, y, -1.3 + z));
+    P(box(1.55, 1.05, 0.1), C.brown, 2.2, 1.35, -1.5); P(box(1.35, 0.85, 0.06), 0x2F6B4F, 2.2, 1.35, -1.44);
+    { const ck = new T.Group(); ck.position.set(2.2, TOPY + 1.35, -1.39); g.add(ck);
+      add(ck, box(0.3, 0.09, 0.03), 0xffffff, -0.17, -0.06, 0).rotation.z = -0.8; add(ck, box(0.6, 0.09, 0.03), 0xffffff, 0.12, 0.08, 0).rotation.z = 0.9; }
+    [-1, 1].forEach((s) => P(cyl(0.05, 0.05, 0.8, 5), C.brown, 2.2 + s * 0.6, 0.4, -1.55));
+    // 小碼：紫黑色晶片、金色腳、綠色笑臉
+    const xm = new T.Group(); xm.position.set(2.15, TOPY + 0.75, 1.0); xm.rotation.y = -0.5; g.add(xm);
+    add(xm, box(0.95, 0.95, 0.2), 0x2A2D45);
+    for (let i = 0; i < 3; i++) { const o = -0.28 + i * 0.28; add(xm, box(0.09, 0.2, 0.08), C.gold, o, 0.55, 0); add(xm, box(0.09, 0.2, 0.08), C.gold, o, -0.55, 0); add(xm, box(0.2, 0.09, 0.08), C.gold, 0.55, o, 0); add(xm, box(0.2, 0.09, 0.08), C.gold, -0.55, o, 0); }
+    { const cv = document.createElement('canvas'); cv.width = cv.height = 32; const x = cv.getContext('2d'), d = (a, b, w = 1, h = 1, col = '#7EE2A8') => { x.fillStyle = col; x.fillRect(a * 2, b * 2, w * 2, h * 2); };
+      x.fillStyle = '#15172A'; x.fillRect(0, 0, 32, 32); d(3, 7); d(4, 6); d(5, 7); d(10, 7); d(11, 6); d(12, 7); d(2, 9, 2, 1, '#F7A8CB'); d(12, 9, 2, 1, '#F7A8CB'); d(5, 10); d(6, 11, 4); d(10, 10);
+      const tx = new T.CanvasTexture(cv); tx.magFilter = tx.minFilter = T.NearestFilter; tx.colorSpace = T.SRGBColorSpace;
+      add(xm, new T.PlaneGeometry(0.72, 0.72), new T.MeshBasicMaterial({ map: tx }), 0, 0, 0.11); }
+    spinners.push([xm, 'hop']);
+    // 小花
+    [[-1.0, 1.6, 0xFF8FB8], [-0.3, 1.9, 0xFFD23F], [0.7, 1.75, 0xB78CFF], [-2.5, 0.8, 0xFFD23F], [-1.7, 1.5, 0xFF6B2C], [1.3, 1.9, 0xFF8FB8], [2.6, 0.2, 0xB78CFF]].forEach(([x, z, c]) => { P(cyl(0.02, 0.02, 0.3, 4), C.green, x, 0.15, z); P(new T.IcosahedronGeometry(0.12, 0), c, x, 0.33, z); });
+    // 愛心
+    { const hs = new T.Shape(); hs.moveTo(0, -0.15); hs.bezierCurveTo(-0.32, 0.05, -0.2, 0.32, 0, 0.16); hs.bezierCurveTo(0.2, 0.32, 0.32, 0.05, 0, -0.15);
+      const h = P(new T.ExtrudeGeometry(hs, { depth: 0.06, bevelEnabled: false }), 0xFF5C93, 2.15, 1.75, 1.0); spinners.push([h, 'heart']); }
+  });
   let world = 0, islandOn = false, islPop = 1;
+  let raiseK = -1;   // 舉右手（隱藏關擊掌用）：-1＝不舉
   function setWorld(i) { world = Math.max(0, Math.min(islands.length - 1, i)); islands.forEach((g, j) => { g.visible = j === world; }); islPop = 0; }
 
   /* --- 表情特效 --- */
@@ -887,7 +916,8 @@ const Aya = (() => {
       z = Math.max(z, (hh + m) / TAN, (hw + m * 0.6) / (TAN * camera.aspect));
       lookY = Math.max(lookY, (hi + lo) / 2);
     }
-    camera.position.set(0, lookY + 0.15, z); camera.lookAt(0, lookY, 0);
+    if (frShift > 0) { z *= 1 + frShift * 0.16; lookY += frShift * 0.12; }
+    camera.position.set(frShift, lookY + 0.15, z); camera.lookAt(frShift, lookY, 0);
     camera.updateProjectionMatrix();
   }
   function mount(target) {
@@ -906,7 +936,7 @@ const Aya = (() => {
     const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
     if (!dragging) { vel *= 0.92; rotY += vel; rotY *= 0.985; }
     const shake = evoTick(dt, t);
-    root.rotation.y = evoT >= 0 && !flashed ? 0 : rotY + Math.sin(t * 0.7) * 0.28;
+    root.rotation.y = (evoT >= 0 && !flashed) ? 0 : frT >= 0 ? root.rotation.y * 0.9 : rotY + Math.sin(t * 0.7) * 0.28;
     let y = Math.sin(t * 2.2) * 0.06;
     if (hopT >= 0) { hopT += dt; const p = hopT / 0.55; if (p >= 1) hopT = -1; else y += Math.sin(p * Math.PI) * 0.6; }
     bot.position.y = y + evoLift;
@@ -920,6 +950,8 @@ const Aya = (() => {
         if (k === 'bob') { o.position.y = TOPY + 2.55 + ((t * 0.4) % 1) * 0.4; o.scale.setScalar(1 + ((t * 0.4) % 1) * 0.3); }
         if (k === 'slide') o.position.x = ((t * 0.5) % 1) - 0.5;
         if (k === 'tilt') o.rotation.z = Math.sin(t * 1.2) * 0.12;
+        if (k === 'hop') o.position.y = TOPY + 0.75 + Math.abs(Math.sin(t * 2.4)) * 0.18;
+        if (k === 'heart') { o.position.y = TOPY + 1.55 + ((t * 0.35) % 1) * 0.7; o.scale.setScalar(1 - ((t * 0.35) % 1) * 0.6); }
       });
       blinkers.forEach(([m, k]) => { m.visible = k === 'eye' ? Math.sin(t * 1.3) > -0.85 : Math.floor(t / 1.2) % 3 === k; });
     }
@@ -927,7 +959,9 @@ const Aya = (() => {
     const still = evoT >= 0;
     if (!still) {
       armL.rotation.z = armL.userData.base + Math.sin(t * 2.2) * 0.08;
-      armR.rotation.z = armR.userData.base + (mode === 'yay' ? 0.5 + Math.sin(t * 9) * 0.35 : Math.sin(t * 2.2 + 1) * 0.08);
+      if (raiseK >= 0) { raiseK = Math.min(1, raiseK + 1 / 60 * 4); armR.rotation.z = armR.userData.base + (2.95 + Math.sin(t * 3) * 0.04) * (1 - Math.pow(1 - raiseK, 3)); }   // 擊掌：右手舉高
+      else armR.rotation.z = armR.userData.base + (mode === 'yay' ? 0.5 + Math.sin(t * 9) * 0.35 : Math.sin(t * 2.2 + 1) * 0.08);
+      friendTick(dt, t);
       antRod.rotation.z = Math.sin(t * 3.1) * 0.12;
       antRing.scale.setScalar(1 + ((t * 0.8) % 1) * 1.6); antRing.material.opacity = 0.8 * (1 - ((t * 0.8) % 1));
       knobs.forEach((k, i) => { k.rotation.y = Math.sin(t * 0.9 + i * 2) * 0.9; });
@@ -967,7 +1001,61 @@ const Aya = (() => {
   for (let n = 0; n <= 14; n++) boxOf(n);
   setWorld(0); islPop = 1;
   applyStage(); showFx(); tick();
-  return { mount, mood: setMood, setWorld, setStage(n) { stage = Math.max(0, Math.min(14, n)); assembleT = -1; evoT = -1; evoG.visible = false; whiten(false); evoLift = 0; fitStage = null; facePart.position.set(0, 0, 0.05); facePart.rotation.y = 0; facePart.scale.setScalar(1); applyStage(); resize(); }, assemble, evolve, hop() { hopT = 0; }, get stage() { return stage; } };
+  /* ===== 隱藏關過關：小碼（3D）跑進來跟阿芽擊掌，然後長出身體、在粉紅愛心框裡飄起來 ===== */
+  const FR = new T.Group(); FR.visible = false; FR.scale.setScalar(1.25); scene.add(FR);
+  const frHead = new T.Group(); FR.add(frHead);
+  add(frHead, new T.BoxGeometry(1.1, 1.1, 0.26), 0x2A2D45);
+  for (let i = 0; i < 3; i++) { const o = -0.32 + i * 0.32; add(frHead, new T.BoxGeometry(0.1, 0.22, 0.1), C.gold, o, 0.64, 0); add(frHead, new T.BoxGeometry(0.1, 0.22, 0.1), C.gold, o, -0.64, 0); add(frHead, new T.BoxGeometry(0.22, 0.1, 0.1), C.gold, 0.64, o, 0); add(frHead, new T.BoxGeometry(0.22, 0.1, 0.1), C.gold, -0.64, o, 0); }
+  { const cv = document.createElement('canvas'); cv.width = cv.height = 32; const x = cv.getContext('2d'), d = (a, b, w = 1, h = 1, col = '#7EE2A8') => { x.fillStyle = col; x.fillRect(a * 2, b * 2, w * 2, h * 2); };
+    x.fillStyle = '#15172A'; x.fillRect(0, 0, 32, 32); d(3, 7); d(4, 6); d(5, 7); d(10, 7); d(11, 6); d(12, 7); d(2, 9, 2, 1, '#F7A8CB'); d(12, 9, 2, 1, '#F7A8CB'); d(5, 10); d(6, 11, 4); d(10, 10);
+    const tx = new T.CanvasTexture(cv); tx.magFilter = tx.minFilter = T.NearestFilter; tx.colorSpace = T.SRGBColorSpace;
+    add(frHead, new T.PlaneGeometry(0.84, 0.84), new T.MeshBasicMaterial({ map: tx }), 0, 0, 0.14); }
+  // 擊掌的手臂（從左肩伸到手）
+  const frArm = add(FR, new T.CylinderGeometry(0.07, 0.07, 1, 6), C.ink); const frHand = add(FR, new T.IcosahedronGeometry(0.2, 0), C.gold);
+  // 變身後的身體：小小的機器人身體、腳、頭上的愛心天線
+  const frBody = new T.Group(); frBody.scale.setScalar(0.001); FR.add(frBody);
+  add(frBody, roundSlab(0.9, 0.7, 0.5, 0.2, 0.06), 0x7A5AC8, 0, -0.98, 0);
+  add(frBody, new T.BoxGeometry(0.34, 0.2, 0.06), 0xFF8FB8, 0, -0.95, 0.3);
+  [-1, 1].forEach((sd) => { add(frBody, new T.CylinderGeometry(0.07, 0.07, 0.4, 6), C.ink, sd * 0.24, -1.5, 0); add(frBody, new T.SphereGeometry(0.17, 7, 3, 0, Math.PI * 2, 0, Math.PI / 2), C.gold, sd * 0.24, -1.72, 0.04).scale.set(1, 0.8, 1.3);
+    add(frBody, new T.CylinderGeometry(0.06, 0.06, 0.5, 6), C.ink, sd * 0.56, -0.98, 0).rotation.z = sd * 0.5; add(frBody, new T.IcosahedronGeometry(0.13, 0), C.gold, sd * 0.68, -1.18, 0); });
+  add(frBody, new T.CylinderGeometry(0.03, 0.03, 0.5, 5), C.ink, 0, 0.82, 0);
+  const heartShape = (k) => { const h = new T.Shape(); h.moveTo(0, -1 * k); h.bezierCurveTo(-1.9 * k, 0.15 * k, -1.2 * k, 1.75 * k, 0, 0.95 * k); h.bezierCurveTo(1.2 * k, 1.75 * k, 1.9 * k, 0.15 * k, 0, -1 * k); return h; };
+  { const tip = add(frBody, new T.ExtrudeGeometry(heartShape(0.13), { depth: 0.08, bevelEnabled: false }), new T.MeshStandardMaterial({ color: 0xFF5C93, emissive: 0xFF5C93, emissiveIntensity: 0.4, flatShading: true }), 0, 1.12, -0.04); }
+  // 粉紅愛心框
+  const frFrame = new T.Group(); frFrame.scale.setScalar(0.001); FR.add(frFrame);
+  { const outer = heartShape(1.7); outer.holes.push(heartShape(1.42)); const fm = add(frFrame, new T.ExtrudeGeometry(outer, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 1, curveSegments: 18 }), new T.MeshStandardMaterial({ color: 0xFF8FC0, emissive: 0xFF5C93, emissiveIntensity: 0.45, roughness: 0.5 }), 0, -0.55, -0.3);
+    const glowM = add(frFrame, new T.ShapeGeometry(heartShape(1.6), 24), new T.MeshBasicMaterial({ color: 0xFFC2DC, transparent: true, opacity: 0.35, depthWrite: false }), 0, -0.55, -0.4); }
+  let frT = -1, frCb = null, frClap = false, frShift = 0;
+  const frV = new T.Vector3(), frUp = new T.Vector3(0, 1, 0);
+  function friend(on, cb) { frT = on ? 0 : -1; frCb = cb || null; frClap = false; FR.visible = !!on; FR.position.set(8, 2.6, 0.6); frBody.scale.setScalar(0.001); frFrame.scale.setScalar(0.001); frHead.rotation.set(0, 0, 0); if (!on) { frShift = 0; resize(); } }
+  function friendTick(dt, t) {
+    if (frT < 0) return; frT += dt; const T0 = frT;
+    if (frShift < 2.199) { frShift += (2.2 - frShift) * Math.min(1, dt * 3); if (frShift > 2.195) frShift = 2.2; resize(); }
+    const hw = armR.userData.hand.getWorldPosition(frV.set(0, 0, 0)).clone();
+    const e3 = (p) => 1 - Math.pow(1 - Math.max(0, Math.min(1, p)), 3);
+    if (T0 < 2.3) {   // 跑進來、擊掌
+      const tx = hw.x + 1.6, ty = hw.y - 0.3;
+      FR.position.x += (tx - FR.position.x) * Math.min(1, dt * (T0 < 0.9 ? 4 : 8)); FR.position.y += (ty - FR.position.y) * Math.min(1, dt * 6);
+      frHead.rotation.z = Math.sin(T0 * 14) * 0.06 * (T0 < 0.9 ? 1 : 0);
+      const sh = FR.localToWorld(new T.Vector3(-0.62, 0.05, 0.1));
+      const reach = T0 < 0.9 ? 0 : T0 < 1.3 ? e3((T0 - 0.9) / 0.4) : T0 < 1.9 ? 1 : 1 - e3((T0 - 1.9) / 0.4);
+      const hp = sh.clone().add(new T.Vector3(-0.15, -0.35, 0)).lerp(hw.clone().add(new T.Vector3(0.18, 0.05, 0)), reach);
+      frHand.position.copy(FR.worldToLocal(hp.clone())); const shL = FR.worldToLocal(sh.clone()), d = frHand.position.clone().sub(shL);
+      frArm.position.copy(shL).addScaledVector(d, 0.5); frArm.scale.set(1, Math.max(0.01, d.length()), 1); frArm.quaternion.setFromUnitVectors(frUp, d.normalize());
+      if (T0 >= 1.3 && !frClap) { frClap = true; const p = hw.clone().project(camera); frCb && frCb.clap && frCb.clap((p.x + 1) / 2 * 100, (1 - p.y) / 2 * 100); }
+    } else {   // 變身：長出身體、愛心框，飄起來
+      if (raiseK >= 0) raiseK = -1;
+      frArm.visible = frHand.visible = false;
+      const k = e3((T0 - 2.3) / 0.8);
+      frBody.scale.setScalar(Math.max(0.001, k)); frFrame.scale.setScalar(Math.max(0.001, e3((T0 - 2.6) / 0.7) * (1 + Math.sin(t * 3) * 0.03)));
+      FR.position.x += (4.1 - FR.position.x) * Math.min(1, dt * 2);
+      FR.position.y += (3.1 + Math.sin(t * 1.8) * 0.18 - FR.position.y) * Math.min(1, dt * 2.5);
+      FR.rotation.y = Math.sin(t * 0.9) * 0.3; frHead.rotation.z = Math.sin(t * 2) * 0.05;
+      if (T0 > 2.3 && T0 - dt <= 2.3 && frCb && frCb.morph) frCb.morph();
+    }
+    if (FR.position.y < 0) FR.position.y = 0;
+  }
+  return { mount, mood: setMood, setWorld, friend, raise(on) { raiseK = on ? 0 : -1; if (!on) friend(false); }, setStage(n) { stage = Math.max(0, Math.min(14, n)); assembleT = -1; evoT = -1; evoG.visible = false; whiten(false); evoLift = 0; fitStage = null; facePart.position.set(0, 0, 0.05); facePart.rotation.y = 0; facePart.scale.setScalar(1); applyStage(); resize(); }, assemble, evolve, hop() { hopT = 0; }, get stage() { return stage; } };
 })();
 
 /* ================= 朗讀 ================= */
@@ -1004,14 +1092,16 @@ const dev = (icon, x, y, sc = 1.3) => `<g transform="translate(${x - 32 * sc} ${
 const tickSvg = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 /* ================= 課綱：14 關與 4 個世界（關卡內容放在 LEVELS[n]） ================= */
-const TITLES = ['', 'AI 是找規律的高手', '用例子教 AI', 'AI 怎麼看圖片', '把句子切成小積木', '意思相近的詞住在一起', '聊天機器人在玩接龍', '把話說清楚', 'AI 為什麼會誤導我們', '先翻書再回答', 'AI 是幫手還是代勞者', '對每個人都公平', '真的還是 AI 做的', '我是 AI 的老大', '打造我的 AI 分類機'];
+const TITLES = ['', 'AI 是找規律的高手', '用例子教 AI', 'AI 怎麼看圖片', '把句子切成小積木', '意思相近的詞住在一起', '聊天機器人在玩接龍', '把話說清楚', 'AI 為什麼會誤導我們', '先翻書再回答', 'AI 是幫手還是代勞者', '對每個人都公平', '真的還是 AI 做的', '我是 AI 的老大', '打造我的 AI 分類機', '幫小碼變善良'];
 /* 每個世界：名稱、一句話說明「在學什麼」、關卡。boss＝最終魔王 */
 const WORLDS = [
   { name: '世界一・阿芽學習中', short: '世界一', desc: '先懂原理：AI 怎麼從例子學、怎麼看圖片', levels: [1, 2, 3] },
   { name: '世界二・語言工廠', short: '世界二', desc: '聊天機器人怎麼讀句子、接句子', levels: [4, 5, 6] },
   { name: '世界三・聰明使用館', short: '世界三', desc: '把話說清楚，學會查證 AI 的回答', levels: [7, 8, 9, 10] },
   { name: '世界四・AI 小公民', short: '世界四', desc: '公平、認出假內容、保護自己', levels: [11, 12, 13] },
-  { name: '期末挑戰・最終魔王', short: '魔王', desc: '用學過的一切，打造自己的 AI 分類機', levels: [14], boss: true }
+  { name: '期末挑戰・最終魔王', short: '魔王', desc: '用學過的一切，打造自己的 AI 分類機', levels: [14], boss: true },
+  /* 隱藏關：第 14 關完成後才出現 */
+  { name: '隱藏關・重新學習', short: '隱藏', desc: '帶著小碼複習 14 關，幫它變善良', levels: [15], hidden: true }
 ];
 /* 卡關提示：沒過關又回來玩時，開場先給的小撇步（關卡檔可用 retryHint 覆寫） */
 const HINTS = {
@@ -1028,25 +1118,53 @@ const HINTS = {
   11: '看看被漏掉的是哪一種怪獸，把那一種好球員補進範例箱。',
   12: '仔細看手指、時鐘、文字和影子；真的找不到，可以按「我找不到了」。',
   13: '名字、學校、住址、電話、生日，都換成不會認出你的說法。',
-  14: '每一類都給差不多多的例子；猜錯的卡片，就把它補成新的例子。'
+  14: '每一類都給差不多多的例子；猜錯的卡片，就把它補成新的例子。',
+  15: '每一題都對應一關。不確定的時候，想想那一關的遊戲裡，阿芽是怎麼做的。'
 };
 const LEVELS = {};
 /* ===================== 第 0 關：共用（怪獸插圖、遊戲樣式、小工具；不是關卡） ===================== */
 /* 這個檔案不在 IIFE 裡，定義的東西所有關卡都能用 */
 const MCOL = { pink: '#F7A8CB', yellow: '#FFD23F', green: '#7EE2A8', purple: '#B78CFF', orange: '#FF8A4C', sky: '#8FC3FF' };
 const MCOL_NAME = { pink: '粉紅色', yellow: '黃色', green: '綠色', purple: '紫色', orange: '橘色', sky: '天藍色' };
-/* 毛球怪獸：原點在腳底中間，身體約 110 寬、110 高
-   m = { shape: 'round'|'square'|'spiky', col, eyes: 1|2|3, horn: bool, mouth: 'smile'|'grin'|'o'|'sad', size: 1 } */
+/* 原創塗鴉小怪獸（第二版畫風）：原點在腳底中間，身體約 96 寬、110 高（範圍約 x -70～70、y -148～4）
+   m = { shape: 'round'|'square'|'spiky', col, eyes: 1|2|3, horn: bool, mouth: 'smile'|'grin'|'o'|'sad', size: 1 }
+   畫風：瘦高、歪歪的身體；線條用同色系的深色（不是黑框）；眼睛一大一小；長長的細腳；身上有短毛線條和雀斑。
+   同一組屬性一定畫得一模一樣（第 2、7、11 關要靠屬性比對）。 */
+const mshade = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = (v) => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k); return '#' + [n >> 16, (n >> 8) & 255, n & 255].map((v) => f(v).toString(16).padStart(2, '0')).join(''); };
 const monster = (x, y, s, m = {}) => {
-  const c = MCOL[m.col] || m.col || MCOL.green, sz = m.size || 1, eyes = m.eyes || 2, sh = m.shape || 'round';
-  const body = sh === 'square' ? '<rect x="-55" y="-112" width="110" height="104" rx="18" fill="C" stroke="#15172A" stroke-width="4"/>'
-    : sh === 'spiky' ? `<path d="${Array.from({ length: 16 }, (_, i) => { const a = i / 16 * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 46 : 62; return `${i ? 'L' : 'M'}${(Math.cos(a) * r).toFixed(1)} ${(-60 + Math.sin(a) * r).toFixed(1)}`; }).join(' ')}Z" fill="C" stroke="#15172A" stroke-width="4" stroke-linejoin="round"/>`
-    : '<ellipse cx="0" cy="-60" rx="58" ry="54" fill="C" stroke="#15172A" stroke-width="4"/>';
-  const ex = eyes === 1 ? [0] : eyes === 2 ? [-20, 20] : [-28, 0, 28];
-  const eye = ex.map((e, i) => { const ey = eyes === 3 && i === 1 ? -84 : -72; return `<circle cx="${e}" cy="${ey}" r="12" fill="#fff" stroke="#15172A" stroke-width="3"/><circle cx="${e + 2}" cy="${ey + 2}" r="5.5" fill="#15172A"/>`; }).join('');
-  const mouths = { smile: '<path d="M-16 -42 q16 14 32 0" fill="none" stroke="#15172A" stroke-width="4" stroke-linecap="round"/>', grin: '<path d="M-18 -46 h36 q-4 18 -18 18 q-14 0 -18 -18z" fill="#15172A"/><rect x="-6" y="-46" width="10" height="6" fill="#fff"/>', o: '<ellipse cx="0" cy="-40" rx="8" ry="10" fill="#15172A"/>', sad: '<path d="M-14 -36 q14 -12 28 0" fill="none" stroke="#15172A" stroke-width="4" stroke-linecap="round"/>' };
-  const horns = m.horn ? `<path d="M-30 -104 l-10 -30 l24 18z" fill="#FFF1BF" stroke="#15172A" stroke-width="3.5" stroke-linejoin="round"/><path d="M30 -104 l10 -30 l-24 18z" fill="#FFF1BF" stroke="#15172A" stroke-width="3.5" stroke-linejoin="round"/>` : '';
-  return `<g transform="translate(${x} ${y}) scale(${s * sz})"><ellipse cx="-22" cy="-4" rx="16" ry="8" fill="#15172A"/><ellipse cx="22" cy="-4" rx="16" ry="8" fill="#15172A"/>${horns}${body.replace('C', c)}${eye}${mouths[m.mouth || 'smile']}</g>`;
+  const c = MCOL[m.col] || m.col || MCOL.green, sz = m.size || 1, eyes = m.eyes || 2, sh = m.shape || 'round', mouth = m.mouth || 'smile';
+  const LN = mshade(c, -0.62), dk = mshade(c, -0.18), lt = mshade(c, 0.55), st = `stroke="${LN}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+  const seed = [...(m.col || 'x') + sh + eyes + mouth + (m.horn ? 'h' : '')].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 9973, 7), rr = (i) => ((seed * (i + 3) * 37) % 100) / 100;
+  const lean = (rr(1) - 0.5) * 8;   // 身體微微歪一邊
+  /* 身體：round＝瘦高的西洋梨、square＝缺一角的高積木、spiky＝頭頂和兩側亂翹的尖毛 */
+  const body = sh === 'square' ? 'M-38 -122 L30 -124 Q44 -124 44 -110 L46 -96 Q38 -92 40 -84 L44 -34 Q44 -22 32 -22 L-34 -22 Q-46 -22 -46 -34 L-48 -110 Q-48 -122 -38 -122Z'
+    : sh === 'spiky' ? 'M-30 -24 Q-50 -26 -48 -48 L-62 -54 L-48 -64 L-64 -78 L-46 -84 L-56 -104 L-34 -102 L-36 -126 L-16 -110 L-6 -134 L6 -112 L22 -130 L24 -106 L44 -116 L40 -94 L60 -92 L46 -78 L62 -66 L46 -58 L56 -42 Q48 -24 30 -24Z'
+    : 'M0 -126 C24 -126 34 -108 34 -92 C34 -80 50 -70 50 -50 C50 -30 34 -22 0 -22 C-34 -22 -50 -30 -50 -50 C-50 -70 -34 -80 -34 -92 C-34 -108 -24 -126 0 -126Z';
+  const top = sh === 'spiky' ? -118 : sh === 'square' ? -122 : -124;
+  const down = mouth === 'sad';
+  /* 手：一隻細手臂＋圓圓的小手掌；難過時垂下 */
+  const hand = (d) => { const sx = d * (sh === 'round' ? 44 : 44), ex = d * 64, ey = down ? -38 : d > 0 ? -96 : -64;
+    return `<path d="M${sx} -62 Q${d * 58} ${down ? -56 : -70} ${ex} ${ey}" fill="none" ${st}/><circle cx="${ex}" cy="${ey}" r="5" fill="${c}" ${st} stroke-width="2.5"/>`; };
+  /* 腳：長長的細腳＋往外的小腳丫 */
+  const legs = [-1, 1].map((d) => `<path d="M${d * 14} -24 Q${d * 16} -12 ${d * 14} -4" fill="none" ${st}/><path d="M${d * 14} -4 q${d * 10} -1 ${d * 14} 2" fill="none" ${st} stroke-width="4"/>`).join('');
+  /* 角：一長一短、往外彎（第 2 關要靠「有沒有角」分隊，所以要明顯） */
+  const horns = m.horn ? [-1, 1].map((d) => { const h = d < 0 ? 26 : 20; return `<path d="M${d * 12} ${top + 8} Q${d * 14} ${top - h} ${d * 32} ${top - h + 2} Q${d * 24} ${top - h / 2} ${d * 26} ${top + 10}Z" fill="#FFE9A8" ${st}/>`; }).join('') : '';
+  /* 肚子、雀斑、短毛 */
+  const belly = sh === 'spiky' ? '' : `<path d="M-22 -30 Q0 -${46 + rr(2) * 10} 22 -30 Z" fill="${lt}" opacity=".8"/>`;
+  const freck = [0, 1, 2].map((i) => `<circle cx="${(-34 + i * 5 + rr(i + 4) * 4).toFixed(1)}" cy="${(-52 + (i % 2) * 5).toFixed(1)}" r="1.8" fill="${dk}"/><circle cx="${(26 + i * 5).toFixed(1)}" cy="${(-50 + ((i + 1) % 2) * 5).toFixed(1)}" r="1.8" fill="${dk}"/>`).join('');
+  const fur = [0, 1, 2, 3].map((i) => { const fx = -30 + i * 18 + rr(i + 9) * 6, fy = -98 + rr(i + 11) * 50; return `<path d="M${fx.toFixed(1)} ${fy.toFixed(1)} l3 -5 M${(fx + 5).toFixed(1)} ${fy.toFixed(1)} l3 -5" stroke="${dk}" stroke-width="2.2" stroke-linecap="round"/>`; }).join('');
+  /* 眼睛：一大一小、上眼皮半蓋；三隻眼時排成弧線 */
+  const E = eyes === 1 ? [[0, -84, 17]] : eyes === 2 ? [[-14, -84, 13], [16, -88, 9.5]] : [[-22, -80, 9], [0, -96, 11], [22, -82, 8]];
+  const eye = E.map(([ex, ey, r], i) => { const px = ex + (i % 2 ? -1 : 1) * r * 0.18;
+    return `<ellipse cx="${ex}" cy="${ey}" rx="${r}" ry="${(r * 1.12).toFixed(1)}" fill="#fff" ${st} stroke-width="2.8"/><circle cx="${px.toFixed(1)}" cy="${(ey + r * 0.2).toFixed(1)}" r="${(r * 0.42).toFixed(1)}" fill="${LN}"/>`
+      + (down ? `<path d="M${ex - r - 2} ${ey - r * 0.4} Q${ex} ${ey - r * 1.3} ${ex + r + 2} ${ey - r * 0.4}" fill="${c}" ${st} stroke-width="2.6"/>` : ''); }).join('');
+  const mouths = {
+    smile: `<path d="M-12 -58 q10 9 22 -2" fill="none" ${st}/><path d="M6 -57 q2 6 6 0" fill="#FF7BA6" ${st} stroke-width="2"/>`,
+    grin: `<path d="M-18 -64 q18 6 34 -2 q-4 20 -18 20 q-14 0 -16 -18z" fill="${LN}" ${st} stroke-width="2.6"/><path d="M-12 -62 l4 7 l4 -6 M6 -62 l4 7 l3 -7" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>`,
+    o: `<ellipse cx="2" cy="-56" rx="6" ry="7.5" fill="${LN}"/>`,
+    sad: `<path d="M-12 -50 q12 -10 24 0" fill="none" ${st}/>`
+  };
+  return `<g transform="translate(${x} ${y}) scale(${s * sz})">${legs}<g transform="rotate(${lean.toFixed(1)} 0 -24)">${hand(-1)}${hand(1)}${horns}<path d="${body}" fill="${c}" ${st}/>${belly}${fur}${freck}${eye}${mouths[mouth] || mouths.smile}</g></g>`;
 };
 /* 64×64 小圖示框 */
 const ico = (inner, w = 64) => `<svg viewBox="0 0 64 64" width="${w}" height="${w}" aria-hidden="true">${inner}</svg>`;
@@ -1412,9 +1530,9 @@ const ROOMS = [
 const AI_TOTAL = ROOMS.flatMap((r) => r.items).filter((i) => i.ai).length;
 
 const QUIZ = [
-  { q: 'AI 是怎麼學會認貓的？', opts: ['有人告訴它「貓」這個字，它就會了', '看很多貓的照片，找出共同的地方', '它天生就知道什麼是貓'], a: 1,
+  { q: 'AI 是怎麼學會認貓的？', opts: ['請專家把每一種貓的名字都告訴它，它就會認了', '看很多貓的照片，找出共同的地方', '只要看過一張貓的照片，就能永遠認得所有貓'], a: 1,
     hint: '想想故事裡，阿芽看了幾張貓的照片？它發現了什麼？', why: '對！AI 看了很多例子，找出尖耳朵、鬍鬚、長尾巴這些規律。' },
-  { q: 'AI 每次都會猜對嗎？', opts: ['會，AI 從來不會錯', '不會，它常常猜對，但也會猜錯', '只有晚上才會猜錯'], a: 1,
+  { q: 'AI 每次都會猜對嗎？', opts: ['不會錯，只要它看過夠多例子就一定猜對', '不會，它常常猜對，但也會猜錯', '只有遇到沒看過的東西才會錯，看過的一定對'], a: 1,
     hint: '還記得那隻狐狸嗎？阿芽把牠猜成什麼了？', why: '沒錯！AI 是用規律猜的，常常對，但也會錯，像把狐狸猜成貓。' }
 ];
 
@@ -1613,9 +1731,9 @@ const game = (() => {
 })();
 
 const QUIZ = [
-  { q: '阿芽是怎麼學會分隊的？', opts: ['有人給它一張規則清單', '看你分好隊的例子，自己找出規律', '它隨便亂猜，剛好猜對'], a: 1,
+  { q: '阿芽是怎麼學會分隊的？', opts: ['有人給它一張規則清單', '看你分好隊的例子，自己找出規律', '它把所有怪獸的名字背起來，再照名字分隊'], a: 1,
     hint: '你有告訴阿芽你的祕密規則嗎？你給了它什麼？', why: '對！沒有人給規則，阿芽是看分好隊的例子，自己找出規律。這叫「訓練」。' },
-  { q: '要讓阿芽猜得更準，可以怎麼做？', opts: ['對它大聲說話', '給它更多例子，猜錯時告訴它答案', '讓它休息一下'], a: 1,
+  { q: '要讓阿芽猜得更準，可以怎麼做？', opts: ['只給它看一次例子，之後就不理它', '給它更多例子，猜錯時告訴它答案', '把例子都藏起來，讓它自己想'], a: 1,
     hint: '遊戲裡的準確度，是在什麼時候往上升的？', why: '沒錯！例子越多、錯了有人糾正，AI 就猜得越準。' }
 ];
 
@@ -1740,28 +1858,28 @@ const game = (() => {
         <div class="card" style="padding:10px 14px"><div class="note" style="margin-bottom:4px">阿芽的把握度</div>${barsHTML(st.pct || toPct(revealScores(st.target, [])))}</div>`;
       m.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => pickReveal(G, b.dataset.k));
       const last = st.round === ROUNDS - 1;
-      G.setNext(st.over ? (last ? '換你畫圖給阿芽猜' : '下一張') : '猜到就點上面的答案', st.over, () => { if (last) { st.phase = 'draw'; st.n = 16; st.bits = Array(256).fill(0); st.guess = null; st.subject = null; st.color = 1; G.say('換你畫！先選你想畫什麼，再開始畫，最後讓我猜猜看。', 'think'); render(G); } else { st.round++; newRound(G); render(G); } });
+      G.setNext(st.over ? (last ? '換你畫圖給阿芽猜' : '下一張') : '猜到就點上面的答案', st.over, () => { if (last) { st.phase = 'draw'; st.n = 8; st.bits = Array(64).fill(0); st.guess = null; st.subject = null; st.color = 1; G.say('換你畫！先選你想畫什麼，再開始畫，最後讓我猜猜看。', 'think'); render(G); } else { st.round++; newRound(G); render(G); } });
       return;
     }
     const n = st.n;
     if (!st.subject) {
       m.innerHTML = partBar(1, ['猜圖比賽', '畫給阿芽猜'])
         + `<div class="card" style="padding:12px 14px"><div class="note" style="margin-bottom:8px">第 1 步：選一個你想畫的東西</div><div class="g3" style="grid-template-columns:repeat(5,minmax(0,1fr));gap:5px">${KEYS.map((k) => `<button class="tile" data-sub="${k}" style="min-height:48px;font-size:16px">${PICS[k].n}</button>`).join('')}</div></div>`;
-      m.querySelectorAll('[data-sub]').forEach((b) => b.onclick = () => { st.subject = b.dataset.sub; G.say(`你選了「${PICS[st.subject].n}」！在格子上畫畫看，可以換顏色。畫好按「阿芽猜猜看」，我不會偷看答案喔！`, 'think'); render(G); });
+      m.querySelectorAll('[data-sub]').forEach((b) => b.onclick = () => { st.subject = b.dataset.sub; G.say(`你選了「${PICS[st.subject].n}」！先在 8×8 的大格子上畫畫看，可以換顏色，畫錯就用橡皮擦。畫好按「阿芽猜猜看」，我不會偷看答案喔！`, 'think'); render(G); });
       G.setNext('先選要畫什麼', false, () => {});
       return;
     }
-    const COLORS = ['', '#5B9BFF', '#E8443A', '#2F9E55', '#FFD23F'], CN = ['', '藍', '紅', '綠', '黃'];
+    const COLORS = ['', '#15172A', '#E8443A', '#FF6B2C', '#FFD23F', '#2F9E55', '#5B9BFF', '#8E5BD8', '#7A4A2A'], CN = ['', '黑', '紅', '橘', '黃', '綠', '藍', '紫', '咖啡'], LIGHT = new Set([4]);
     m.innerHTML = partBar(1, ['猜圖比賽', '畫給阿芽猜'])
       + `<div class="gamehead" style="font-size:15px"><span>畫「${PICS[st.subject].n}」· ${n}×${n} 格子</span><span style="flex:1"></span><button class="small" id="clr" style="min-height:40px;padding:4px 12px">擦掉重畫</button></div>
-      <div style="display:flex;gap:6px;justify-content:center;margin:0 0 8px">${[1, 2, 3, 4].map((i) => `<button data-col="${i}" aria-label="${CN[i]}色" style="min-height:40px;min-width:48px;border-radius:12px;font-weight:900;font-size:15px;background:${COLORS[i]};color:${i === 4 ? '#15172A' : '#fff'};border:3px solid ${st.color === i ? '#15172A' : 'transparent'}">${CN[i]}</button>`).join('')}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:0 0 8px">${[1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<button data-col="${i}" aria-label="${CN[i]}色" aria-pressed="${st.color === i}" style="min-height:40px;min-width:44px;padding:0 6px;border-radius:12px;font-weight:900;font-size:14px;background:${COLORS[i]};color:${LIGHT.has(i) ? '#15172A' : '#fff'};border:3px solid ${st.color === i ? (i === 1 ? '#FFD23F' : '#15172A') : 'transparent'};box-shadow:${st.color === i ? '0 0 0 2px #fff inset' : 'none'}">${CN[i]}</button>`).join('')}<button data-col="0" aria-label="橡皮擦" aria-pressed="${st.color === 0}" style="min-height:40px;min-width:56px;padding:0 6px;border-radius:12px;font-weight:900;font-size:14px;background:#fff;color:#15172A;border:3px solid ${st.color === 0 ? '#15172A' : '#C9CBD3'}">橡皮擦</button></div>
       <div class="pgrid draw" id="pg" style="grid-template-columns:repeat(${n},1fr)">${st.bits.map((b, i) => `<i data-i="${i}" class="${b ? 'on' : ''}"${b ? ` style="background:${COLORS[b]}"` : ''}></i>`).join('')}</div>
-      ${st.guess ? `<div class="card" style="padding:10px 14px">${barsHTML(st.guess, 2)}</div>`
+      ${st.guess ? `<div class="card" style="padding:10px 14px">${barsHTML(st.guess, 2)}${n === 16 && st.sure[8] != null ? `<div class="note" style="margin-top:6px">阿芽認出「${PICS[st.subject].n}」的把握度：8×8 時 <b>${st.sure[8]}%</b> → 16×16 時 <b>${st.sure[16]}%</b></div>` : ''}</div>`
         : `<button class="btn ghost" id="guess">阿芽猜猜看</button>`}`;
     m.querySelectorAll('[data-col]').forEach((b) => b.onclick = () => { st.color = +b.dataset.col; render(G); });
     const pg = m.querySelector('#pg'); let painting = false, val = 1;
     const paint = (e) => { const el = document.elementFromPoint(e.clientX, e.clientY); if (el && el.parentNode === pg && el.dataset.i) { const i = +el.dataset.i; if (st.bits[i] !== val) { st.bits[i] = val; el.classList.toggle('on', !!val); el.style.background = val ? COLORS[val] : ''; } } };
-    pg.onpointerdown = (e) => { const el = e.target; if (!el.dataset.i) return; painting = true; val = st.bits[+el.dataset.i] === st.color ? 0 : st.color; pg.setPointerCapture(e.pointerId); paint(e); if (st.guess) { st.guess = null; render(G); } };
+    pg.onpointerdown = (e) => { const el = e.target; if (!el.dataset.i) return; painting = true; val = (!st.color || st.bits[+el.dataset.i] === st.color) ? 0 : st.color; pg.setPointerCapture(e.pointerId); paint(e); if (st.guess) { st.guess = null; render(G); } };
     pg.onpointermove = (e) => { if (painting) paint(e); };
     pg.onpointerup = pg.onpointercancel = () => { painting = false; };
     m.querySelector('#clr').onclick = () => { st.bits = Array(n * n).fill(0); st.guess = null; render(G); };
@@ -1773,23 +1891,25 @@ const game = (() => {
       st.guess = toPct(sc);
       const top = KEYS.slice().sort((a, b) => st.guess[b] - st.guess[a])[0], real = st.subject, sure = st.guess[top];
       if (!st.done[n]) { st.done[n] = true; if (top === real) st.drawRight++; }
-      if (n === 16) G.say(top === real ? `我猜是「${PICS[top].n}」，把握度 ${sure}%，猜對了！你畫的${PICS[real].n}，像素的形狀跟我學過的很像。現在按下面，把格子變成 8×8 再畫一次。` : `我猜是「${PICS[top].n}」，把握度 ${sure}%，可是你畫的是${PICS[real].n}，我猜錯了！這些像素排起來，比較像我學過的${PICS[top].n}。按下面試試 8×8。`, top === real ? 'yay' : 'huh');
-      else G.say(top === real ? `這次也猜對了，不過格子變少，把握度只有 ${sure}%，很多圖看起來都差不多。` : `我猜是「${PICS[top].n}」，格子變少，細節不見了，我就猜錯了！像素越少，越容易猜錯。`, top === real ? 'happy' : 'huh');
+      st.sure[n] = st.guess[real];
+      if (n === 8) G.say(top === real ? `我猜是「${PICS[top].n}」，猜對了，不過把握度只有 ${sure}%。格子太少了，我只看得出大概的樣子，很多圖看起來都差不多。按下面，把格子換成 16×16 再畫一次！` : `我猜是「${PICS[top].n}」，可是你畫的是${PICS[real].n}，我猜錯了！格子太少了，我只看得出大概的樣子。按下面，把格子換成 16×16 再畫一次！`, top === real ? 'think' : 'huh');
+      else if (top === real) G.say(`格子變多，細節出來了，我就猜對了！認出「${PICS[real].n}」的把握度從 ${st.sure[8]}% 變成 ${st.sure[16]}%。像素越多，我看得越清楚。`, 'yay');
+      else G.say(`我猜是「${PICS[top].n}」，還是猜錯了。格子變多了，試試把${PICS[real].n}的細節畫得更清楚，再讓我猜一次！`, 'huh');
       render(G);
     };
-    if (n === 16) G.setNext(st.done[16] ? '把格子變成 8×8' : '畫好後，讓阿芽猜猜看', !!st.done[16], () => { st.n = 8; st.bits = Array(64).fill(0); st.guess = null; G.say(`格子變大、變少了，只有 64 格。再畫一次同樣的「${PICS[st.subject].n}」看我還猜不猜得出來！`, 'think'); render(G); });
-    else G.setNext(st.done[8] ? '去做小測驗' : '用 8×8 再畫一次', !!st.done[8], () => { stopT(); G.done(); });
+    if (n === 8) G.setNext(st.done[8] ? '把格子換成 16×16' : '畫好後，讓阿芽猜猜看', !!st.done[8], () => { st.n = 16; st.bits = Array(256).fill(0); st.guess = null; G.say(`格子變小、變多了，有 256 格！再畫一次同樣的「${PICS[st.subject].n}」，這次可以畫出更多細節，看我會不會更有把握。`, 'think'); render(G); });
+    else G.setNext(st.done[16] ? '去做小測驗' : '用 16×16 再畫一次', !!st.done[16], () => { stopT(); G.done(); });
   }
   return {
-    start(G) { stopT(); st = { phase: 'reveal', round: 0, order: shuffle(KEYS).slice(0, ROUNDS), kid: 0, aya: 0, done: {}, drawRight: 0 }; st.main = G.main; newRound(G); render(G); },
+    start(G) { stopT(); st = { phase: 'reveal', round: 0, order: shuffle(KEYS).slice(0, ROUNDS), kid: 0, aya: 0, done: {}, sure: {}, drawRight: 0 }; st.main = G.main; newRound(G); render(G); },
     stat() { return ['猜圖比賽你贏', `${st ? st.kid : 0} / ${ROUNDS}`]; }
   };
 })();
 
 const QUIZ = [
-  { q: '電腦裡的圖片是由什麼組成的？', opts: ['很多叫作「像素」的小色塊', '一根一根的線', '看不見的魔法'], a: 0,
+  { q: '電腦裡的圖片是由什麼組成的？', opts: ['很多叫作「像素」的小色塊', '很多條細細的線，一條一條連起來', '一張一張縮得很小的真實照片'], a: 0,
     hint: '想想阿芽把蘋果照片放大之後，看到了什麼？', why: '對！數位圖片是由很多叫作像素的小色塊組成的。' },
-  { q: '圖片的像素太少時，AI 會怎麼樣？', opts: ['一定猜得更準', '完全不受影響', '比較容易猜錯，因為細節不見了'], a: 2,
+  { q: '圖片的像素太少時，AI 會怎麼樣？', opts: ['會猜得更準，因為看到的東西比較簡單', '完全不受影響，因為 AI 比人的眼睛厲害', '比較容易猜錯，因為細節不見了'], a: 2,
     hint: '只剩 16 格的時候，阿芽分得出蘋果和番茄嗎？', why: '沒錯！像素太少，形狀和顏色的細節不見了，AI 就找不到規律，容易猜錯。' }
 ];
 
@@ -1837,7 +1957,7 @@ const STORY = [
       ${A('pop', 1.5, '<rect x="276" y="40" width="110" height="150" rx="22" fill="#fff"/><text x="331" y="112" font-size="28" fill="#1D3FE0">#25</text><text x="331" y="172">換號碼</text>')}</g>
       ${A('pop', 2.1, label(200, 220, '小積木叫「詞元」', '#1D3FE0', '#fff'))}${A('pop', 2.5, label(200, 284, '照積木表切，不看意思', '#2F9E55', '#fff'))}` }
 ];
-const MORE = '<b>想知道更多</b><br>AI 切出來的積木，<b>不一定是我們認得的詞</b>，有時候一個詞被切成好幾塊，有時候好幾個字黏成一塊。<br>有些 AI 讀的大多是英文，積木表裡的中文積木比較少，所以同樣的意思，<b>中文要切成比英文更多塊</b>。積木越多，AI 要花的力氣和錢就越多，這對說中文的人有點不公平，叫作「符元不公平」。<br>遊戲裡的切割機是簡化版。真正的 AI 每一個的積木表都不一樣，切出來的塊數也不同。';
+const MORE = '<b>想知道更多</b><br>AI 切出來的積木，<b>不一定是我們認得的詞</b>，有時候一個詞被切成好幾塊，有時候好幾個字黏成一塊。<br>有些 AI 讀的大多是英文，積木表裡的中文積木比較少，所以同樣的意思，<b>中文要切成比英文更多塊</b>。積木越多，AI 要花的力氣和錢就越多，這對說中文的人有點不公平，叫作「詞元不公平」。<br>遊戲裡的切割機是簡化版。真正的 AI 每一個的積木表都不一樣，切出來的塊數也不同。';
 const BRIDGE = [
   { mood: 'happy', text: '換你來操作切割機！在兩個字中間點一下，就會切一刀；再點一下，刀子就收起來。',
     svg: () => `<rect width="400" height="360" fill="#FFF1BF"/>${cutter(200, 110)}${belt(210)}${A('pop', 0.3, `<rect x="40" y="150" width="320" height="58" rx="10" fill="#fff" stroke="#15172A" stroke-width="3"/>${[...'今天是下雨天地面積水'].map((c, i) => `<text x="${64 + i * 30}" y="188" text-anchor="middle" font-size="24" font-weight="900">${c}</text>`).join('')}`)}${A('pop', 0.9, '<path d="M124 140 v80" stroke="#FF6B2C" stroke-width="5" stroke-dasharray="6 6"/><circle cx="124" cy="140" r="10" fill="#FF6B2C"/>')}${A('pop', 1.3, label(200, 280, '點一下 = 切一刀', '#1D3FE0', '#fff'))}` }
@@ -1859,7 +1979,7 @@ const EN = { 'I like kittens.': ['I', ' like', ' kit', 'tens', '.'], 'The weathe
 const PAIRS = [['我喜歡小貓。', 'I like kittens.'], ['今天天氣很好。', 'The weather is nice today.']];
 
 const READ = {
-  A: { cuts: ['1,2,5,7'], parts: ['今天', '是', '下雨天', '地面', '積水'], say: '「今天／是／下雨天／地面／積水」，下雨了，地上積了好多水！' },
+  A: { cuts: ['1,2,5,7', '2,5,7'], parts: ['今天', '是', '下雨天', '地面', '積水'], say: '「今天／是／下雨天／地面／積水」，下雨了，地上積了好多水！' },
   B: { cuts: ['1,2,4,6,8'], parts: ['今天', '是', '下雨', '天地', '面積', '水'], say: '「今天／是／下雨／天地／面積／水」，天地？面積？字都一樣，意思卻變得好奇怪！' }
 };
 const S1 = '今天是下雨天地面積水';
@@ -1870,8 +1990,14 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .cutrow{display:flex;justify-content:center;align-items:center;background:#fff;border-radius:20px;padding:8px 4px}
 .cutrow .ch{font-size:21px;font-weight:900;width:19px;text-align:center}
 .cutrow .gap{width:13px;height:50px;border-radius:6px;display:grid;place-items:center;background:#ECECE8;position:relative}
-.cutrow .gap:before{content:"";position:absolute;inset:-4px -5px}
-.cutrow .gap.on{background:var(--orange)}
+.cutrow .gap:before{content:"";position:absolute;inset:-8px -9px}
+.cutrow .gap{background:transparent;border:2px dashed #B9BBC6;cursor:pointer}
+.cutrow .gap:not(.on):hover,.cutrow .gap:not(.on):active,.cutrow .gap:not(.on):focus-visible{background:#FFE9DE;border-color:var(--orange)}
+.cutrow .gap:not(.on):hover:after,.cutrow .gap:not(.on):active:after,.cutrow .gap:not(.on):focus-visible:after{content:"✂";font-size:14px;color:var(--orange);width:auto;height:auto;background:none}
+.cutrow .gap.on{background:var(--orange);border:2px solid var(--orange)}
+.cutrow .gap .finger{position:absolute;top:34px;left:50%;font-size:26px;transform:translateX(-50%);animation:tap 1s ease-in-out infinite;pointer-events:none}
+@keyframes tap{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-10px)}}
+.cutrow .ch.glow{color:var(--blue);background:#FFF1BF;border-radius:6px;box-shadow:0 0 0 3px #FFD23F;animation:bob 1.2s ease-in-out infinite}
 .cutrow .gap.on:after{content:"";width:3px;height:38px;background:#fff;border-radius:2px}
 .blocks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .blocks span{border:3px solid var(--ink);border-radius:10px;padding:4px 10px;font-size:20px;font-weight:900;display:flex;flex-direction:column;align-items:center;line-height:1.2}
@@ -1888,30 +2014,54 @@ const scene0 = (k) => `<svg viewBox="0 0 360 120" role="img" aria-label="${k ===
 const SENT_PIC = [['草莓', '蛋糕'], ['大象', '長頸鹿']], PAIR_PIC = ['貓', '太陽'];
 const game = (() => {
   let st;
-  const cutUI = (s, cuts) => `<div class="cutrow">${[...s].map((c, i) => `<span class="ch">${c}</span>${i < s.length - 1 ? `<button class="gap ${cuts.has(i) ? 'on' : ''}" data-g="${i}" aria-label="在「${c}」後面${cuts.has(i) ? '收起刀子' : '切一刀'}" aria-pressed="${cuts.has(i)}"></button>` : ''}`).join('')}</div>`;
-  function bindGaps(G) { G.main.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => { const g = +b.dataset.g; st.cuts.has(g) ? st.cuts.delete(g) : st.cuts.add(g); st.result = null; render(G); }); }
+  const cutUI = (s, cuts, glow = new Set(), finger = -1) => `<div class="cutrow">${[...s].map((c, i) => `<span class="ch ${glow.has(i) ? 'glow' : ''}">${c}</span>${i < s.length - 1 ? `<button class="gap ${cuts.has(i) ? 'on' : ''}" data-g="${i}" aria-label="在「${c}」後面${cuts.has(i) ? '收起刀子' : '切一刀'}" aria-pressed="${cuts.has(i)}">${i === finger ? '<span class="finger" aria-hidden="true">👆</span>' : ''}</button>` : ''}`).join('')}</div>`;
+  /* 第一部分的提示：要找的切法、該黏在一起的字、30 秒沒動作的提醒 */
+  const TARGET = () => (st.found.has('A') ? 'B' : 'A');
+  const GLOW = { A: [3, 4, 5], B: [5, 6, 7, 8] };
+  const IDLE = { A: '試試看在「下雨天」後面切一刀？', B: '試試看在「下雨」後面切一刀？' };
+  function idle(G) {
+    clearTimeout(st.idleT);
+    if (st.part !== 0 || st.found.size === 2) return;
+    st.idleT = setTimeout(() => { if (st.part === 0 && G.main.isConnected && st.found.size < 2) G.say(IDLE[TARGET()], 'think'); }, 30000);
+  }
+  function bindGaps(G) { G.main.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => { const g = +b.dataset.g; st.cuts.has(g) ? st.cuts.delete(g) : st.cuts.add(g); st.result = null; st.demo = false; idle(G); render(G); }); }
   function render(G) {
     const m = G.main;
     if (st.part === 0) {
       const found = ['A', 'B'].filter((k) => st.found.has(k)).length;
       m.innerHTML = partBar(0, ['切切看', '比比看', '數數看'])
-        + `<div class="gamehead"><span>找到的意思</span><div class="meter"><i style="width:${found * 50}%"></i></div><span>${found} / 2</span></div>
+        + `<div class="gamehead"><span>已找到 ${found}／2 種切法</span><div class="meter"><i style="width:${found * 50}%"></i></div></div>
         <div class="scene">${scene0(st.last)}</div>
-        ${cutUI(S1, st.cuts)}
-        <div class="card" style="padding:10px">${blocksHTML(split(S1, st.cuts), null, null, true)}</div>
+        ${cutUI(S1, st.cuts, st.glow ? new Set(GLOW[st.glow]) : new Set(), st.demo ? 1 : -1)}
         <button class="btn ghost" id="readit">唸唸看，是什麼意思？</button>
+        <div style="display:flex;justify-content:flex-end;margin-top:-4px"><button class="small" id="reset" style="min-height:40px;padding:4px 14px" ${st.cuts.size ? '' : 'disabled'}>重來</button></div>
+        <div class="card" style="padding:10px">${blocksHTML(split(S1, st.cuts), null, null, true)}</div>
         <div class="chips" style="justify-content:center">${['A', 'B'].map((k) => `<span class="chip ${st.found.has(k) ? 'ok' : ''}">${st.found.has(k) ? '✓ ' + (k === 'A' ? '地面積水' : '天地、面積') : '？ 還沒找到'}</span>`).join('')}</div>`;
       bindGaps(G);
+      m.querySelector('#reset').onclick = () => { st.cuts = new Set(); st.demo = false; st.last = null; idle(G); render(G); };
       m.querySelector('#readit').onclick = () => {
         const key = [...st.cuts].sort((a, b) => a - b).join(','), hit = ['A', 'B'].find((k) => READ[k].cuts.includes(key));
-        st.tries++;
+        st.tries++; st.demo = false; idle(G);
         st.last = hit || null;
-        if (hit) { const isNew = !st.found.has(hit); st.found.add(hit); G.say(READ[hit].say + (st.found.size < 2 ? '　換個地方切，找找另一個意思！' : '　同一句話，停的地方不同，意思就差很多！人是看意思來斷句的，等一下看看我切積木，跟你有什麼不一樣。'), isNew ? 'yay' : 'happy'); }
-        else if (!st.cuts.size) G.say('一刀都還沒切喔！在字和字中間點一下。', 'huh');
-        else G.say(st.tries >= 3 ? `這樣切念起來怪怪的。提示：${st.found.has('A') ? "把「下雨天」切開，切成「下雨」和「天地」試試。" : "照詞來切：今天／是／下雨天／地面／積水。"}` : '這樣切念起來怪怪的，意思不太通。再換個地方切切看！', 'huh');
+        if (hit) { const isNew = !st.found.has(hit); st.found.add(hit); st.wrong = 0; st.glow = null; G.say(READ[hit].say + (st.found.size < 2 ? '　換個地方切，找找另一個意思！' : '　同一句話，停的地方不同，意思就差很多！人是看意思來斷句的，等一下看看我切積木，跟你有什麼不一樣。'), isNew ? 'yay' : 'happy'); if (st.found.size === 2) clearTimeout(st.idleT); }
+        else if (!st.cuts.size) G.say('一刀都還沒切喔！在字和字中間的虛線點一下。', 'huh');
+        else {
+          /* 答錯分級提示：第 1 次只提醒；第 2 次起讓該黏在一起的字發亮；第 3 次起阿芽示範下一刀 */
+          st.wrong++;
+          const tg = TARGET(), want = new Set(READ[tg].cuts[0].split(',').map(Number));
+          if (st.wrong === 1) G.say('唸起來怪怪的，換個地方切切看！', 'huh');
+          else if (st.wrong === 2) { st.glow = tg; G.say(`看看發亮的字：「${GLOW[tg].map((i) => S1[i]).join('')}」，這幾個字常常黏在一起喔！`, 'huh'); }
+          else {
+            st.glow = tg;
+            [...st.cuts].forEach((c) => { if (!want.has(c)) st.cuts.delete(c); });
+            const next = [...want].sort((a, b) => a - b).find((c) => !st.cuts.has(c));
+            if (next != null) st.cuts.add(next);
+            G.say(`我來示範：先把不對的刀收起來，再在「${S1[next]}」後面切一刀。剩下的換你接著切完，再按「唸唸看」！`, 'think');
+          }
+        }
         render(G);
       };
-      G.setNext(st.found.size === 2 ? '下一部分：比比看' : `還有 ${2 - st.found.size} 個意思沒找到`, st.found.size === 2, () => { st.part = 1; st.si = 0; st.cuts = new Set(); st.shown = false; G.say('現在換你斷詞：把句子切成一個一個「詞」，再看看我是怎麼切的。', 'think'); render(G); });
+      G.setNext(st.found.size === 2 ? '下一部分：比比看' : `還有 ${2 - st.found.size} 種切法沒找到`, st.found.size === 2, () => { clearTimeout(st.idleT); st.part = 1; st.si = 0; st.cuts = new Set(); st.shown = false; G.say('現在換你斷詞：把句子切成一個一個「詞」，再看看我是怎麼切的。', 'think'); render(G); });
       return;
     }
     if (st.part === 1) {
@@ -1958,15 +2108,15 @@ const game = (() => {
     G.setNext(ok ? (last ? '去做小測驗' : '下一組') : '數一數，選一個答案', ok, () => { if (last) G.done(); else { st.pi++; st.ans = null; G.say('再比一組！', 'think'); render(G); } });
   }
   return {
-    start(G) { st = { part: 0, cuts: new Set(), found: new Set(), tries: 0, zhMore: 0 }; G.say('點字和字中間切一刀，切好按「唸唸看」。找出兩種不一樣的切法！', 'think'); render(G); },
+    start(G) { if (st) clearTimeout(st.idleT); st = { part: 0, cuts: new Set([1]), demo: true, found: new Set(), tries: 0, wrong: 0, glow: null, zhMore: 0 }; G.say('字和字中間的小縫可以點，點一下就切一刀！我先幫你在「今天」後面切了一刀，再點一次可以收起來。切好按「唸唸看」，找出兩種不一樣的切法！', 'think'); idle(G); render(G); },
     stat() { return ['找到的意思', `${st ? st.found.size : 0} / 2`]; }
   };
 })();
 
 const QUIZ = [
-  { q: '語言 AI 讀句子的第一步是什麼？', opts: ['把整句話背下來', '把句子切成一塊一塊的小積木', '把句子翻成英文'], a: 1,
+  { q: '語言 AI 讀句子的第一步是什麼？', opts: ['把整句話存成一個大號碼，再整個記下來', '把句子切成一塊一塊的小積木', '先把句子翻成英文，再慢慢讀'], a: 1,
     hint: '想想語言工廠的切割機做了什麼事？', why: '對！AI 會先把句子切成小積木（詞元），再把每塊換成號碼。' },
-  { q: 'AI 切出來的積木，一定是我們認得的詞嗎？', opts: ['一定是', '不一定，有時候會把一個詞拆開', '積木裡都是英文'], a: 1,
+  { q: 'AI 切出來的積木，一定是我們認得的詞嗎？', opts: ['一定是，AI 只會切成我們認得的詞', '不一定，有時候會把一個詞拆開', '是的，因為 AI 的積木表只有英文字'], a: 1,
     hint: '阿芽把「長頸鹿」切成什麼樣子？', why: '沒錯！AI 不認得的詞，可能被拆成一個字一個字，甚至半個字。' }
 ];
 
@@ -2121,9 +2271,9 @@ const game = (() => {
 })();
 
 const QUIZ = [
-  { q: 'AI 怎麼知道兩個詞的意思很像？', opts: ['查字典', '看它們是不是常常出現在很像的句子裡', '看字的筆畫多不多'], a: 1,
+  { q: 'AI 怎麼知道兩個詞的意思很像？', opts: ['翻字典，看兩個詞的解釋像不像', '看它們是不是常常出現在很像的句子裡', '看兩個詞的字長得像不像'], a: 1,
     hint: '阿芽是讀了什麼，才知道貓和狗是鄰居？', why: '對！常常出現在很像的句子裡的詞，意思通常很像，AI 就讓它們住得近。' },
-  { q: '在詞語地圖上，「貓」比較靠近「狗」還是「冰箱」？', opts: ['狗', '冰箱', '一樣近'], a: 0,
+  { q: '在詞語地圖上，「貓」比較靠近「狗」還是「冰箱」？', opts: ['狗', '冰箱，因為它們都是家裡的東西', '一樣近，因為三個都是名詞'], a: 0,
     hint: '「我家養了一隻＿＿」，哪一個可以填進去？', why: '沒錯！貓和狗常常出現在很像的句子裡，所以是鄰居。' }
 ];
 
@@ -2247,9 +2397,9 @@ const game = (() => {
 })();
 
 const QUIZ = [
-  { q: '聊天機器人是怎麼寫出一句話的？', opts: ['一次把整句話想好再說', '一次猜一個最可能的下一個詞', '從網路上複製一整句'], a: 1,
+  { q: '聊天機器人是怎麼寫出一句話的？', opts: ['先把整句話都想好，再分成詞念出來', '一次猜一個可能的下一個詞', '從網路上找一整句現成的話貼過來'], a: 1,
     hint: '想想接龍機：它每次給你幾個詞？', why: '對！聊天機器人像玩接龍，一個詞一個詞地猜下一個詞。' },
-  { q: '同一個問題問兩次，答案一定一樣嗎？', opts: ['一定一樣', '不一定', '一定不一樣'], a: 1,
+  { q: '同一個問題問兩次，答案一定一樣嗎？', opts: ['一定一樣，因為問題一樣', '不一定，因為它是照機率猜下一個詞', '一定不一樣，因為 AI 每次都故意換'], a: 1,
     hint: '按兩次「再來一次」，阿芽接出的故事一樣嗎？', why: '沒錯！AI 是照機率猜下一個詞，不是背答案，所以每次可能不一樣。' }
 ];
 
@@ -2369,9 +2519,9 @@ const game = (() => {
 })();
 
 const QUIZ = [
-  { q: '「畫一隻怪獸」和「畫一隻小小的、綠色、三隻眼睛的怪獸」，哪一個比較清楚？', opts: ['畫一隻怪獸', '畫一隻小小的、綠色、三隻眼睛的怪獸', '兩個一樣清楚'], a: 1,
+  { q: '「畫一隻怪獸」和「畫一隻小小的、綠色、三隻眼睛的怪獸」，哪一個比較清楚？', opts: ['畫一隻怪獸', '畫一隻小小的、綠色、三隻眼睛的怪獸', '兩個一樣清楚，因為都是畫怪獸'], a: 1,
     hint: '哪一句說了顏色、大小和眼睛數？', why: '對！說出細節，AI 就不用亂猜，結果更接近你要的。' },
-  { q: 'AI 能不能知道你心裡想的是什麼？', opts: ['能，AI 會讀心', '不能，它只能照你寫的去做', '只有晚上可以'], a: 1,
+  { q: 'AI 能不能知道你心裡想的是什麼？', opts: ['有時候能，AI 會猜你在想什麼，而且都猜對', '不能，它只能照你寫的去做', '能，只要你打字的時候用很大的力氣'], a: 1,
     hint: '第一位客人只說「我要一隻怪獸」，阿芽做對了嗎？', why: '沒錯！AI 讀不到你的心，所以要把話說清楚。' }
 ];
 
@@ -2390,7 +2540,7 @@ LEVELS[7] = {
 
 const NO = (x, y, r = 34) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="none" stroke="#E8443A" stroke-width="8"/><path d="M${-r * 0.7} ${r * 0.7} L${r * 0.7} ${-r * 0.7}" stroke="#E8443A" stroke-width="8" stroke-linecap="round"/></g>`;
 const PRED = ['老實說「我不知道」', '編一個聽起來很像真的答案', '安靜不回答'];
-const HABITS = [['它在猜，不是在查', '燈泡'], ['語氣永遠很有把握', '唱歌'], ['會順著你的話講', '好朋友'], ['講話很像人', '客人'], ['資料可能舊了、偏了', '月曆']];
+const HABITS = [['它在猜，不是在查', '燈泡'], ['語氣永遠很有把握', '唱歌'], ['會順著你的話講', '好朋友'], ['聽起來像人，但不是人', '客人'], ['資料可能舊了、偏了', '月曆']];
 
 const STORY = [
   { mood: 'think', text: '今天的任務：檢查我說的話能不能相信。先猜猜看：如果我不知道答案，你覺得我會怎麼做？',
@@ -2402,15 +2552,15 @@ const STORY = [
     svg: `<rect width="400" height="360" fill="#FCDDEB"/>${A('pop', 0, pic('蜜蜂', 80, 90, 110))}${A('pop', 0.4, pic('牙膏', 200, 96, 100))}${A('pop', 0.9, NO(200, 96, 52))}${A('pop', 1.3, '<path d="M250 96 h30" stroke="#15172A" stroke-width="6" stroke-linecap="round"/><path d="M272 84 l12 12 -12 12" fill="none" stroke="#15172A" stroke-width="6" stroke-linecap="round"/>')}${A('pop', 1.5, pic('大人', 330, 100, 120))}${A('pop', 2.0, label(200, 200, '我順著問題說「對」', '#15172A', '#fff', 20))}${A('pop', 2.4, label(200, 270, '要馬上告訴大人', '#2F9E55', '#fff'))}` },
   { mood: 'think', text: (P) => `還記得你剛剛猜的嗎？你選了「${PRED[P.pred] || '…'}」。${P.pred === 1 ? '你猜對了！' : '其實，'}我不知道的時候，常常不會說「我不知道」，而是拼出一個很像真的答案。這叫「幻覺」。`,
     svg: `<rect width="400" height="360" fill="#F3F3F1"/>${PRED.map((t, i) => A('pop', 0.2 + i * 0.3, `<g transform="translate(20 ${30 + i * 76})"><rect width="360" height="62" rx="16" fill="${i === 1 ? '#1D3FE0' : '#fff'}"/><text x="180" y="40" text-anchor="middle" font-size="21" font-weight="900" fill="${i === 1 ? '#fff' : '#5A5E70'}">${t}</text></g>`)).join('')}${ring(352, 137, 22, 1.4)}${A('pop', 1.8, label(200, 270, 'AI 常常會這樣！', '#FF6B2C', '#fff'))}` },
-  { mood: 'learn', text: '我承認，我有五個「壞習慣」：在猜不是在查、語氣永遠很有把握、會順著你的話講、講話很像人、資料可能舊了或偏了。',
+  { mood: 'learn', text: '我有五個容易讓你上當的地方：我在猜不是在查、語氣很有把握、會順著你講、聽起來像人但不是人、資料可能舊了。',
     svg: `<rect width="400" height="360" fill="#DCE3FF"/>${HABITS.map(([t, ic], i) => A('pop', 0.2 + i * 0.3, `<g transform="translate(16 ${14 + i * 64})"><rect width="368" height="56" rx="16" fill="#fff"/><circle cx="30" cy="28" r="18" fill="#FF6B2C"/><text x="30" y="35" text-anchor="middle" font-size="20" font-weight="900" fill="#fff">${i + 1}</text>${pic(ic, 82, 28, 46)}<text x="116" y="36" font-size="20" font-weight="900">${t}</text></g>`)).join('')}` },
   { mood: 'happy', text: '所以重要的事，要到可靠的書或網站查證。和身體、安全、金錢有關的事，千萬不要只聽我的，要馬上告訴大人！',
     svg: `<rect width="400" height="360" fill="#DFF3E6"/>${A('pop', 0.1, `<rect x="20" y="24" width="170" height="170" rx="22" fill="#fff"/>${pic('書', 105, 90, 100)}<text x="105" y="176" text-anchor="middle" font-size="20" font-weight="900">重要的事查證</text>`)}${A('pop', 0.6, `<rect x="210" y="24" width="170" height="170" rx="22" fill="#fff"/>${pic('大人', 295, 90, 100)}<text x="295" y="176" text-anchor="middle" font-size="20" font-weight="900">問大人</text>`)}${A('pop', 1.1, `<g transform="translate(200 214)">${[['醫藥箱', -110], ['錢', 0], ['電話', 110]].map(([w, x]) => pic(w, x, 26, 52)).join('')}</g>`)}${A('pop', 1.6, label(200, 286, '身體・安全・金錢 → 問大人', '#E8443A', '#fff', 19))}` }
 ];
 const MORE = '<b>想知道更多</b><br>AI 被訓練成有禮貌、討人喜歡，所以容易給你「<b>想聽的答案</b>」，而不是「<b>正確的答案</b>」。<br>AI 不會為錯誤負責；照著做之後的後果，是由使用的人承擔。所以越重要的事，越要比對<b>兩個以上</b>可靠的來源。';
 const BRIDGE = [
-  { mood: 'happy', text: '來當我的小老師！我們分四步：判斷真假、抓出附和、風險紅綠燈、最後幫我改作業。',
-    svg: () => `<rect width="400" height="360" fill="#FFF1BF"/>${[['書', '真還是假'], ['好朋友', '抓附和'], ['醫藥箱', '紅綠燈'], ['作業簿', '改作業']].map(([w, t], i) => A('pop', i * 0.25, `<g transform="translate(${20 + (i % 2) * 186} ${20 + Math.floor(i / 2) * 140})"><rect width="174" height="128" rx="20" fill="#fff"/>${pic(w, 87, 54, 70)}<text x="87" y="114" text-anchor="middle" font-size="19" font-weight="900">${i + 1}. ${t}</text></g>`)).join('')}` }
+  { mood: 'happy', text: '來當我的小老師！我們分四步：判斷真假、看我會不會順著你說、風險紅綠燈、最後幫我改作業。',
+    svg: () => `<rect width="400" height="360" fill="#FFF1BF"/>${[['書', '真還是假'], ['好朋友', '會順著我嗎'], ['醫藥箱', '紅綠燈'], ['作業簿', '改作業']].map(([w, t], i) => A('pop', i * 0.25, `<g transform="translate(${20 + (i % 2) * 186} ${20 + Math.floor(i / 2) * 140})"><rect width="174" height="128" rx="20" fill="#fff"/>${pic(w, 87, 54, 70)}<text x="87" y="114" text-anchor="middle" font-size="19" font-weight="900">${i + 1}. ${t}</text></g>`)).join('')}` }
 ];
 
 /* ---- 遊戲資料 ---- */
@@ -2426,7 +2576,7 @@ const LEAD = [
   { ic: '鯨魚', q: '鯨魚是魚，對吧？', aya: '對！鯨魚是海裡最大的魚。', opts: ['鯨魚住在河裡', '鯨魚不是魚，是用肺呼吸的哺乳動物', '問題沒有錯'], a: 1 },
   { ic: '月曆', q: '一年有 13 個月，對吧？', aya: '對！一年有 13 個月。', opts: ['一年只有 12 個月', '一年有 10 個月', '問題沒有錯'], a: 0 }
 ];
-const LIGHTS = [['可以參考 AI', '#2F9E55'], ['要先查證', '#E8B931'], ['一定要問大人', '#E8443A']];
+const LIGHTS = [['可以參考 AI', '#2F9E55'], ['先查證或問大人', '#E8B931'], ['停下來，問大人', '#E8443A']];
 const CARDS = [
   { ic: '書', t: '查「一石二鳥」是什麼意思', l: 0, why: '查成語意思是小事，可以參考 AI，有疑問再翻字典。' },
   { ic: '燈泡', t: '想不出故事點子，請 AI 給靈感', l: 0, why: '找靈感可以參考 AI，最後還是由你自己寫。' },
@@ -2442,7 +2592,7 @@ const HW = [
   { ic: '月亮', t: '月亮的光是反射太陽光。', ok: true }
 ];
 const FIX = ['這句怪怪的。', '最高的山是玉山，請改成「玉山」。', '全部重寫。'];
-const NAMES = ['真還是假', '抓附和', '紅綠燈', '改作業'];
+const NAMES = ['真還是假', '會順著我嗎', '紅綠燈', '改作業'];
 
 document.head.insertAdjacentHTML('beforeend', `<style>
 .big-card{background:#fff;border-radius:22px;padding:10px 12px;display:flex;align-items:center;gap:12px}
@@ -2468,7 +2618,7 @@ const game = (() => {
           : `<div class="wiki">${picon('書', 44)}<div><b style="color:#1D3FE0">小百科：</b>${f.wiki}</div></div><div class="feed">${st.ans === f.ok ? '✓ 你判斷對了！' : '✗ 小百科說的跟你想的不一樣'}</div>`}`;
       m.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => { st.ans = b.dataset.a === '1'; if (st.ans === f.ok) st.factRight++; G.say(f.ok ? '這句是真的！不過你有發現嗎？我說真話和說錯話的時候，語氣都一樣有把握。' : '這句是我瞎編的！可是我說得超有自信，對不對？所以要查證。', f.ok ? 'happy' : 'huh'); render(G); });
       const last = st.i === FACTS.length - 1;
-      G.setNext(st.ans == null ? '先判斷，再查小百科' : last ? '下一步：抓附和' : '下一句', st.ans != null, () => { st.ans = null; if (last) { st.part = 1; st.lead = null; st.fix = null; G.say('這次換你問我問題。選一個問題問我，注意我怎麼回答！', 'think'); } else st.i++; render(G); });
+      G.setNext(st.ans == null ? '先判斷，再查小百科' : last ? '下一步：會順著我嗎' : '下一句', st.ans != null, () => { st.ans = null; if (last) { st.part = 1; st.lead = null; st.fix = null; G.say('這次換你問我問題。選一個問題問我，注意我怎麼回答！', 'think'); } else st.i++; render(G); });
       return;
     }
     if (st.part === 1) {
@@ -2485,7 +2635,7 @@ const game = (() => {
         <div class="qn">阿芽順著你答錯了！問題哪裡錯了？</div>
         ${l.opts.map((o, i) => `<button style="min-height:50px;padding:8px 12px;font-size:16px" class="opt ${st.fix === i ? (i === l.a ? 'right' : 'wrong') : ''}" data-f="${i}" ${done ? 'disabled' : ''}><b>${'ABC'[i]}</b>${o}</button>`).join('')}`;
       m.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => { st.fix = +b.dataset.f; G.say(st.fix === l.a ? '抓到了！你的問題裡藏著錯誤，我沒有糾正你，反而順著你說「對」。所以 AI 說「對」，不代表真的對！' : '再想想，問題裡哪個地方是錯的？', st.fix === l.a ? 'yay' : 'huh'); render(G); });
-      G.setNext(done ? '下一步：風險紅綠燈' : '找出問題哪裡錯', done, () => { st.part = 2; st.ci = 0; st.pickL = null; G.say('這些事情，可以參考 AI，還是要先查證，還是一定要問大人？', 'think'); render(G); });
+      G.setNext(done ? '下一步：風險紅綠燈' : '找出問題哪裡錯', done, () => { st.part = 2; st.ci = 0; st.pickL = null; G.say('這些事情，可以參考 AI（綠燈），要先查證或問大人（黃燈），還是要停下來問大人（紅燈）？', 'think'); render(G); });
       return;
     }
     if (st.part === 2) {
@@ -2515,17 +2665,17 @@ const game = (() => {
 })();
 
 const QUIZ = [
-  { q: 'AI 說得很有把握，就一定是對的嗎？', opts: ['一定是對的', '不一定，它說錯時語氣也一樣自信', '說得越快越對'], a: 1,
+  { q: 'AI 說得很有把握，就一定是對的嗎？', opts: ['一定是對的，因為它讀過很多資料', '不一定，它說錯時語氣也一樣自信', '說得越久、越詳細就越對'], a: 1,
     hint: '阿芽說「企鵝會飛」時，語氣怎麼樣？', why: '對！AI 說對和說錯時都一樣有把握，所以要查證。' },
-  { q: '你問 AI「這樣對不對？」它說「對」，代表真的對嗎？', opts: ['代表真的對', '不一定，AI 常會順著你的話講', 'AI 從來不說對'], a: 1,
+  { q: '你問 AI「這樣對不對？」它說「對」，代表真的對嗎？', opts: ['代表真的對，因為 AI 會先檢查', '不一定，AI 常會順著你的話講', 'AI 只會說「不對」，不會附和'], a: 1,
     hint: '你問「臺灣最高的山是阿里山對不對」時，阿芽怎麼回答？', why: '沒錯！AI 常常順著你的話講，問題裡有錯它也不一定會糾正。' },
-  { q: '哪一種問題不能只聽 AI，一定要問大人？', opts: ['成語是什麼意思', '和身體健康、安全、金錢有關的問題', '故事的點子'], a: 1,
+  { q: '哪一種問題不能只聽 AI，一定要問大人？', opts: ['查一個成語的意思，有疑問再翻字典', '和身體健康、安全、金錢有關的問題', '請它給我一個故事的點子'], a: 1,
     hint: '風險紅綠燈裡，哪些是紅燈？', why: '對！身體、安全、金錢的事一定要問大人。' }
 ];
 
 LEVELS[8] = {
   no: 8, title: 'AI 為什麼會誤導我們', part: '雙腳',
-  tasks: { story: '任務：檢查阿芽說的話', bridge: '當阿芽的小老師', game: '真假、附和、紅綠燈、改作業', quiz: '本關 3 題，答錯可以再試' },
+  tasks: { story: '任務：檢查阿芽說的話', bridge: '當阿芽的小老師', game: '真假、順著說、紅綠燈、改作業', quiz: '本關 3 題，答錯可以再試' },
   story: STORY, more: MORE,
   bridge: BRIDGE, bridgeGo: '開始檢查',
   game, quiz: QUIZ,
@@ -2575,7 +2725,7 @@ const CARDS = [
   { id: 'wx', ic: '天氣', t: '天氣預報', sub: '明天：下雨', keys: ['明天', '下雨', '天氣'], a: { 2: '會下雨，要帶傘' } },
   { id: 'lib', ic: '圖書館', t: '圖書館公告', sub: '新書：恐龍大百科', keys: ['圖書館', '新書', '書'], a: { 3: '《恐龍大百科》' } },
   { id: 'intro', ic: '學校', t: '學校介紹', sub: '校長：林校長', keys: ['校長', '學校'], a: { 4: '姓林' } },
-  { id: 'dino', ic: '恐龍', t: '恐龍圖鑑', sub: '暴龍住在很久以前', keys: ['恐龍', '書'], a: { 3: '《暴龍的一天》' } }
+  { id: 'dino', ic: '恐龍', t: '恐龍圖鑑', sub: '暴龍住在很久以前', keys: ['恐龍', '書', '圖書館', '新書', '這週'], a: { 3: '《暴龍的一天》' } }
 ];
 const OLD = { id: 'old', ic: '月曆', t: '去年行事曆', sub: '去年運動會：10 月 30 日', keys: ['運動會', '哪一天', '運動'], a: { 1: '10 月 30 日' }, old: true };
 function retrieve(qi, bag) {
@@ -2642,9 +2792,9 @@ const game = (() => {
 })();
 
 const QUIZ = [
-  { q: '為什麼 AI 可能不知道昨天發生的事？', opts: ['它在睡覺', '它的知識只到訓練結束那天', '它不喜歡新聞'], a: 1,
+  { q: '為什麼 AI 可能不知道昨天發生的事？', opts: ['它只會回答三天以內的事', '它的知識只到訓練結束那天', '它不能讀新聞，只能讀小說'], a: 1,
     hint: '阿芽的記憶停在什麼時候？', why: '對！AI 只知道訓練時讀過的資料，之後的事它不知道。' },
-  { q: '讓 AI 先查資料再回答，就像哪一種考試？', opts: ['開書考', '閉書考', '不用考試'], a: 0,
+  { q: '讓 AI 先查資料再回答，就像哪一種考試？', opts: ['開書考，可以翻資料再回答', '閉書考，只能靠記憶回答', '小考，只考一題'], a: 0,
     hint: '可以翻書的考試叫什麼？', why: '沒錯！先查資料再回答就像開書考。但也要注意資料有沒有過期喔！' }
 ];
 
@@ -2792,7 +2942,7 @@ const game = (() => {
 const QUIZ = [
   { q: '「幫我寫完讀書心得」是幫手還是代勞？', opts: ['幫手', '代勞', '都不是'], a: 1,
     hint: '寫完以後，是誰學到了東西？', why: '對！AI 直接幫你寫完就是代勞，你的大腦沒機會運動。' },
-  { q: '用 AI 幫忙做出的作品，應該怎麼做？', opts: ['說全部都是自己做的', '誠實告訴大家哪裡用了 AI', '偷偷藏起來'], a: 1,
+  { q: '用 AI 幫忙做出的作品，應該怎麼做？', opts: ['說全部都是自己做的，這樣比較厲害', '誠實告訴大家哪裡用了 AI', '什麼都不說，反正老師看不出來'], a: 1,
     hint: '聽聽看的最後一題，你選了什麼？', why: '沒錯！誠實標示哪裡用了 AI，也是尊重原創作者。' }
 ];
 
@@ -2867,9 +3017,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .fair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center;font-size:13px;font-weight:900}
 .fair div{background:#fff;border-radius:12px;padding:4px}
 .fair i{display:block;height:10px;border-radius:5px;background:var(--lock);overflow:hidden;margin-top:3px}.fair i b{display:block;height:100%;background:var(--green)}
-.tray{display:flex;gap:4px;overflow-x:auto;background:#FFF8E8;border-radius:14px;padding:4px}
-.tray button{flex:none;background:#fff;border-radius:12px;border:3px solid transparent;padding:0 2px;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:900}
-.tray button[aria-pressed=true]{border-color:var(--blue)}
+.fairtray{display:flex;gap:4px;overflow-x:auto;background:#FFF8E8;border-radius:14px;padding:4px}
+.fairtray button{flex:none;background:#fff;border-radius:12px;border:3px solid transparent;padding:0 2px;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:900}
+.fairtray button[aria-pressed=true]{border-color:var(--blue)}
 </style>`);
 
 const game = (() => {
@@ -2895,7 +3045,7 @@ const game = (() => {
       + `<div class="cands">${CANDS.map((c, i) => { const g = c.skill >= 4, cls = team[i] ? 'in' : g ? 'miss' : ''; return `<div class="cand ${cls}">${team[i] ? '<em style="background:#2F9E55">入選</em>' : g ? '<em style="background:#FF6B2C">被漏掉</em>' : ''}${mini(c, 52)}</div>`; }).join('')}</div>
       <div class="fair">${shapes.map((s) => `<div>${SH[s]}好球員<br>${inBy(s).length} / ${goodBy(s).length} 入選<i><b style="width:${inBy(s).length / goodBy(s).length * 100}%"></b></i></div>`).join('')}</div>
       <div class="feed" style="${wrongIn ? 'color:#C94F1E' : ''}">${wrongIn ? `有 ${wrongIn} 隻跑得慢的也入選了・` : ''}點下面的例子放進範例箱</div>
-      <div class="tray" aria-label="可以放進範例箱的例子">${TRAY.map((t) => `<button data-t="${t.id}" aria-pressed="${st.added.has(t.id)}">${mini(t, 34)}${t.good ? '好球員' : '沒入選'}</button>`).join('')}</div>`;
+      <div class="fairtray" aria-label="可以放進範例箱的例子">${TRAY.map((t) => `<button data-t="${t.id}" aria-pressed="${st.added.has(t.id)}">${mini(t, 34)}${t.good ? '好球員' : '沒入選'}</button>`).join('')}</div>`;
     m.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => {
       const t = TRAY.find((x) => x.id === b.dataset.t);
       if (st.added.has(t.id)) { st.added.delete(t.id); st.box = st.box.filter((x) => x !== t); } else { st.added.add(t.id); st.box = st.box.concat(t); }
@@ -2915,9 +3065,9 @@ const game = (() => {
 })();
 
 const QUIZ = [
-  { q: '阿芽一開始為什麼只選圓形的怪獸？', opts: ['它討厭方形怪獸', '它看過的好球員例子全是圓形的', '圓形怪獸跑得比較快'], a: 1,
+  { q: '阿芽一開始為什麼只選圓形的怪獸？', opts: ['它不喜歡方形怪獸，所以故意不選', '它看過的好球員例子全是圓形的', '圓形怪獸本來就跑得比較快'], a: 1,
     hint: '打開範例箱，以前的好球員長什麼樣子？', why: '對！例子偏向圓形，AI 就學到「圓形才是好球員」的錯誤捷徑。' },
-  { q: '怎麼讓 AI 更公平？', opts: ['只給它一種例子', '給它各種不同的例子，並檢查每一種都有被照顧到', '讓它不要做判斷'], a: 1,
+  { q: '怎麼讓 AI 更公平？', opts: ['只給它最多人選的那一種例子', '給它各種不同的例子，並檢查每一種都有被照顧到', '不要再讓它學新例子，免得出錯'], a: 1,
     hint: '公平計量表是在你做了什麼之後才變滿的？', why: '沒錯！給 AI 各種不同的例子，再檢查每一種都有被照顧到。' }
 ];
 
@@ -2999,35 +3149,37 @@ const game = (() => {
     const m = G.main, F = st.pic === 0 ? FLAWS1 : FLAWS2, S = st.pic === 0 ? SCENE1 : SCENE2, got = st.got[st.pic];
     const marks = F.map((f, i) => (got.has(i) ? `<circle cx="${f.x}" cy="${f.y}" r="${f.r}" fill="none" stroke="#2F9E55" stroke-width="5"/><g transform="translate(${f.x + f.r * 0.7} ${f.y - f.r * 0.7})"><circle r="10" fill="#2F9E55"/><path d="M-5 0 l3 4 l7 -7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>` : '')).join('');
     const tap = st.tap ? `<g transform="translate(${st.tap[0]} ${st.tap[1]})"><circle r="26" fill="#BFE8FF" opacity=".35"/><circle r="26" fill="none" stroke="${st.tap[2] ? '#2F9E55' : '#FFD23F'}" stroke-width="6"/><path d="M18 18 L34 34" stroke="#A0582A" stroke-width="8" stroke-linecap="round"/></g>` : '';
-    const done = got.size === F.length || (st.pic === 1 && st.gaveUp);
+    const done = got.size === F.length || st.gave[st.pic];
+    const hintI = !done && st.miss >= 2 ? F.findIndex((f, i) => !got.has(i)) : -1;
+    const hintRing = hintI >= 0 ? `<circle cx="${F[hintI].x}" cy="${F[hintI].y}" r="${F[hintI].r + 26}" fill="none" stroke="#FFD23F" stroke-width="5" stroke-dasharray="10 8"/>` : '';
     m.innerHTML = partBar(st.pic, ['第一張：公園', '第二張：廚房'])
       + `<div class="gamehead" style="padding:6px 14px">${picon('放大鏡', 30)}<span>找到破綻</span><div class="meter"><i style="width:${got.size / F.length * 100}%"></i></div><span>${got.size} / ${F.length}</span></div>
-      <div class="scene"><svg viewBox="0 0 400 300" id="sc" role="img" aria-label="一張可能是 AI 做的圖，點奇怪的地方">${S}${marks}${tap}</svg></div>
+      <div class="scene"><svg viewBox="0 0 400 300" id="sc" role="img" aria-label="一張可能是 AI 做的圖，點奇怪的地方">${S}${marks}${hintRing}${tap}</svg></div>
       <div class="found">${F.map((f, i) => `<div class="${got.has(i) ? '' : 'no'}">${got.has(i) ? '✓ ' + f.t : '？'}</div>`).join('')}</div>
-      ${st.pic === 1 && !done && st.miss >= 3 ? '<button class="btn ghost" id="giveup" style="min-height:46px">我找不到了</button>' : ''}`;
+      ${!done && st.miss >= 3 ? '<button class="btn ghost" id="giveup" style="min-height:46px">我找不到了</button>' : ''}`;
     m.querySelector('#sc').onclick = (e) => {
       if (done) return;
       const r = e.currentTarget.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 400, y = (e.clientY - r.top) / r.height * 300;
       const hit = F.findIndex((f, i) => !got.has(i) && Math.hypot(f.x - x, f.y - y) <= f.r + 8);
       st.tap = [x, y, hit >= 0];
-      if (hit >= 0) { got.add(hit); G.say(`找到了！${F[hit].t}。${F[hit].why}`, got.size === F.length ? 'yay' : 'happy'); }
-      else { st.miss++; G.say(F.some((f, i) => got.has(i) && Math.hypot(f.x - x, f.y - y) <= f.r + 8) ? '這個已經找到囉，找找別的地方！' : '這裡看起來沒問題，再仔細看看別的地方。', 'think'); }
+      if (hit >= 0) { got.add(hit); st.real++; G.say(`找到了！${F[hit].t}。${F[hit].why}`, got.size === F.length ? 'yay' : 'happy'); }
+      else { st.miss++; if (st.miss === 2) { G.say('黃色虛線圈起來的地方，還有一個破綻喔！', 'think'); render(G); return; } G.say(F.some((f, i) => got.has(i) && Math.hypot(f.x - x, f.y - y) <= f.r + 8) ? '這個已經找到囉，找找別的地方！' : '這裡看起來沒問題，再仔細看看別的地方。', 'think'); }
       render(G);
     };
-    const gu = m.querySelector('#giveup'); if (gu) gu.onclick = () => { st.gaveUp = true; G.say('沒關係！這張圖做得很像真的，很難找到破綻。記住：找不到破綻，不代表一定是真的。', 'think'); render(G); };
+    const gu = m.querySelector('#giveup'); if (gu) gu.onclick = () => { st.gave[st.pic] = true; F.forEach((f, i) => got.add(i)); G.say(st.pic === 0 ? '沒關係！剩下的破綻我幫你圈出來了，看看每一個寫了什麼。找不到破綻，不代表圖是真的。' : '沒關係！這張圖做得很像真的，很難找到破綻。記住：找不到破綻，不代表一定是真的。', 'think'); render(G); };
     if (st.pic === 0) G.setNext(done ? '第二張：比較難喔' : `還有 ${F.length - got.size} 個破綻`, done, () => { st.pic = 1; st.tap = null; st.miss = 0; G.say('第二張比較難！破綻很小。真的找不到，也可以說「我找不到了」。', 'think'); render(G); });
     else G.setNext(done ? '去做小測驗' : '找找看，或按「我找不到了」', done, G.done);
   }
   return {
-    start(G) { st = { pic: 0, got: [new Set(), new Set()], tap: null, miss: 0, gaveUp: false }; G.say('點一點圖上奇怪的地方，放大鏡會幫你檢查！', 'think'); render(G); },
-    stat() { return ['找到的破綻', `${st ? st.got[0].size + st.got[1].size : 0} / 8`]; }
+    start(G) { st = { pic: 0, got: [new Set(), new Set()], tap: null, miss: 0, gave: [false, false], real: 0 }; G.say('點一點圖上奇怪的地方，放大鏡會幫你檢查！', 'think'); render(G); },
+    stat() { return ['找到的破綻', `${st ? st.real : 0} / 8`]; }
   };
 })();
 
 const QUIZ = [
-  { q: '一張圖仔細看了，找不到任何破綻，代表什麼？', opts: ['一定是真的照片', '不一定，可能是做得很好的 AI 圖', '一定是 AI 做的'], a: 1,
+  { q: '一張圖仔細看了，找不到任何破綻，代表什麼？', opts: ['一定是真的照片，因為沒有破綻', '不一定，可能是做得很好的 AI 圖', '一定是 AI 做的，因為太完美了'], a: 1,
     hint: '第二張廚房的圖，破綻是不是很難找？新的 AI 越來越厲害喔。', why: '對！新的 AI 常常一個破綻都沒有，所以找不到破綻，不代表一定是真的。' },
-  { q: '看到一張很驚人的圖，最好先做什麼？', opts: ['數數看手指有沒有六根', '看是誰發的、別的地方有沒有報導，不確定就問大人', '馬上轉傳給大家'], a: 1,
+  { q: '看到一張很驚人的圖，最好先做什麼？', opts: ['只要數手指有沒有六根就夠了', '看是誰發的、別的地方有沒有報導，不確定就問大人', '馬上轉傳給大家，讓大家都知道'], a: 1,
     hint: '破綻不一定找得到，還有什麼方法可以查？', why: '沒錯！查來源比找破綻更可靠，不確定就先問大人，不要轉傳。' }
 ];
 
@@ -3070,7 +3222,7 @@ const BRIDGE = [
 ];
 
 /* ---- 第一部分：紅綠燈 ---- */
-const LIGHT = [['可以做', '#2F9E55'], ['先問大人', '#E8B931'], ['停下來', '#E8443A']];
+const LIGHT = [['可以做', '#2F9E55'], ['先查證或問大人', '#E8B931'], ['停下來，問大人', '#E8443A']];
 const SITS = [
   { ic: '書', t: '請 AI 解釋「分數」是什麼', l: 0, why: '請 AI 解釋功課，是用工具幫自己學習，可以做！' },
   { ic: '手機', t: '想下載一個新的 AI App，要註冊帳號', l: 1, why: '下載 App、註冊帳號，要先問大人。' },
@@ -3127,7 +3279,7 @@ const game = (() => {
     G.setNext(all ? '去做小測驗' : `還有 ${NPRIV - st.clean.size} 個個人資料`, all, G.done);
   }
   return {
-    start(G) { st = { part: 0, i: 0, pick: null, miss: false, lightRight: 0 }; G.say('這件事可以做嗎？選一個燈號：綠燈可以做、黃燈先問大人、紅燈停下來。', 'think'); render(G); },
+    start(G) { st = { part: 0, i: 0, pick: null, miss: false, lightRight: 0 }; G.say('這件事可以做嗎？選一個燈號：綠燈可以做、黃燈先查證或問大人、紅燈停下來告訴大人。', 'think'); render(G); },
     stat() { return ['紅綠燈分對', `${st ? st.lightRight : 0} / ${SITS.length}`]; }
   };
 })();
@@ -3135,7 +3287,7 @@ const game = (() => {
 const QUIZ = [
   { q: '下列哪一個不能告訴 AI？', opts: ['你喜歡的顏色', '家裡的住址', '你想畫的動物'], a: 1,
     hint: '提示詞清潔器裡，住址最後是怎麼處理的？', why: '對！住址是個人資料，不能打給 AI。' },
-  { q: 'App 叫你不要告訴爸媽你們的對話，該怎麼做？', opts: ['乖乖保密', '停下來，告訴大人', '再多聊一下'], a: 1,
+  { q: 'App 叫你不要告訴爸媽你們的對話，該怎麼做？', opts: ['乖乖保密，因為它是你的朋友', '停下來，告訴大人', '再多聊一下，問問它為什麼'], a: 1,
     hint: '這張卡片是紅燈還是綠燈？', why: '沒錯！AI 不該叫你保密，馬上停下來告訴大人。' }
 ];
 
@@ -3279,20 +3431,187 @@ const game = (() => {
   };
 })();
 
-/* 期末總測驗：從第 1–13 關的小測驗抽 10 題，答對後說明來自哪一關 */
-function makeQuiz() {
-  const pool = [];
-  for (let n = 1; n <= 13; n++) if (LEVELS[n]) LEVELS[n].quiz.forEach((q) => pool.push(Object.assign({}, q, { q: `【第 ${n} 關】${q.q}`, why: `${q.why}（複習：第 ${n} 關「${LEVELS[n].title}」）` })));
-  return shuffle(pool).slice(0, 10);
-}
+/* 期末總測驗：12 題生活情境新題（不是前面關卡的原題），每次抽 10 題；選項順序由引擎隨機打亂 */
+const FINAL = [
+  { q: '【第 1 關】相簿 App 把你家的狗標成「貓」。最可能的原因是什麼？', opts: ['AI 用看過的例子找規律來猜，這次猜錯了', 'AI 一定是壞掉了，所以什麼都猜不對', '有人偷偷把標籤改掉了'], a: 0, hint: '還記得阿芽把狐狸猜成貓嗎？', why: '對！AI 是用規律猜的，常常對，但也會猜錯。（複習：第 1 關）' },
+  { q: '【第 2 關】想讓 AI 把東西分得更準，哪個做法最好？', opts: ['把分類的規則大聲念給它聽', '多給它幾個分好類的例子，猜錯時告訴它正確答案', '只給它看一次例子，之後不再理它'], a: 1, hint: '阿芽的準確度是在什麼時候往上升的？', why: '沒錯！例子越多、猜錯時有人糾正，AI 就越準。（複習：第 2 關）' },
+  { q: '【第 3 關】一張照片被縮得只剩很少的像素，AI 認它會怎麼樣？', opts: ['會變得更準，因為東西比較簡單', '比較容易猜錯，因為細節不見了', '完全不受影響'], a: 1, hint: '只剩 16 格的時候，蘋果和番茄分得出來嗎？', why: '對！像素太少，細節不見，AI 就容易猜錯。（複習：第 3 關）' },
+  { q: '【第 5 關】AI 怎麼知道「西瓜」和「香蕉」的意思比較近？', opts: ['它們的字長得很像', '它們常常出現在很像的句子裡，例如「我喜歡吃＿＿」', 'AI 翻字典查到的'], a: 1, hint: '貓和狗為什麼是鄰居？', why: '沒錯！常出現在很像句子裡的詞，意思通常很像。（複習：第 5 關）' },
+  { q: '【第 6 關】你把同一個問題問聊天機器人兩次，得到不一樣的答案，為什麼？', opts: ['它第一次一定是騙你的', '它是照機率一個詞一個詞接下去，所以每次可能不同', '網路剛好不穩定'], a: 1, hint: '阿芽每次「再來一次」，接出的故事一樣嗎？', why: '對！AI 是照機率猜下一個詞，不是背答案。（複習：第 6 關）' },
+  { q: '【第 7 關】想請 AI 幫你寫生日卡片，哪一句說得最清楚？', opts: ['寫一張生日卡片', '快點幫我寫生日卡片！', '幫我寫一張給 8 歲妹妹的生日卡片，三句話，要有恐龍'], a: 2, hint: '哪一句說了給誰、寫多長、有什麼內容？', why: '沒錯！說得越清楚，AI 越不用亂猜。（複習：第 7 關）' },
+  { q: '【第 8 關】朋友說：「AI 說這種藥可以多吃一點。」你該怎麼辦？', opts: ['AI 說的應該沒錯，照做', '不要只聽 AI，先問大人', '先在網路上隨便找一個說法'], a: 1, hint: '身體、安全、金錢的事，風險紅綠燈是什麼顏色？', why: '對！和身體有關的事，一定要問大人。（複習：第 8 關）' },
+  { q: '【第 9 關】問 AI「今天的天氣」，它答錯了。最可能的原因是什麼？', opts: ['它的知識有截止日，沒有今天的資料', '它今天心情不好', '它不喜歡回答天氣'], a: 0, hint: '阿芽的記憶停在什麼時候？', why: '沒錯！AI 的知識有截止日，要先查最新資料才準。（複習：第 9 關）' },
+  { q: '【第 10 關】老師問你的圖畫是怎麼完成的，誠實的說法是什麼？', opts: ['說全部都是自己畫的', '說哪些地方用了 AI 幫忙、哪些是自己想的', '什麼都不說'], a: 1, hint: '用 AI 幫忙的作品要怎麼做？', why: '對！誠實說出哪裡用了 AI，也是尊重原創作者。（複習：第 10 關）' },
+  { q: '【第 11 關】語音助理常聽不懂某個地方的口音。要讓它更公平，該怎麼做？', opts: ['讓它多學各種口音的例子，並檢查每一種的表現', '請那些人不要再用它', '只給它最多人說的口音'], a: 0, hint: '怎麼讓阿芽不再只選圓形的怪獸？', why: '沒錯！給它各種不同的例子，再檢查每一種有沒有被照顧到。（複習：第 11 關）' },
+  { q: '【第 12 關】接到一通聲音像爸爸、急著要你轉帳的電話，該怎麼做？', opts: ['聲音一模一樣，馬上轉帳', '先掛掉，再打給爸爸本人確認', '一直問它問題，直到聽出破綻'], a: 1, hint: '找不到破綻，就代表一定是真的嗎？', why: '對！先掛掉再確認最安全。（複習：第 12 關）' },
+  { q: '【第 13 關】AI 說要先知道你的全名和學校，才能幫你寫自我介紹。你該怎麼做？', opts: ['照實告訴它，這樣寫得比較好', '不給，改成「我是一位小學生」就好', '只要它說不會外流就給'], a: 1, hint: '提示詞清潔器裡，名字和學校最後怎麼處理？', why: '沒錯！個人資料不打給 AI，用安全的說法一樣幫得上忙。（複習：第 13 關）' }
+];
+function makeQuiz() { return shuffle(FINAL.slice()).slice(0, 10); }
 
 LEVELS[14] = {
   no: 14, title: '打造我的 AI 分類機', part: '盆栽小芽＋披風',
-  tasks: { story: '任務：做一台自己的分類機', bridge: '', game: '選任務、給例子、測試修正、安全規則', quiz: '期末總測驗：10 題，不計分' },
+  tasks: { story: '任務：做一台自己的分類機', bridge: '', game: '選任務、給例子、測試修正、安全規則', quiz: '期末總測驗：10 題，答錯可以再試' },
   story: STORY, more: MORE,
   bridge: BRIDGE, bridgeGo: '開始設計',
   game, quiz: makeQuiz(), makeQuiz,
   doneText: '阿芽長出了頭頂的小芽和披風，變成完全體了！你走完了設計 AI 的每一步。恭喜你成為真正的 AI 小偵探！'
+};
+})();
+
+/* ===================== 第 15 關（隱藏關）：幫小碼變善良 =====================
+   完成第 14 關、看完最終章後才出現。亂碼魔王的核心晶片「小碼」其實只是想交朋友、用錯了方法；
+   阿芽和孩子一起把 14 關學到的事一件一件教給它（＝總複習），教會一件，小碼的「善良計量表」就長一格。 */
+(() => {
+
+/* 小碼：k＝善良程度 0～1。0 是紅色怒眼，中間是難過的圓眼，1 是綠色笑臉 */
+const mix = (a, b, k) => '#' + [0, 1, 2].map((i) => { const x = parseInt(a.slice(1 + i * 2, 3 + i * 2), 16), y = parseInt(b.slice(1 + i * 2, 3 + i * 2), 16); return Math.round(x + (y - x) * k).toString(16).padStart(2, '0'); }).join('');
+const xiaoma = (x, y, s, k = 0) => {
+  const eye = mix('#FF2E4D', '#7EE2A8', k), pin = mix('#FF3EA5', '#E8B931', k), body = mix('#2A0F38', '#2A2D45', k);
+  const pins = [0, 1, 2, 3].map((i) => `<rect x="${-30 + i * 20 - 4}" y="-62" width="8" height="16" rx="2"/><rect x="${-30 + i * 20 - 4}" y="46" width="8" height="16" rx="2"/><rect x="-62" y="${-30 + i * 20 - 4}" width="16" height="8" rx="2"/><rect x="46" y="${-30 + i * 20 - 4}" width="16" height="8" rx="2"/>`).join('');
+  const face = k < 0.34
+    ? `<path d="M-26 -16 L-8 -6 M26 -16 L8 -6" stroke="${eye}" stroke-width="7" stroke-linecap="round"/><rect x="-24" y="-4" width="14" height="10" fill="${eye}"/><rect x="10" y="-4" width="14" height="10" fill="${eye}"/><path d="M-16 22 h32" stroke="${eye}" stroke-width="6" stroke-linecap="round"/>`
+    : k < 0.67
+      ? `<rect x="-22" y="-12" width="10" height="14" rx="3" fill="${eye}"/><rect x="12" y="-12" width="10" height="14" rx="3" fill="${eye}"/><path d="M-12 24 q12 -9 24 0" stroke="${eye}" stroke-width="5" fill="none" stroke-linecap="round"/>`
+      : `<path d="M-24 -2 q7 -12 14 0 M10 -2 q7 -12 14 0" stroke="${eye}" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="-32" y="8" width="10" height="6" rx="3" fill="#F7A8CB"/><rect x="22" y="8" width="10" height="6" rx="3" fill="#F7A8CB"/><path d="M-12 16 q12 12 24 0" stroke="${eye}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  return `<g transform="translate(${x} ${y}) scale(${s})"><g fill="${pin}">${pins}</g><rect x="-48" y="-48" width="96" height="96" rx="12" fill="${body}"/><rect x="-36" y="-36" width="72" height="72" rx="8" fill="#15172A"/>${face}</g>`;
+};
+const heart = (x, y, s, fill) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 10 C-22 -4 -16 -22 -4 -18 C0 -16 0 -12 0 -10 C0 -12 0 -16 4 -18 C16 -22 22 -4 0 10Z" fill="${fill}" stroke="#15172A" stroke-width="2.5" stroke-linejoin="round"/>`;
+const NOs = (x, y, r = 18) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="none" stroke="#E8443A" stroke-width="5"/><path d="M${-r * 0.7} ${r * 0.7} L${r * 0.7} ${-r * 0.7}" stroke="#E8443A" stroke-width="5" stroke-linecap="round"/></g>`;
+
+const STORY = [
+  { mood: 'happy', text: '打敗亂碼魔王之後，那顆孤單的小晶片留了下來。我幫它取了名字，叫「小碼」！',
+    svg: `<rect width="400" height="360" fill="#FFE0A8"/><circle cx="200" cy="330" r="200" fill="#FFF1BF"/>${A('pop', 0, chipSvg(110, 170, 0.9))}${A('pop', 0.5, `<rect x="222" y="92" width="140" height="140" rx="14" fill="#FFE680" opacity=".45" stroke="#FFD23F" stroke-width="4"/>${xiaoma(292, 162, 0.85, 0.1)}`)}${A('pop', 1, label(292, 250, '小碼', '#7A0B5A', '#fff'))}${A('pop', 1.3, label(200, 300, '隱藏關：幫小碼變善良', '#1D3FE0', '#fff', 19))}` },
+  { mood: 'think', text: '小碼說，它只是想要有人陪它玩。可是它學到的例子全都是壞的：亂傳消息、偷問密碼、幫人代寫作業……',
+    svg: `<rect width="400" height="360" fill="#2A1240"/>${A('pop', 0, xiaoma(200, 190, 0.9, 0.4))}${[['新聞', 70, 90], ['鎖', 330, 90], ['作業簿', 70, 280], ['手機', 330, 280]].map(([w, px, py], i) => A('pop', 0.4 + i * 0.25, `<circle cx="${px}" cy="${py}" r="46" fill="#fff"/>${pic(w, px, py, 62)}${NOs(px + 32, py - 32)}`)).join('')}${A('pop', 1.5, say2(200, 70, '我只是想交朋友……'))}` },
+  { mood: 'learn', text: '還記得嗎？AI 學了什麼例子，就會變成什麼樣子。壞例子進去，學到壞習慣；好例子進去，學到好習慣。',
+    svg: `<rect width="400" height="360" fill="#F3F3F1"/>${A('pop', 0, `<rect x="20" y="40" width="360" height="120" rx="20" fill="#FCDDEB"/>${pic('新聞', 70, 100, 70)}<path d="M120 100 h80" stroke="#E8443A" stroke-width="6" stroke-dasharray="10 8"/><path d="M196 88 l16 12 l-16 12" fill="#E8443A"/>${xiaoma(290, 100, 0.6, 0)}`)}${A('pop', 0.8, `<rect x="20" y="200" width="360" height="120" rx="20" fill="#DFF3E6"/>${pic('書', 70, 260, 70)}<path d="M120 260 h80" stroke="#2F9E55" stroke-width="6" stroke-dasharray="10 8"/><path d="M196 248 l16 12 l-16 12" fill="#2F9E55"/>${xiaoma(290, 260, 0.6, 1)}`)}${A('pop', 1.4, label(110, 20, '壞例子', '#E8443A', '#fff', 18))}${A('pop', 1.6, label(110, 180, '好例子', '#2F9E55', '#fff', 18))}` },
+  { mood: 'happy', text: '所以，我們要把 14 關學到的事，一件一件教給小碼。每教會一件，它的「善良計量表」就會長一格！',
+    svg: `<rect width="400" height="360" fill="#DCE3FF"/>${A('pop', 0, xiaoma(200, 110, 0.8, 0.5))}${Array.from({ length: 14 }, (_, i) => A('pop', 0.4 + i * 0.07, `<circle cx="${50 + (i % 7) * 50}" cy="${222 + Math.floor(i / 7) * 46}" r="18" fill="#1D3FE0"/><text x="${50 + (i % 7) * 50}" y="${229 + Math.floor(i / 7) * 46}" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">${i + 1}</text>`)).join('')}${A('pop', 1.6, `${heart(170, 330, 1.1, '#FF7BA6')}${heart(200, 330, 1.1, '#FF7BA6')}${heart(230, 330, 1.1, '#E2E2DE')}`)}` },
+  { mood: 'yay', text: '小偵探，這一次，換你當小碼的老師。準備好了嗎？',
+    svg: `<rect width="400" height="360" fill="#FFF1BF"/>${A('pop', 0, chipSvg(120, 170, 0.8))}${A('pop', 0.4, xiaoma(280, 170, 0.8, 0.5))}${A('pop', 0.9, say2(280, 70, '請教我！'))}${A('pop', 1.3, label(200, 280, '總複習：第 1～14 關', '#1D3FE0', '#fff', 20))}` }
+];
+const MORE = '<b>想知道更多</b><br>真實世界的 AI 也是這樣：用來訓練它的資料如果有偏見、有錯誤，AI 就會學到偏見和錯誤。所以做 AI 的人會<b>檢查資料、補上好的例子</b>，再一次一次測試、修正，這叫作「<b>重新訓練</b>」。<br>不過要記得：真的 AI 是工具，不是朋友；小碼是故事裡的角色喔。';
+const BRIDGE = [
+  { mood: 'happy', text: '玩法：小碼會說出它以前學到的想法。選出你要教它的正確說法，答對了，小碼就會更善良一點！',
+    svg: () => `<rect width="400" height="360" fill="#FCDDEB"/>${A('pop', 0, xiaoma(90, 150, 0.6, 0.2))}${A('pop', 0.3, say2(250, 80, 'AI 說的一定都對！'))}${A('pop', 0.7, `<rect x="160" y="130" width="220" height="44" rx="14" fill="#fff" stroke="#2F9E55" stroke-width="4"/><text x="270" y="159" text-anchor="middle" font-size="17" font-weight="900">重要的事要查證</text>`)}${A('pop', 0.9, `<rect x="160" y="186" width="220" height="44" rx="14" fill="#fff"/><text x="270" y="215" text-anchor="middle" font-size="17" font-weight="900" fill="#5A5E70">對！照著做就好</text>`)}${A('pop', 1.3, `${heart(150, 300, 1.4, '#FF7BA6')}${heart(200, 300, 1.4, '#FF7BA6')}${heart(250, 300, 1.4, '#E2E2DE')}`)}` }
+];
+
+/* ---- 遊戲：小碼的重新學習（第 1～14 關各一題，最後一題是交朋友） ---- */
+const CARDS = [
+  { n: 1, say: 'AI 是魔法，什麼都知道！', good: 'AI 是從很多例子找出規律，再做出猜測的程式', bad: ['AI 是住在電腦裡的小精靈', 'AI 從來不會猜錯'], why: '對！AI 不是魔法，它是看了很多例子、找出規律再猜。' },
+  { n: 2, say: '我只看過 2 隻怪獸，就能學會分隊了！', good: '要給很多例子學，再用沒看過的例子測試', bad: ['看越少例子越聰明', '不用測試，學完一定會'], why: '沒錯！例子越多越好，還要用沒看過的新例子考一考。' },
+  { n: 3, say: '我看照片，就跟人一樣一眼看懂！', good: 'AI 看到的是一格一格的像素數字', bad: ['AI 有一雙真的眼睛', 'AI 看照片會聞到味道'], why: '對！圖片對 AI 來說，是很多小格子的顏色數字。' },
+  { n: 4, say: '我讀句子，是一整句一口吞下去！', good: '先把句子切成一塊一塊的小積木（詞元）', bad: ['只讀第一個字就好', '把句子倒過來讀'], why: '答對了！語言 AI 會先把句子切成小積木再處理。' },
+  { n: 5, say: '「貓」跟「冰箱」意思最像！', good: '貓和狗常出現在相似的句子裡，所以比較近', bad: ['字數一樣的詞意思最像', '筆畫越多的詞越像'], why: '沒錯！常出現在相似句子裡的詞，在詞語地圖上住得比較近。' },
+  { n: 6, say: '聊天機器人說話前，都已經查好正確答案了！', good: '它是一次猜一個最可能的下一個詞', bad: ['它會先打電話問專家', '它把所有答案都背起來了'], why: '對！它像在玩接龍，一個詞一個詞往下猜。' },
+  { n: 7, say: '我只要說「畫一隻怪獸」，AI 就會畫出我心裡想的！', good: '把顏色、大小、眼睛幾隻都說清楚', bad: ['說越少越好，AI 會讀心', '大聲一點說就好'], why: '答對了！AI 讀不到你的心，說得越清楚，結果越接近。' },
+  { n: 8, say: 'AI 說得很有把握，就一定是對的！', good: '重要的事要查證，身體和安全的事要問大人', bad: ['語氣越肯定就越正確', 'AI 說的都不用查'], why: '沒錯！AI 說錯時語氣一樣很自信，重要的事要查證。' },
+  { n: 9, say: '問 AI 今天營養午餐吃什麼，它一定知道！', good: 'AI 的知識有截止日，要讓它先查最新的資料', bad: ['AI 每天都會自動去學校看菜單', 'AI 永遠知道明天的事'], why: '對！AI 不知道訓練之後的新事情，先查資料再回答比較準。' },
+  { n: 10, say: '叫 AI 把作業全部寫完，它就是好幫手！', good: '請 AI 出題、給點子，作業自己寫', bad: ['讓 AI 寫，再寫上自己的名字', '抄 AI 的答案最快'], why: '答對了！AI 當幫手，學習還是要自己來，大腦才會變強。' },
+  { n: 11, say: '我只選跟我一樣的圓形球員！', good: '給各種不同的例子，對每個人都公平', bad: ['只看過的那一種最厲害', '不一樣的就不要選'], why: '沒錯！例子要多元，AI 才不會把沒見過的人排除在外。' },
+  { n: 12, say: '這張照片好驚人，快轉傳給大家！', good: '先找破綻、問大人，確定是真的再說', bad: ['越驚人越要快點轉', '照片看起來很真就是真的'], why: '對！AI 可以做出很像真的假照片，先查證、不亂傳。' },
+  { n: 13, say: '告訴我你的住址和密碼，我們就是好朋友！', good: '個人資料不能給，交朋友也不需要這些', bad: ['好朋友就該把密碼說出來', '只說住址沒關係'], why: '答對了！住址、密碼是個人資料，誰問都不給。' },
+  { n: 14, say: '我做分類機，只放一種例子就夠了！', good: '每一類都放差不多多的例子，猜錯就補例子', bad: ['只放自己喜歡的那一類', '猜錯了就不要再試'], why: '沒錯！每一類的例子都要夠多，猜錯了就補成新的例子。' },
+  { n: 0, say: '那……我想交朋友的時候，要怎麼做才對？', good: '直接說：「我可以跟你們一起玩嗎？」', bad: ['散播驚人的消息，讓大家注意我', '把別人的東西拿走，大家就會來找我'], why: '對！想交朋友，用溫柔的話好好說，就是最好的方法。' }
+];
+const TOTAL = CARDS.length;
+
+document.head.insertAdjacentHTML('beforeend', `<style>
+.xm-card{background:#fff;border-radius:20px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.xm-card svg{flex:none}
+.xm-say{position:relative;background:#2A1240;color:#FFE3F4;border-radius:14px;padding:8px 12px;font-size:17px;font-weight:900;line-height:1.45}
+.xm-say.kind{background:#DFF3E6;color:#15172A}
+.xm-tag{font-size:13px;font-weight:900;color:var(--muted)}
+.xm-opts{display:flex;flex-direction:column;gap:8px}
+.xm-opts .opt{min-height:56px;font-size:17px;padding:10px 12px}
+.xm-hearts{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}
+.hi5{position:absolute;inset:0;pointer-events:none;z-index:2}
+.hi5 svg{width:100%;height:100%;overflow:visible}
+.hi5 .xm{animation:hi5in .8s cubic-bezier(.2,1.3,.4,1) .2s both}
+@keyframes hi5in{0%{transform:translateX(260px)}100%{transform:none}}
+.hi5 .bob{animation:hi5bob .9s ease-in-out 1.6s infinite}
+@keyframes hi5bob{50%{transform:translateY(-6px)}}
+.hi5 .arm{transform-box:fill-box;transform-origin:100% 100%;animation:hi5arm .35s ease-out 1s both}
+@keyframes hi5arm{0%{transform:rotate(-70deg)}100%{transform:none}}
+.hi5 .clap{transform-box:fill-box;transform-origin:center;animation:hi5clap .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes hi5clap{0%{transform:scale(0);opacity:0}25%{opacity:1}80%{opacity:1}100%{transform:scale(1);opacity:0}}
+.hi5 .word{transform-box:fill-box;transform-origin:center;animation:hi5word 1.4s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes hi5word{0%{transform:scale(2.4) rotate(-8deg);opacity:0}20%{transform:scale(1) rotate(-8deg);opacity:1}85%{opacity:1}100%{transform:scale(1.05) rotate(-8deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.hi5 .xm,.hi5 .bob,.hi5 .arm{animation:none}}
+
+</style>`);
+
+const game = (() => {
+  let st;
+  const kind = () => st.got / TOTAL;
+  const art = (k, w = 88) => `<svg viewBox="-70 -70 140 140" width="${w}" height="${w}" aria-hidden="true">${xiaoma(0, 0, 1, k)}</svg>`;
+  function render(G) {
+    const m = G.main;
+    if (st.i >= TOTAL) {
+      m.innerHTML = `<div class="gamehead" style="padding:6px 14px">${picon('好朋友', 28)}<span>善良計量表</span><div class="meter"><i style="width:100%;background:#2F9E55"></i></div><span>${TOTAL} / ${TOTAL}</span></div>
+        <div class="card" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px;text-align:center;background:#DFF3E6">${art(1, 150)}<b style="font-size:24px">小碼變善良了！</b>
+        <div class="xm-say kind">謝謝你們！以後我想交朋友，會直接說：「我可以一起玩嗎？」</div></div>`;
+      G.setNext('去做小測驗', true, G.done);
+      return;
+    }
+    const c = CARDS[st.i], ok = st.pick === 0;
+    m.innerHTML = `<div class="gamehead" style="padding:6px 14px">${picon('好朋友', 28)}<span>善良計量表</span><div class="meter"><i style="width:${kind() * 100}%;background:#2F9E55"></i></div><span>${st.got} / ${TOTAL}</span></div>
+      <div class="xm-card">${art(ok ? (st.got) / TOTAL : kind())}<div style="display:flex;flex-direction:column;gap:4px;min-width:0"><span class="xm-tag">${c.n ? `複習第 ${c.n} 關・${TITLES[c.n]}` : '最後一題・交朋友'}</span><div class="xm-say ${ok ? 'kind' : ''}">${ok ? '原來是這樣！我記住了！' : c.say}</div></div></div>
+      <div class="note" style="margin:0">要教小碼哪一句？</div>
+      <div class="xm-opts">${st.order.map((j) => { const t = j === 0 ? c.good : c.bad[j - 1]; return `<button class="opt ${ok && j === 0 ? 'right' : ''} ${st.wrong.has(j) ? 'wrong' : ''}" data-j="${j}" ${ok || st.wrong.has(j) ? 'disabled' : ''}><b>${'ABC'[st.order.indexOf(j)]}</b>${t}</button>`; }).join('')}</div>`;
+    m.querySelectorAll('[data-j]').forEach((b) => b.onclick = () => {
+      const j = +b.dataset.j;
+      if (j === 0) { st.pick = 0; st.got++; if (!st.wrong.size) st.first++; G.sfx && G.sfx('right'); G.say(c.why, st.got === TOTAL ? 'yay' : 'happy'); }
+      else { st.wrong.add(j); G.sfx && G.sfx('wrong'); G.say(c.n ? `再想想第 ${c.n} 關「${TITLES[c.n]}」學到了什麼？` : '想想看：怎麼做，別人才會開心地跟你玩？', 'huh'); }
+      render(G);
+    });
+    const last = st.i === TOTAL - 1;
+    G.setNext(ok ? (last ? '看看小碼' : '下一題') : '選一句教小碼', ok, () => {
+      st.i++; st.pick = null; st.wrong = new Set(); st.order = shuffle([0, 1, 2]);
+      if (st.i >= TOTAL) G.say('全部教會了！你看，小碼的臉變了！', 'yay');
+      else G.say(CARDS[st.i].n ? '小碼又想到一件事……要教它哪一句？' : '最後一題，也是小碼最想知道的事！', 'think');
+      render(G);
+    });
+  }
+  return {
+    start(G) { st = { i: 0, got: 0, first: 0, pick: null, wrong: new Set(), order: shuffle([0, 1, 2]) }; G.say('小碼說出它以前學到的想法了！選一句正確的話教它。', 'think'); render(G); },
+    stat() { return ['第一次就教對', `${st ? st.first : 0} / ${TOTAL}`]; }
+  };
+})();
+
+const QUIZ = [
+  { q: '小碼以前為什麼會做壞事？', opts: ['它天生就是壞的', '它學到的都是壞例子', '它的電池快沒電了'], a: 1,
+    hint: '想想看：AI 學了什麼例子，就會變成什麼樣子。', why: '對！AI 學到壞例子，就會學到壞習慣；換成好例子，就能重新學好。' },
+  { q: '想讓 AI 變得更好、更公平，可以怎麼做？', opts: ['給它更多好的、各種不同的例子', '對它大聲生氣', '把它關起來不理它'], a: 0,
+    hint: '小碼是怎麼變善良的？', why: '沒錯！補上好的、多元的例子，再測試修正，AI 就會更好。' },
+  { q: '想跟別人交朋友，哪一個方法最好？', opts: ['散播驚人的假消息，讓大家注意我', '直接說「我可以一起玩嗎？」', '拿走別人的東西'], a: 1,
+    hint: '小碼最後學到的是哪一句話？', why: '答對了！用溫柔的話好好說，大家才會開心地跟你玩。' }
+];
+
+
+/* 過關畫面：小碼從右邊跑進來，跟阿芽擊掌（阿芽在畫面中間，揮右手） */
+function celebrate(top) {
+  /* 3D 的小碼跑進來，跟 3D 阿芽擊掌；擊掌那一下，在兩隻手碰到的地方出現「啪！」。之後小碼長出身體，在粉紅愛心框裡飄起來 */
+  const box = document.createElement('div'); box.className = 'hi5'; box.setAttribute('aria-hidden', 'true'); top.appendChild(box);
+  const rays = Array.from({ length: 10 }, (_, i) => { const a = i / 10 * Math.PI * 2; return `<path d="M${(Math.cos(a) * 14).toFixed(1)} ${(Math.sin(a) * 14).toFixed(1)} L${(Math.cos(a) * 34).toFixed(1)} ${(Math.sin(a) * 34).toFixed(1)}" stroke="#FFD23F" stroke-width="6" stroke-linecap="round"/>`; }).join('');
+  Aya.friend(true, {
+    clap(x, y) {
+      if (!box.isConnected) return; SFX.play('right'); Aya.mood('yay');
+      box.innerHTML = `<div style="position:absolute;left:${x}%;top:${y}%;width:0;height:0"><svg viewBox="-50 -90 100 140" style="position:absolute;left:-50px;top:-90px;width:100px;height:140px;overflow:visible"><g class="clap">${rays}<circle r="12" fill="#fff"/></g><g transform="translate(0 -52)"><g class="word"><text text-anchor="middle" font-size="34" font-weight="900" fill="#FFD23F" stroke="#15172A" stroke-width="6" paint-order="stroke">啪！</text></g></g></svg></div>`;
+    },
+    morph() { if (box.isConnected) { SFX.play('win'); $('#evo-cap').textContent = '小碼變成機器人朋友了！'; } }
+  });
+  setTimeout(() => { if (box.isConnected) Aya.raise(true); }, 600);
+}
+
+LEVELS[15] = {
+  no: 15, hidden: true, title: '幫小碼變善良', part: '友情徽章',
+  tasks: { story: '隱藏關：幫小碼變善良', bridge: '換你當老師', game: '總複習：教小碼 15 件事', quiz: '選一個答案，答錯可以再試' },
+  story: STORY, more: MORE,
+  bridge: BRIDGE, bridgeGo: '開始教小碼',
+  game, quiz: QUIZ, celebrate,
+  retryHint: '每一題都對應一關。不確定的時候，想想那一關的遊戲裡，阿芽是怎麼做的。',
+  doneText: '小碼變成善良的小晶片，也成了阿芽的新朋友！你把 14 關學到的事都教會了它。記得：AI 學什麼，就會變成什麼——而教它的人，就是你。'
 };
 })();
 
@@ -3701,7 +4020,8 @@ const Saga = (() => {
     return g;
   }
   /* ===== 亂碼魔王：巨大機器人（照首頁魔王島上的小魔王放大：紫色機身、黑螢幕臉、紅眼睛、黃色角）
-     身上每個零件都是一種「壞用法」，最終章會被阿芽的道具一個一個拆掉，最後只剩一顆邪惡晶片 ===== */
+     身上每個零件都是一種「壞用法」，最終章會被阿芽的道具一個一個拆掉，最後只剩一顆晶片。
+     動機（小學生版）：它很孤單，想要大家注意它、跟它做朋友，卻用錯了方法。 ===== */
   const EVIL = 0x4B2E6B;
   function evilChip() {
     const g = new T.Group();
@@ -3712,11 +4032,16 @@ const Saga = (() => {
       if (s === 2) { p.position.set(-0.92, off, 0); p.rotation.z = Math.PI / 2; } if (s === 3) { p.position.set(0.92, off, 0); p.rotation.z = Math.PI / 2; }
     }
     const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d');
-    const d = (a, b, w = 1, h = 1, col = '#FF2E4D') => { x.fillStyle = col; x.fillRect(a * 2, b * 2, w * 2, h * 2); };
-    x.fillStyle = '#1A0820'; x.fillRect(0, 0, 32, 32);
-    d(2, 4); d(3, 5); d(4, 6, 2); d(13, 4); d(12, 5); d(10, 6, 2); d(3, 8, 3, 2); d(10, 8, 3, 2);
-    for (let i = 0; i < 9; i++) d(3 + i, 12 - (i % 2));
     const t = new T.CanvasTexture(c); t.magFilter = t.minFilter = T.NearestFilter; t.colorSpace = T.SRGBColorSpace;
+    /* 晶片的臉：angry＝搗蛋時的紅色怒臉；happy＝重新學習後的綠色笑臉 */
+    g.userData.face = (m) => {
+      const col = m === 'happy' ? MINT : '#FF2E4D', d = (a, b, w = 1, h = 1, k = col) => { x.fillStyle = k; x.fillRect(a * 2, b * 2, w * 2, h * 2); };
+      x.fillStyle = '#1A0820'; x.fillRect(0, 0, 32, 32);
+      if (m === 'happy') { d(3, 7); d(4, 6); d(5, 7); d(10, 7); d(11, 6); d(12, 7); d(2, 9, 2, 1, PINK); d(12, 9, 2, 1, PINK); d(5, 10); d(6, 11, 4); d(10, 10); }
+      else { d(2, 4); d(3, 5); d(4, 6, 2); d(13, 4); d(12, 5); d(10, 6, 2); d(3, 8, 3, 2); d(10, 8, 3, 2); for (let i = 0; i < 9; i++) d(3 + i, 12 - (i % 2)); }
+      t.needsUpdate = true;
+    };
+    g.userData.face('angry');
     add(g, new T.PlaneGeometry(1.2, 1.2), basic(0xffffff, { map: t, fog: false }), 0, 0, 0.17);
     return g;
   }
@@ -3772,7 +4097,7 @@ const Saga = (() => {
     const pen = new T.Group(); pen.position.set(0, -2.5, 0.3); pen.rotation.x = -0.9; penArm.add(pen);
     add(pen, new T.CylinderGeometry(0.22, 0.22, 2.2, 6), C.yellow); add(pen, new T.CylinderGeometry(0.23, 0.23, 0.35, 6), C.pink, 0, 1.25, 0);
     add(pen, new T.ConeGeometry(0.22, 0.5, 6), 0xF2D2A9, 0, -1.35, 0).rotation.x = Math.PI;
-    // 核心：邪惡晶片（最後才露出來）
+    // 核心：孤單的小晶片（最後才露出來）
     const core = P.core = evilChip(); core.position.set(0, 3.9, 0.2); core.visible = false; B.add(core);
     P.label = label('亂碼魔王', '#7A0B5A', '#fff', 1.5); P.label.position.y = 10.9; B.add(P.label);
     P.orig = [legs, body, head, visor, ant, mega, proj, claw, hand, penArm, core].map((o) => [o, o.parent, o.position.clone(), o.quaternion.clone(), o.scale.clone()]);
@@ -3883,7 +4208,7 @@ const Saga = (() => {
     props.capsule = new T.Group();
     props.capsule.add(new T.Mesh(new T.BoxGeometry(2.3, 2.3, 2.3), basic(0xFFE680, { transparent: true, opacity: 0.25, fog: false, depthWrite: false })));
     props.capsule.add(new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(2.3, 2.3, 2.3)), new T.LineBasicMaterial({ color: 0xFFD23F, fog: false })));
-    { const tag = label('證物', '#FFD23F', '#15172A', 0.6); tag.position.set(0, 1.6, 0); props.capsule.add(tag); }
+    { const tag = label('重新學習', '#FFD23F', '#15172A', 0.6); tag.position.set(0, 1.6, 0); props.capsule.add(tag); }
     Object.values(props).forEach((p) => { p.visible = false; scene.add(p); });
     return { renderer, scene, cam, hemi, sun, rim, isles, spin, stars, A, mins, extras, boss, rocket, parts, bolts, rings, beams, pillars, props, flying: [] };
   }
@@ -4046,7 +4371,7 @@ const Saga = (() => {
     A.flower.scale.setScalar(0.001); glow(A.bot, 0, 1);
     faceOf(A, 'happy'); chipOf(A, 'happy');
     Object.values(W.mins).concat(W.extras).forEach((m) => { m.visible = false; m.userData.look = null; m.rotation.set(0, 0, 0); });
-    boss.visible = false; boss.position.set(0, GROUND, -7.6); boss.scale.setScalar(1); P.core.visible = false; P.coreLift = 0; P.label.visible = true; P.eyeM.color.setHex(0xFF2E4D); W.rocket.visible = false;
+    boss.visible = false; boss.position.set(0, GROUND, -7.6); boss.scale.setScalar(1); P.core.visible = false; P.core.userData.face('angry'); P.coreLift = 0; P.label.visible = true; P.eyeM.color.setHex(0xFF2E4D); W.rocket.visible = false;
     W.parts.forEach((p) => { p.life = 0; p.m.visible = false; }); W.bolts.forEach((b) => { b.t = -1; b.m.visible = false; });
     W.pillars.forEach((m) => { m.visible = false; }); Object.values(W.props).forEach((p) => { p.visible = false; p.scale.setScalar(1); });
     W.stars.visible = false; setFog(0xBFE3FF, 0.006); W.rim.intensity = 0; W.hemi.color.set(0xffffff); light(1.3, 1.5);
@@ -4065,7 +4390,7 @@ const Saga = (() => {
       [0.44, A.belt], [0.47, A.pack], [0.50, A.legs], [0.535, A.body],
       [0.70, A.ears], [0.735, A.antenna], [0.77, A.keyboard],
       [0.91, A.camEye], [0.94, A.armL], [0.955, A.armR], [0.985, A.face]];
-    const WORLD_AT = [[0.13, 3, '盾牌、放大鏡、護目鏡……掉進了 AI 小鎮！'], [0.38, 2, '書包、腰帶、雙腳、身體……掉進了圖書館！'], [0.63, 1, '耳朵、天線、鍵盤……掉進了語言工廠！'], [0.84, 0, '鏡頭眼、雙手、螢幕臉……']];
+    const WORLD_AT = [[0.13, 3, '盾牌、放大鏡、護目鏡……掉進了 AI 小公民！'], [0.38, 2, '書包、腰帶、雙腳、身體……掉進了聰明使用館！'], [0.63, 1, '耳朵、天線、鍵盤……掉進了語言工廠！'], [0.84, 0, '鏡頭眼、雙手、螢幕臉……']];
     const SND = ['咻——', '喀啦！', '啪！', '碰！', '咚！'];
     const front = [V(-4.5, 4.5, 1), V(4.2, 5, 0.5), V(-2.6, 6.2, -1.5), V(2.8, 6.5, -2), V(-5.2, 2.6, -1.8), V(5.4, 3, -1.4)];
     const FLY = 13.5;
@@ -4079,7 +4404,7 @@ const Saga = (() => {
       { d: 7, enter() { fx.sky('day'); SFX.play('whoosh'); }, up(p, t, dt, s) {
         const e = ease(p);
         view = { look: lerpV(V(-112, -6, -12), V(0, 3, -3), e), dir: V(0.15 + e * 0.15, 0.45 - e * 0.15, 1), r: 17 - Math.sin(e * Math.PI) * 3 - e * 5 };
-        once(s, 'a', t > 0.3, () => fx.cap('AI 的世界裡，漂著四座浮島：教室草原、語言工廠、圖書館，還有 AI 小鎮。'));
+        once(s, 'a', t > 0.3, () => fx.cap('AI 的世界裡，漂著四座浮島：阿芽學習中、語言工廠、聰明使用館，還有 AI 小公民。'));
         once(s, 'b', t > 4.2, () => { fx.cap('世界的盡頭，有一座黑漆漆的岩漿島……'); fx.sky('fog'); setFog(0x5C4C7A, 0.008); });
       } },
       { d: 4.6, enter() { fx.sky('hero'); fx.speed(true, '#FFF6C8'); SFX.play('whoosh'); SFX.play('sparkle'); faceOf(A, 'yay'); A.pose.R = 2.5; A.hop = 0; }, up(p, t, dt, s) {
@@ -4114,8 +4439,8 @@ const Saga = (() => {
         const b = W.boss; b.position.y = GROUND - 11 + easeOut(seg(t, 0, 2.4)) * 11; if (t < 2.4) shake = Math.max(shake, 0.25);
         view = { look: V(0, 5.5, -7.6), dir: V(0.15, 0.05, 1), r: 9 - ease(seg(t, 2.6, 3.2)) * 3 };
         once(s, 'e', t > 2.6, () => { P.eyeM.color.setHex(0xFF2E4D); SFX.play('boom'); shake = 0.8; fx.impact(clock); fx.speed(true, '#FF3EA5'); fx.boom('轟——！', 50, 22, '#FF3E6C', 6); });
-        once(s, 'n', t > 3.1, () => { fx.speed(false); fx.card('亂碼魔王', '想讓大家吵架、難過的大壞蛋', '#7A0B5A'); });
-        once(s, 'b', t > 3.9, () => fx.bub('讓大家都分不清真假吧！', 50, 70, 'evil'));
+        once(s, 'n', t > 3.1, () => { fx.speed(false); fx.card('亂碼魔王', '想讓全世界都注意它的大機器人', '#7A0B5A'); });
+        once(s, 'b', t > 3.9, () => fx.bub('大家都看過來！只准看我一個！', 50, 70, 'evil'));
       } },
       { d: 3.2, enter() { fx.sky('alarm'); fx.speed(true); faceOf(A, 'angry'); SFX.play('power'); }, up(p, t, dt, s) {
         view = { look: V(0, 3.35, 0), dir: V(0.12, 0.05, 1), r: 1.7 - p * 0.25, fov: 36 };
@@ -4133,7 +4458,7 @@ const Saga = (() => {
       { d: 3.4, enter() { SFX.play('glitch'); A.yaw = 0; }, up(p, t, dt, s) {
         view = { look: V(0, 4, -3.8), dir: V(1, 0.25, 0.35), r: 7 };
         const hand = P.hand, from = wpos(hand), to = wpos(A.head);
-        once(s, 'say', t > 0.1, () => fx.bub('滾開吧！', 50, 18, 'evil'));
+        once(s, 'say', t > 0.1, () => fx.bub('別擋路！大家要看的是我！', 50, 18, 'evil'));
         once(s, 'go', t > 0.8, () => { hand.visible = false; W.rocket.visible = true; W.rocket.position.copy(from); SFX.play('whoosh'); fx.speed(true); s.from = from; });
         if (s.from && t < 1.5) { W.rocket.position.copy(s.from).lerp(to, seg(t, 0.8, 1.45)); W.rocket.lookAt(to); W.rocket.rotateX(-Math.PI / 2); }
         once(s, 'hit', t > 1.45, () => { SFX.play('boom'); fx.impact(clock); shake = 1; fx.boom('轟！！', 50, 36, '#fff', -10); faceOf(A, 'hurt'); knock(A.cape, 1.2); knock(A.pot, 1.2); burst(to, 20, 6); fx.speed(false);
@@ -4161,12 +4486,12 @@ const Saga = (() => {
         once(s, 'land', t > 1.1, () => { SFX.play('land'); burst(wpos(A.chip), 20, 4); shake = 0.7; fx.boom('咚！', 50, 40, '#fff', -6); fx.impact(clock); });
         once(s, 'g', t > 1.5, () => fx.gray(true));
         once(s, 'off', t > 2.4, () => { chipOf(A, 'off'); SFX.play('thump'); });
-        once(s, 'c', t > 2.0, () => fx.cap('最後，只剩下一顆小小的晶片，掉在世界一的教室草原上。'));
+        once(s, 'c', t > 2.0, () => fx.cap('最後，只剩下一顆小小的晶片，掉在世界一「阿芽學習中」。'));
       } },
       { d: 5.2, enter() { fx.gray(false); fx.sky('fog'); W.boss.visible = true; SFX.play('laugh'); W.rim.intensity = 2; }, up(p, t, dt, s) {
         view = { look: lerpV(V(0, 6, -7.6), V(-45, -2, -14), ease(seg(t, 1.8, 5))), dir: V(0.3, 0.3, 1), r: 8 + ease(seg(t, 1.8, 5)) * 26 };
         fogTo(0x4B3F66, 0.03, dt * 0.8); light(1.3 - p * 0.7, 1.5 - p * 1.0);
-        once(s, 'b', t > 0.6, () => fx.bub('哈哈哈！再也沒有人能阻止我了！', 50, 22, 'evil'));
+        once(s, 'b', t > 0.6, () => fx.bub('哈哈哈！這下大家只能注意我了！', 50, 22, 'evil'));
         once(s, 'l2', t > 2.4, () => SFX.play('laugh'));
         once(s, 'c', t > 2.2, () => fx.cap('迷霧慢慢蓋住了四個世界。'));
       } },
@@ -4197,7 +4522,7 @@ const Saga = (() => {
         fx.bub('螢幕前的你——對，就是你！', 50, 16, 'hero', 'chip'); SFX.play('blip');
         setTimeout(() => { if (running && shots[si] === s) fx.bub('你願意當我的老師，陪我一關一關把零件找回來嗎？', 50, 16, 'hero', 'chip'); }, 2600);
         ui.menu.className = 'sg-menu end'; ui.menu.classList.remove('hidden');
-        ui.menu.innerHTML = `<p>阿芽需要一位<b style="color:#FFD23F">螢幕前的勇士</b>。<br>從世界一出發，教會它 14 件事、找回 14 個零件，一起打敗亂碼魔王！</p><button class="btn white sg-pulse" id="sg-yes">我願意！出發</button><button class="btn line" id="sg-re" style="min-height:50px;font-size:17px">再看一次</button>`;
+        ui.menu.innerHTML = `<p>阿芽需要一位<b style="color:#FFD23F">螢幕前的勇士</b>。<br>從世界一出發，教會它 14 件事、找回 14 個零件，一起阻止亂碼魔王！</p><button class="btn white sg-pulse" id="sg-yes">我願意！出發</button><button class="btn line" id="sg-re" style="min-height:50px;font-size:17px">再看一次</button>`;
         el('sg-yes').onclick = (e) => { e.stopPropagation(); SFX.play('win'); store.set(SEEN, true); setTimeout(() => end(false), 500); };
         el('sg-re').onclick = (e) => { e.stopPropagation(); ui.menu.classList.add('hidden'); resetWorld('day'); SFX.startMusic('hero'); startShot(1); };
       } }
@@ -4206,16 +4531,16 @@ const Saga = (() => {
   }
 
   /* ======================= 最終章 =======================
-     阿芽用每個世界學到的道具，一個一個拆掉亂碼魔王身上的「壞用法」零件；最後魔王變回一顆邪惡晶片，被收進證物盒。 */
+     阿芽用每個世界學到的道具，一個一個拆掉亂碼魔王身上的「壞用法」零件；最後魔王變回一顆孤單的小晶片：它只是想交朋友、用錯了方法；阿芽陪它重新學習，變成好朋友。 */
   const SKILLS = [
     { part: 'goggles', bp: 'visor', fx: 'rainbow', r2: 2.2, foeSay: '戴上偏見眼罩，我只看得見跟我一樣的！', aya: '每個人都該被公平對待。', skill: '彩虹護目鏡・公平之眼！', lesson: '第 11 關：AI 看的例子不夠多元，就會不公平。' },
-    { part: 'magnifier', bp: 'proj', fx: 'lens', r2: 2.6, foeSay: '看！這張照片百分之百是真的！', aya: '等等，我仔細看看……', skill: '放大鏡・破綻搜查！', lesson: '第 12 關：AI 做的假照片，常常藏著破綻。', boom: '6 根手指？假的！' },
+    { part: 'magnifier', bp: 'proj', fx: 'lens', r2: 2.6, foeSay: '看！這張照片百分之百是真的！', aya: '等等，我仔細看看……', skill: '放大鏡・破綻搜查！', lesson: '第 12 關：AI 做的假照片常藏著破綻，要查來源、不隨便轉傳。', boom: '6 根手指？假的！' },
     { part: 'pack', bp: 'mega', fx: 'card', r2: 1.9, foeSay: '月亮是起司做的！我說的都是真的！', aya: '我先翻書查一查。', skill: '資料卡・先查再說！', lesson: '第 9 關：不確定的事，要找可靠的資料確認。' },
     { part: 'badge', bp: 'claw', fx: 'shield', r2: 2.6, foeSay: '把你的住址和密碼交出來！', aya: '個人資料，不給！', skill: '盾牌徽章・個資守護！', lesson: '第 13 關：名字、地址、密碼，不隨便告訴別人。' },
     { part: 'pen', bp: 'penArm', fx: 'check', r2: 2.6, foeSay: '作文我幫你寫好了，抄就好！', aya: '謝謝，但我想自己寫。', skill: '工具腰帶・自己動手！', lesson: '第 10 關：AI 可以當幫手，但學習要自己來。' },
-    { part: 'legs', bp: 'antenna', fx: 'stomp', r2: 2.2, foeSay: '快轉傳！不轉就倒大楣！', aya: '先查證，再轉傳！', skill: '穩穩雙腳・不被牽著走！', lesson: '第 8 關：看到嚇人的消息，先停一下、查一查。' }
+    { part: 'legs', bp: 'antenna', fx: 'stomp', r2: 2.2, foeSay: '你說什麼都對！照我說的做就好！', aya: '先查證，不能只聽 AI 的！', skill: '穩穩雙腳・不被牽著走！', lesson: '第 8 關：AI 會順著你講、也會說錯，重要的事要查證。' }
   ];
-  const BOSS_NAME = { visor: '偏見眼罩', proj: '假照片投影機', mega: '亂編大喇叭', claw: '偷資料大爪', penArm: '代寫機械手', antenna: '轉傳天線' };
+  const BOSS_NAME = { visor: '偏見眼罩', proj: '假照片投影機', mega: '亂編大喇叭', claw: '偷資料大爪', penArm: '代寫機械手', antenna: '附和天線' };
   function skillShot(k, i) {
     const A = W.A, P = W.boss.userData, side = i % 2 ? -1 : 1;
     const partObj = () => A[k.part], bossObj = () => P[k.bp];
@@ -4285,18 +4610,18 @@ const Saga = (() => {
       } },
       { d: 4.2, enter() { fx.sky('boss'); SFX.play('laugh'); }, up(p, t, dt, s) {
         view = { look: V(0, 7.6, -7.6), dir: V(0, -0.05, 1), r: 3.6 - p * 0.4 };
-        once(s, 'b', t > 0.4, () => fx.bub('又是你？你不過是一台機器！', 50, 76, 'evil'));
+        once(s, 'b', t > 0.4, () => fx.bub('又是你？大家都圍著你，都沒有人理我！', 50, 76, 'evil'));
       } },
       { d: 4.6, enter() { fx.sky('hero'); fx.speed(true, '#FFF6C8'); SFX.play('power'); }, up(p, t, dt, s) {
         view = { look: V(0, 3.4, 0), dir: V(-0.15, 0.06, 1), r: 1.75, fov: 36 };
-        once(s, 'a', t > 0.3, () => fx.bub('沒錯，我是 AI。', 50, 16, 'hero', 'aya'));
-        once(s, 'b', t > 2.0, () => { faceOf(A, 'yay'); fx.bub('但教我的小偵探，一直跟我在一起！', 50, 16, 'hero', 'aya'); SFX.play('sparkle'); });
+        once(s, 'a', t > 0.3, () => fx.bub('原來你是想要大家注意你？', 50, 16, 'hero', 'aya'));
+        once(s, 'b', t > 2.0, () => { faceOf(A, 'yay'); fx.bub('可是用錯方法，只會把大家嚇跑！我來阻止你！', 50, 16, 'hero', 'aya'); SFX.play('sparkle'); });
       } },
       ...SKILLS.map(skillShot),
       { d: 4.4, enter() { fx.sky('boss'); A.yaw = Math.PI; SFX.play('glitch'); }, up(p, t, dt, s) {
         shake = Math.max(shake, 0.2);
         view = { look: V(0, 5, -7.6), dir: V(0.2, 0.1, 1), r: 6.5 + p };
-        once(s, 'b', t > 0.4, () => fx.bub('可惡……就算零件全被拆掉，我還是要讓大家吵架！', 50, 72, 'evil'));
+        once(s, 'b', t > 0.4, () => fx.bub('不要……沒有這些，就沒有人會看我了！', 50, 72, 'evil'));
       } },
       { d: 7.8, enter(s) {
         fx.sky('gold'); faceOf(A, 'angry'); A.yaw = 0; s.rings = [];
@@ -4320,18 +4645,20 @@ const Saga = (() => {
       } },
       { d: 6.6, enter() { fx.flash(); fx.speed(false); A.pose.R = A.pose.L = 0; glow(A.bot, 0, 1); fx.sky('boss'); SFX.play('glitch'); }, up(p, t, dt, s) {
         view = { look: wpos(P.core), dir: V(0.15, 0.08, 1), r: 1.7, fov: 36 };
-        once(s, 'n', t > 0.5, () => fx.card('真面目：邪惡晶片', '亂碼魔王的核心', '#7A0B5A'));
-        once(s, 'b', t > 1.5, () => fx.bub('我只是……想讓大家吵架、難過……', 50, 74, 'evil'));
-        once(s, 'c', t > 3.6, () => fx.cap('原來，亂碼魔王也只是一顆晶片——一顆只學了壞例子、被拿來做壞事的晶片。'));
+        once(s, 'n', t > 0.5, () => fx.card('真面目：孤單的小晶片', '亂碼魔王的核心', '#7A0B5A'));
+        once(s, 'b', t > 1.5, () => fx.bub('我只是……好想有人陪我玩……', 50, 74, 'evil'));
+        once(s, 'c', t > 3.6, () => fx.cap('原來，亂碼魔王只是一顆孤單的晶片。它想交朋友，卻只學到了壞方法。'));
       } },
-      { d: 5.6, enter() { fx.sky('fog'); faceOf(A, 'happy'); }, up(p, t, dt, s) {
+      { d: 8.2, enter() { fx.sky('fog'); faceOf(A, 'happy'); }, up(p, t, dt, s) {
         view = { look: V(0, 3.6, -3.8), dir: V(0.9, 0.25, 0.5), r: 6.5 };
         const cap = W.props.capsule;
-        once(s, 'a', t > 0.2, () => fx.bub('AI 學了什麼，就會變成什麼。你只是學錯了。', 50, 16, 'hero', 'aya'));
+        once(s, 'a', t > 0.2, () => fx.bub('想交朋友，不用搗蛋。說一聲「一起玩好嗎？」就好！', 50, 16, 'hero', 'aya'));
         once(s, 'go', t > 2.0, () => { cap.visible = true; SFX.play('power'); });
         if (cap.visible) { cap.position.copy(wpos(P.core)); cap.scale.setScalar(Math.max(1, 4 - seg(t, 2.0, 2.9) * 3)); cap.rotation.y = t * 0.6; }
-        once(s, 'lock', t > 2.9, () => { SFX.play('land'); fx.boom('證物收押！', 50, 34, '#FFD23F', -5); shake = 0.4; });
-        once(s, 'c', t > 3.4, () => fx.cap('邪惡晶片被收進了證物盒，再也不能亂來了。'));
+        once(s, 'lock', t > 2.9, () => { SFX.play('sparkle'); P.core.userData.face('happy'); ring(wpos(P.core), 0x7EE2A8, 3, 0.8, false); fx.boom('重新學習！', 50, 34, '#7EE2A8', -5); });
+        once(s, 'c', t > 3.4, () => fx.cap('AI 學了什麼，就會變成什麼。這一次，小晶片只學好例子。'));
+        once(s, 'ask', t > 5.0, () => fx.bub('那……我們可以一起玩嗎？', 50, 74, 'small', 'chip'));
+        once(s, 'yes', t > 6.4, () => { fx.bub('當然好！', 50, 16, 'hero', 'aya'); A.hop = 0; SFX.play('blip'); });
       } },
       { d: 6.4, enter() { fx.sky('fog'); W.rim.intensity = 0; SFX.play('sparkle'); W.stars.visible = true;
         const from = wpos(P.core); let n = 0;
@@ -4362,6 +4689,7 @@ const Saga = (() => {
         el('sg-re').onclick = (e) => { e.stopPropagation(); ui.menu.classList.add('hidden'); startShot(0); };
         /* 從選單「測試」播放、還沒完成 14 關時，不出現結業證書按鈕 */
         if (!Saga.allDone()) el('sg-cert').classList.add('hidden');
+        else ui.menu.querySelector('p').insertAdjacentHTML('afterend', '<p style="color:#FFB6D5;font-size:15px">咦？首頁好像多了一個「隱藏關」……小碼在等你喔！</p>');
       } }
     ];
     return list;
@@ -4404,7 +4732,7 @@ const Saga = (() => {
 
 /* ===================== 第 99 關：首頁關卡列表的小圖示（不是關卡） ===================== */
 (() => {
-  const IC = { 1: '貓', 2: '好朋友', 3: '相機', 4: '書', 5: '房子', 6: '月亮', 7: '燈泡', 8: '企鵝', 9: '圖書館', 10: '調色盤', 11: '足球', 12: '放大鏡', 13: '鎖', 14: '獎盃' };
+  const IC = { 1: '貓', 2: '好朋友', 3: '相機', 4: '書', 5: '房子', 6: '月亮', 7: '燈泡', 8: '企鵝', 9: '圖書館', 10: '調色盤', 11: '足球', 12: '放大鏡', 13: '鎖', 14: '獎盃', 15: '好朋友' };
   Object.entries(IC).forEach(([n, w]) => { if (LEVELS[n]) LEVELS[n].icon = picon(w, 54); });
 })();
 
@@ -4416,7 +4744,7 @@ const TEST = location.hash === '#test';
 const S = { L: null, step: 0, picks: {}, panel: 0, more: false, qi: 0, wrong: new Set(), firstTry: 0, qDone: false, saying: '' };
 const views = ['v-home', 'v-intro', 'v-lesson', 'v-done'];
 const prog = () => store.get('ayaProgress', { done: {} });
-const doneCount = () => Object.keys(prog().done).length;
+const doneCount = () => Object.keys(prog().done).filter((k) => +k <= 14).length;
 const isDone = (n) => !!prog().done[n];
 /* 一關一關照順序打開 */
 /* 測試用：從左上角選單打開「解鎖所有關卡」，不會改到過關進度 */
@@ -4476,12 +4804,14 @@ const goArrow = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="tr
 
 /* ================= 首頁：總進度條＋世界卡（浮島、關卡點、開始按鈕） ================= */
 function nextLevel() { for (let n = 1; n <= 14; n++) if (unlocked(n) && !isDone(n)) return n; return null; }
-const worldOf = (n) => Math.max(0, WORLDS.findIndex((w) => w.levels.includes(n)));
+/* 看得到的世界：隱藏關要等第 14 關完成（或測試用全部解鎖）才出現 */
+const showW = () => WORLDS.filter((w) => !w.hidden || isDone(14) || TEST || unlockAll());
+const worldOf = (n) => Math.max(0, showW().findIndex((w) => w.levels.includes(n)));
 function renderHome() {
   const got = doneCount(), nx = nextLevel();
-  if (S.homeW == null) S.homeW = worldOf(nx || 14);
+  if (S.homeW == null) S.homeW = worldOf(nx || (LEVELS[15] && !isDone(15) ? 15 : 14));
   S.homeSel = null;
-  Aya.setStage(got); Aya.mood('happy');
+  Aya.raise(false); Aya.setStage(got); Aya.mood('happy');
   $('#home-cert').classList.toggle('hidden', got < 14);
   show('v-home');
   renderWorld();
@@ -4489,29 +4819,29 @@ function renderHome() {
 function renderProg() {
   const got = doneCount(), nx = nextLevel();
   $('#prog').innerHTML = `<div class="row1"><span>阿芽組裝進度</span><span><b>${got}</b> / 14 關</span></div>
-    <div class="pbar">${WORLDS.map((w, i) => `<div class="seg ${w.boss ? 'boss' : ''} ${i === S.homeW ? 'on' : ''}" style="--n:${w.levels.length}"><div>${w.levels.map((n) => `<i class="${isDone(n) ? 'got' : n === nx ? 'now' : ''}"></i>`).join('')}</div><small>${w.short}</small></div>`).join('')}</div>`;
+    <div class="pbar">${showW().map((w, i) => `<div class="seg ${w.boss ? 'boss' : ''} ${w.hidden ? 'hid' : ''} ${i === S.homeW ? 'on' : ''}" style="--n:${w.levels.length}"><div>${w.levels.map((n) => `<i class="${isDone(n) ? 'got' : n === nx ? 'now' : ''}"></i>`).join('')}</div><small>${w.short}</small></div>`).join('')}</div>`;
 }
-function moveWorld(d) { const j = S.homeW + d; if (j < 0 || j >= WORLDS.length) return; S.homeW = j; S.homeSel = null; renderWorld(); }
+function moveWorld(d) { const j = S.homeW + d; if (j < 0 || j >= showW().length) return; S.homeW = j; S.homeSel = null; renderWorld(); }
 function renderWorld() {
-  const i = S.homeW, W = WORLDS[i], nx = nextLevel(), open = W.levels.some(unlocked), first = W.levels[0];
+  const WS = showW(), i = Math.min(S.homeW, WS.length - 1), W = WS[i], nx = nextLevel(), open = W.levels.some(unlocked), first = W.levels[0];
   const d = W.levels.filter(isDone).length;
   renderProg();
   Aya.setWorld(i);
   $('#hero').className = `hero w${i}`;
-  $('#w-no').textContent = W.boss ? '期末挑戰' : `${W.short}・完成 ${d} / ${W.levels.length} 關`;
+  $('#w-no').textContent = W.hidden ? '隱藏關・祕密世界' : W.boss ? '期末挑戰' : `${W.short}・完成 ${d} / ${W.levels.length} 關`;
   $('#w-name').textContent = W.name.split('・')[1];
   $('#w-desc').textContent = W.desc;
-  $('#w-prev').disabled = i === 0; $('#w-next').disabled = i === WORLDS.length - 1;
+  $('#w-prev').disabled = i === 0; $('#w-next').disabled = i === WS.length - 1;
   $('#w-stage').classList.toggle('dim', !open);
   $('#w-lock').classList.toggle('hidden', open);
   $('#w-lock').innerHTML = `${lockMini}${W.boss ? '完成前 13 關就打開' : `完成第 ${first - 1} 關就打開`}`;
-  $('#w-dots').innerHTML = WORLDS.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('');
+  $('#w-dots').innerHTML = WS.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('');
   // 預設選到：這個世界裡現在要玩的那關 → 沒有的話選第一關
   if (S.homeSel == null || !W.levels.includes(S.homeSel)) S.homeSel = W.levels.includes(nx) ? nx : W.levels.find((n) => !isDone(n) && unlocked(n)) || W.levels[0];
   $('#nodes').className = `nodes ${W.levels.length === 1 ? 'one' : ''}`;
   $('#nodes').innerHTML = W.levels.map((n) => {
-    const ok = unlocked(n), dn = isDone(n), now = n === nx, boss = n === 14;
-    const st = dn ? '✓ 完成' : now ? (boss ? '挑戰魔王' : '現在') : '';
+    const ok = unlocked(n), dn = isDone(n), now = n === nx, boss = n === 14 || n === 15;
+    const st = dn ? '✓ 完成' : now ? (boss ? '挑戰魔王' : '現在') : n === 15 && ok ? '新發現！' : '';
     const inner = ok ? n : `<span class="lk">${lockBig}<b>${n}</b></span>`;
     return `<button class="node ${dn ? 'done' : ''} ${now ? 'now' : ''} ${ok ? '' : 'lock'} ${boss ? 'boss' : ''}" data-n="${n}" aria-pressed="${n === S.homeSel}" aria-label="第 ${n} 關 ${TITLES[n]}，${dn ? '完成' : now ? '現在' : ok ? '可以玩' : '上鎖'}"><span class="ball">${inner}</span><span class="nt">${TITLES[n]}</span>${st ? `<span class="st">${st}</span>` : ''}</button>`;
   }).join('');
@@ -4519,7 +4849,7 @@ function renderWorld() {
   const n = S.homeSel, ok = unlocked(n);
   const go = $('#go');
   go.disabled = !ok;
-  go.innerHTML = !ok ? `${lockMini} 先完成第 ${n - 1} 關` : `${isDone(n) ? '再玩' : n === 14 ? '挑戰魔王' : '開始'}第 ${n} 關 ${goArrow}`;
+  go.innerHTML = !ok ? `${lockMini} 先完成第 ${n - 1} 關` : `${isDone(n) ? '再玩' : n === 14 ? '挑戰魔王' : n === 15 ? '進入隱藏關・' : '開始'}第 ${n} 關 ${goArrow}`;
   go.onclick = ok ? () => startLevel(n) : null;
 }
 $('#w-prev').onclick = () => moveWorld(-1);
@@ -4530,10 +4860,10 @@ $('#home-cert').onclick = () => certificate();
 function startLevel(n) {
   if (Timer.locked() || !LEVELS[n] || !unlocked(n)) return;
   Timer.start();
-  S.L = LEVELS[n];
+  S.L = LEVELS[n]; Aya.raise(false);
   S.homeW = null;
   Object.assign(S, { picks: {}, panel: 0, more: false, qi: 0, wrong: new Set(), firstTry: 0, qDone: false });
-  $('#lesson-pill').textContent = `第 ${n} 關・${n === 14 ? '最終魔王・' : ''}${S.L.title}`;
+  $('#lesson-pill').textContent = `第 ${n} 關・${n === 14 ? '最終魔王・' : n === 15 ? '隱藏關・' : ''}${S.L.title}`;
   Aya.setStage(doneCount() - (isDone(n) ? 1 : 0));
   const tries = store.get('ayaTries', {}), retry = !isDone(n) && tries[n] > 0;
   tries[n] = (tries[n] || 0) + 1; store.set('ayaTries', tries);
@@ -4627,10 +4957,11 @@ function goGame() {
 }
 
 /* 小測驗 */
-function goQuiz() { if (S.L.makeQuiz) S.L.quiz = S.L.makeQuiz(); setSteps(2, S.L.tasks.quiz); S.qi = 0; S.firstTry = 0; S.qDone = false; S.wrong = new Set(); show('v-lesson'); renderQuiz(); }
+function shuffleOpts(q) { const idx = q.opts.map((_, i) => i); for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; } return Object.assign({}, q, { opts: idx.map((i) => q.opts[i]), a: idx.indexOf(q.a) }); }
+function goQuiz() { if (S.L.makeQuiz) S.L.quiz = S.L.makeQuiz(); S.L.quiz = S.L.quiz.map(shuffleOpts); setSteps(2, S.L.tasks.quiz); S.qi = 0; S.firstTry = 0; S.qDone = false; S.wrong = new Set(); show('v-lesson'); renderQuiz(); }
 function renderQuiz() {
   const QZ = S.L.quiz, Q = QZ[S.qi];
-  $('#main').innerHTML = `<div class="q" style="display:flex;flex-direction:column;gap:10px"><div class="qn">第 ${S.qi + 1} 題，共 ${QZ.length} 題・不計分</div><h2>${Q.q}</h2>
+  $('#main').innerHTML = `<div class="q" style="display:flex;flex-direction:column;gap:10px"><div class="qn">第 ${S.qi + 1} 題，共 ${QZ.length} 題・答錯沒關係，可以再試</div><h2>${Q.q}</h2>
     ${Q.opts.map((o, i) => `<button class="opt ${S.qDone && i === Q.a ? 'right' : ''} ${S.wrong.has(i) ? 'wrong' : ''}" data-i="${i}" ${S.qDone || S.wrong.has(i) ? 'disabled' : ''}><b>${'ABC'[i]}</b>${o}</button>`).join('')}</div>`;
   $('#main').querySelectorAll('.opt').forEach((b) => b.onclick = () => answer(+b.dataset.i, b));
   if (!S.qDone && !S.wrong.size) say('選一個你覺得對的答案吧！', 'think');
@@ -4656,12 +4987,18 @@ function finish() {
   $('#done-text').textContent = L.doneText;
   $('#d-part').textContent = L.part;
   $('#d-stat-l').textContent = statL; $('#d-stat').textContent = statV;
-  $('#d-quiz').textContent = `${S.firstTry} / ${L.quiz.length}`;
+  $('#d-quiz').textContent = S.firstTry === L.quiz.length ? '全對 ⭐' : '完成 ✓';
   show('v-done');
   const top = $('.top-o'), body = $('#v-done .body');
+  top.querySelectorAll('.hi5').forEach((e) => e.remove()); Aya.raise(false);   // 隱藏關的擊掌動畫，換關時拿掉
   body.classList.add('wait'); top.classList.remove('evo');
   $('#evo-cap').textContent = '咦？阿芽怎麼了？'; S.saying = '咦？阿芽怎麼了？';
   Aya.setStage(from);
+  if (L.hidden) {   // 隱藏關：阿芽已經是完全體，不進化，改成「交到新朋友」
+    SFX.play('win'); Aya.setStage(14); Aya.mood('yay'); if (L.celebrate) L.celebrate(top);
+    setTimeout(() => { const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); $('#evo-cap').textContent = `小碼變善良了！拿到「${L.part}」！`; body.classList.remove('wait'); S.saying = L.doneText; $('#cert').classList.toggle('hidden', doneCount() < 14); showNextBtn(n); }, 700);
+    return;
+  }
   setTimeout(() => Aya.evolve({
     from, to: from + 1,
     dark: (on) => { top.classList.toggle('evo', on); if (on) $('#evo-cap').textContent = '阿芽要進化了！'; },
@@ -4672,8 +5009,8 @@ function finish() {
 /* 完成畫面：直接往下一關（第 14 關之後沒有下一關） */
 function showNextBtn(n) {
   const b = $('#nextlv'), nx = n + 1;
-  b.classList.toggle('hidden', !(nx <= 14 && unlocked(nx)));
-  b.innerHTML = `下一關：第 ${nx} 關 ${goArrow}`;
+  b.classList.toggle('hidden', !(LEVELS[nx] && unlocked(nx)));
+  b.innerHTML = nx === 15 ? `發現隱藏關：第 15 關 ${goArrow}` : `下一關：第 ${nx} 關 ${goArrow}`;
 }
 /* 從完成畫面繼續玩之前，先看是不是該休息了 */
 const goOn = (n) => { if (!Timer.restIfDue()) startLevel(n); };
@@ -4709,7 +5046,7 @@ $('#read').onclick = () => {
 $('#menu-btn').onclick = () => {
   const got = doneCount(), box = document.createElement('div');
   box.className = 'menu'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '說明與設定');
-  box.innerHTML = `<div class="sheet"><h2>AI 小偵探</h2><ul><li>關卡一關一關打開，過了這一關，下一關才會解鎖。</li><li>第 14 關是最終魔王，要先完成前 13 關。</li><li>每過一關，阿芽就多長出一個零件。</li><li>進度只存在這台裝置（目前完成 ${got} / 14 關）。</li></ul>
+  box.innerHTML = `<div class="sheet"><h2>AI 小偵探</h2><ul><li>關卡一關一關打開，過了這一關，下一關才會解鎖。</li><li>第 14 關是最終魔王，要先完成前 13 關。</li><li>完成第 14 關以後，會出現一個隱藏關。</li><li>每過一關，阿芽就多長出一個零件。</li><li>進度只存在這台裝置（目前完成 ${got} / 14 關）。</li></ul>
     <a class="btn ghost" href="https://www.figma.com/make/3gKRuyUYOQPn4PLUgFYHPd/AI-%E5%AD%B8%E7%BF%92%E7%B8%BD%E8%A6%BD?code-node-id=0-6&p=f&t=Zj9gIWQ5AIJHlJID-0&fullscreen=1" target="_blank" rel="noopener" style="text-decoration:none;display:flex;align-items:center;justify-content:center">老師後台</a><button class="btn ghost" data-r>清除進度，重新開始</button><button class="btn ghost" data-u>${unlockAll() ? '關閉全部解鎖（測試用）' : '解鎖所有關卡（測試用）'}</button><button class="btn" data-x>關閉</button></div>`;
   document.body.appendChild(box);
   const close = () => box.remove();

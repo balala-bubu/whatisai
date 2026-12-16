@@ -66,35 +66,37 @@ const game = (() => {
     const m = G.main, F = st.pic === 0 ? FLAWS1 : FLAWS2, S = st.pic === 0 ? SCENE1 : SCENE2, got = st.got[st.pic];
     const marks = F.map((f, i) => (got.has(i) ? `<circle cx="${f.x}" cy="${f.y}" r="${f.r}" fill="none" stroke="#2F9E55" stroke-width="5"/><g transform="translate(${f.x + f.r * 0.7} ${f.y - f.r * 0.7})"><circle r="10" fill="#2F9E55"/><path d="M-5 0 l3 4 l7 -7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>` : '')).join('');
     const tap = st.tap ? `<g transform="translate(${st.tap[0]} ${st.tap[1]})"><circle r="26" fill="#BFE8FF" opacity=".35"/><circle r="26" fill="none" stroke="${st.tap[2] ? '#2F9E55' : '#FFD23F'}" stroke-width="6"/><path d="M18 18 L34 34" stroke="#A0582A" stroke-width="8" stroke-linecap="round"/></g>` : '';
-    const done = got.size === F.length || (st.pic === 1 && st.gaveUp);
+    const done = got.size === F.length || st.gave[st.pic];
+    const hintI = !done && st.miss >= 2 ? F.findIndex((f, i) => !got.has(i)) : -1;
+    const hintRing = hintI >= 0 ? `<circle cx="${F[hintI].x}" cy="${F[hintI].y}" r="${F[hintI].r + 26}" fill="none" stroke="#FFD23F" stroke-width="5" stroke-dasharray="10 8"/>` : '';
     m.innerHTML = partBar(st.pic, ['第一張：公園', '第二張：廚房'])
       + `<div class="gamehead" style="padding:6px 14px">${picon('放大鏡', 30)}<span>找到破綻</span><div class="meter"><i style="width:${got.size / F.length * 100}%"></i></div><span>${got.size} / ${F.length}</span></div>
-      <div class="scene"><svg viewBox="0 0 400 300" id="sc" role="img" aria-label="一張可能是 AI 做的圖，點奇怪的地方">${S}${marks}${tap}</svg></div>
+      <div class="scene"><svg viewBox="0 0 400 300" id="sc" role="img" aria-label="一張可能是 AI 做的圖，點奇怪的地方">${S}${marks}${hintRing}${tap}</svg></div>
       <div class="found">${F.map((f, i) => `<div class="${got.has(i) ? '' : 'no'}">${got.has(i) ? '✓ ' + f.t : '？'}</div>`).join('')}</div>
-      ${st.pic === 1 && !done && st.miss >= 3 ? '<button class="btn ghost" id="giveup" style="min-height:46px">我找不到了</button>' : ''}`;
+      ${!done && st.miss >= 3 ? '<button class="btn ghost" id="giveup" style="min-height:46px">我找不到了</button>' : ''}`;
     m.querySelector('#sc').onclick = (e) => {
       if (done) return;
       const r = e.currentTarget.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 400, y = (e.clientY - r.top) / r.height * 300;
       const hit = F.findIndex((f, i) => !got.has(i) && Math.hypot(f.x - x, f.y - y) <= f.r + 8);
       st.tap = [x, y, hit >= 0];
-      if (hit >= 0) { got.add(hit); G.say(`找到了！${F[hit].t}。${F[hit].why}`, got.size === F.length ? 'yay' : 'happy'); }
-      else { st.miss++; G.say(F.some((f, i) => got.has(i) && Math.hypot(f.x - x, f.y - y) <= f.r + 8) ? '這個已經找到囉，找找別的地方！' : '這裡看起來沒問題，再仔細看看別的地方。', 'think'); }
+      if (hit >= 0) { got.add(hit); st.real++; G.say(`找到了！${F[hit].t}。${F[hit].why}`, got.size === F.length ? 'yay' : 'happy'); }
+      else { st.miss++; if (st.miss === 2) { G.say('黃色虛線圈起來的地方，還有一個破綻喔！', 'think'); render(G); return; } G.say(F.some((f, i) => got.has(i) && Math.hypot(f.x - x, f.y - y) <= f.r + 8) ? '這個已經找到囉，找找別的地方！' : '這裡看起來沒問題，再仔細看看別的地方。', 'think'); }
       render(G);
     };
-    const gu = m.querySelector('#giveup'); if (gu) gu.onclick = () => { st.gaveUp = true; G.say('沒關係！這張圖做得很像真的，很難找到破綻。記住：找不到破綻，不代表一定是真的。', 'think'); render(G); };
+    const gu = m.querySelector('#giveup'); if (gu) gu.onclick = () => { st.gave[st.pic] = true; F.forEach((f, i) => got.add(i)); G.say(st.pic === 0 ? '沒關係！剩下的破綻我幫你圈出來了，看看每一個寫了什麼。找不到破綻，不代表圖是真的。' : '沒關係！這張圖做得很像真的，很難找到破綻。記住：找不到破綻，不代表一定是真的。', 'think'); render(G); };
     if (st.pic === 0) G.setNext(done ? '第二張：比較難喔' : `還有 ${F.length - got.size} 個破綻`, done, () => { st.pic = 1; st.tap = null; st.miss = 0; G.say('第二張比較難！破綻很小。真的找不到，也可以說「我找不到了」。', 'think'); render(G); });
     else G.setNext(done ? '去做小測驗' : '找找看，或按「我找不到了」', done, G.done);
   }
   return {
-    start(G) { st = { pic: 0, got: [new Set(), new Set()], tap: null, miss: 0, gaveUp: false }; G.say('點一點圖上奇怪的地方，放大鏡會幫你檢查！', 'think'); render(G); },
-    stat() { return ['找到的破綻', `${st ? st.got[0].size + st.got[1].size : 0} / 8`]; }
+    start(G) { st = { pic: 0, got: [new Set(), new Set()], tap: null, miss: 0, gave: [false, false], real: 0 }; G.say('點一點圖上奇怪的地方，放大鏡會幫你檢查！', 'think'); render(G); },
+    stat() { return ['找到的破綻', `${st ? st.real : 0} / 8`]; }
   };
 })();
 
 const QUIZ = [
-  { q: '一張圖仔細看了，找不到任何破綻，代表什麼？', opts: ['一定是真的照片', '不一定，可能是做得很好的 AI 圖', '一定是 AI 做的'], a: 1,
+  { q: '一張圖仔細看了，找不到任何破綻，代表什麼？', opts: ['一定是真的照片，因為沒有破綻', '不一定，可能是做得很好的 AI 圖', '一定是 AI 做的，因為太完美了'], a: 1,
     hint: '第二張廚房的圖，破綻是不是很難找？新的 AI 越來越厲害喔。', why: '對！新的 AI 常常一個破綻都沒有，所以找不到破綻，不代表一定是真的。' },
-  { q: '看到一張很驚人的圖，最好先做什麼？', opts: ['數數看手指有沒有六根', '看是誰發的、別的地方有沒有報導，不確定就問大人', '馬上轉傳給大家'], a: 1,
+  { q: '看到一張很驚人的圖，最好先做什麼？', opts: ['只要數手指有沒有六根就夠了', '看是誰發的、別的地方有沒有報導，不確定就問大人', '馬上轉傳給大家，讓大家都知道'], a: 1,
     hint: '破綻不一定找得到，還有什麼方法可以查？', why: '沒錯！查來源比找破綻更可靠，不確定就先問大人，不要轉傳。' }
 ];
 

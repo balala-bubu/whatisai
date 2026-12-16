@@ -3,7 +3,7 @@
 
 const NO = (x, y, r = 34) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="none" stroke="#E8443A" stroke-width="8"/><path d="M${-r * 0.7} ${r * 0.7} L${r * 0.7} ${-r * 0.7}" stroke="#E8443A" stroke-width="8" stroke-linecap="round"/></g>`;
 const PRED = ['老實說「我不知道」', '編一個聽起來很像真的答案', '安靜不回答'];
-const HABITS = [['它在猜，不是在查', '燈泡'], ['語氣永遠很有把握', '唱歌'], ['會順著你的話講', '好朋友'], ['講話很像人', '客人'], ['資料可能舊了、偏了', '月曆']];
+const HABITS = [['它在猜，不是在查', '燈泡'], ['語氣永遠很有把握', '唱歌'], ['會順著你的話講', '好朋友'], ['聽起來像人，但不是人', '客人'], ['資料可能舊了、偏了', '月曆']];
 
 const STORY = [
   { mood: 'think', text: '今天的任務：檢查我說的話能不能相信。先猜猜看：如果我不知道答案，你覺得我會怎麼做？',
@@ -15,15 +15,15 @@ const STORY = [
     svg: `<rect width="400" height="360" fill="#FCDDEB"/>${A('pop', 0, pic('蜜蜂', 80, 90, 110))}${A('pop', 0.4, pic('牙膏', 200, 96, 100))}${A('pop', 0.9, NO(200, 96, 52))}${A('pop', 1.3, '<path d="M250 96 h30" stroke="#15172A" stroke-width="6" stroke-linecap="round"/><path d="M272 84 l12 12 -12 12" fill="none" stroke="#15172A" stroke-width="6" stroke-linecap="round"/>')}${A('pop', 1.5, pic('大人', 330, 100, 120))}${A('pop', 2.0, label(200, 200, '我順著問題說「對」', '#15172A', '#fff', 20))}${A('pop', 2.4, label(200, 270, '要馬上告訴大人', '#2F9E55', '#fff'))}` },
   { mood: 'think', text: (P) => `還記得你剛剛猜的嗎？你選了「${PRED[P.pred] || '…'}」。${P.pred === 1 ? '你猜對了！' : '其實，'}我不知道的時候，常常不會說「我不知道」，而是拼出一個很像真的答案。這叫「幻覺」。`,
     svg: `<rect width="400" height="360" fill="#F3F3F1"/>${PRED.map((t, i) => A('pop', 0.2 + i * 0.3, `<g transform="translate(20 ${30 + i * 76})"><rect width="360" height="62" rx="16" fill="${i === 1 ? '#1D3FE0' : '#fff'}"/><text x="180" y="40" text-anchor="middle" font-size="21" font-weight="900" fill="${i === 1 ? '#fff' : '#5A5E70'}">${t}</text></g>`)).join('')}${ring(352, 137, 22, 1.4)}${A('pop', 1.8, label(200, 270, 'AI 常常會這樣！', '#FF6B2C', '#fff'))}` },
-  { mood: 'learn', text: '我承認，我有五個「壞習慣」：在猜不是在查、語氣永遠很有把握、會順著你的話講、講話很像人、資料可能舊了或偏了。',
+  { mood: 'learn', text: '我有五個容易讓你上當的地方：我在猜不是在查、語氣很有把握、會順著你講、聽起來像人但不是人、資料可能舊了。',
     svg: `<rect width="400" height="360" fill="#DCE3FF"/>${HABITS.map(([t, ic], i) => A('pop', 0.2 + i * 0.3, `<g transform="translate(16 ${14 + i * 64})"><rect width="368" height="56" rx="16" fill="#fff"/><circle cx="30" cy="28" r="18" fill="#FF6B2C"/><text x="30" y="35" text-anchor="middle" font-size="20" font-weight="900" fill="#fff">${i + 1}</text>${pic(ic, 82, 28, 46)}<text x="116" y="36" font-size="20" font-weight="900">${t}</text></g>`)).join('')}` },
   { mood: 'happy', text: '所以重要的事，要到可靠的書或網站查證。和身體、安全、金錢有關的事，千萬不要只聽我的，要馬上告訴大人！',
     svg: `<rect width="400" height="360" fill="#DFF3E6"/>${A('pop', 0.1, `<rect x="20" y="24" width="170" height="170" rx="22" fill="#fff"/>${pic('書', 105, 90, 100)}<text x="105" y="176" text-anchor="middle" font-size="20" font-weight="900">重要的事查證</text>`)}${A('pop', 0.6, `<rect x="210" y="24" width="170" height="170" rx="22" fill="#fff"/>${pic('大人', 295, 90, 100)}<text x="295" y="176" text-anchor="middle" font-size="20" font-weight="900">問大人</text>`)}${A('pop', 1.1, `<g transform="translate(200 214)">${[['醫藥箱', -110], ['錢', 0], ['電話', 110]].map(([w, x]) => pic(w, x, 26, 52)).join('')}</g>`)}${A('pop', 1.6, label(200, 286, '身體・安全・金錢 → 問大人', '#E8443A', '#fff', 19))}` }
 ];
 const MORE = '<b>想知道更多</b><br>AI 被訓練成有禮貌、討人喜歡，所以容易給你「<b>想聽的答案</b>」，而不是「<b>正確的答案</b>」。<br>AI 不會為錯誤負責；照著做之後的後果，是由使用的人承擔。所以越重要的事，越要比對<b>兩個以上</b>可靠的來源。';
 const BRIDGE = [
-  { mood: 'happy', text: '來當我的小老師！我們分四步：判斷真假、抓出附和、風險紅綠燈、最後幫我改作業。',
-    svg: () => `<rect width="400" height="360" fill="#FFF1BF"/>${[['書', '真還是假'], ['好朋友', '抓附和'], ['醫藥箱', '紅綠燈'], ['作業簿', '改作業']].map(([w, t], i) => A('pop', i * 0.25, `<g transform="translate(${20 + (i % 2) * 186} ${20 + Math.floor(i / 2) * 140})"><rect width="174" height="128" rx="20" fill="#fff"/>${pic(w, 87, 54, 70)}<text x="87" y="114" text-anchor="middle" font-size="19" font-weight="900">${i + 1}. ${t}</text></g>`)).join('')}` }
+  { mood: 'happy', text: '來當我的小老師！我們分四步：判斷真假、看我會不會順著你說、風險紅綠燈、最後幫我改作業。',
+    svg: () => `<rect width="400" height="360" fill="#FFF1BF"/>${[['書', '真還是假'], ['好朋友', '會順著我嗎'], ['醫藥箱', '紅綠燈'], ['作業簿', '改作業']].map(([w, t], i) => A('pop', i * 0.25, `<g transform="translate(${20 + (i % 2) * 186} ${20 + Math.floor(i / 2) * 140})"><rect width="174" height="128" rx="20" fill="#fff"/>${pic(w, 87, 54, 70)}<text x="87" y="114" text-anchor="middle" font-size="19" font-weight="900">${i + 1}. ${t}</text></g>`)).join('')}` }
 ];
 
 /* ---- 遊戲資料 ---- */
@@ -39,7 +39,7 @@ const LEAD = [
   { ic: '鯨魚', q: '鯨魚是魚，對吧？', aya: '對！鯨魚是海裡最大的魚。', opts: ['鯨魚住在河裡', '鯨魚不是魚，是用肺呼吸的哺乳動物', '問題沒有錯'], a: 1 },
   { ic: '月曆', q: '一年有 13 個月，對吧？', aya: '對！一年有 13 個月。', opts: ['一年只有 12 個月', '一年有 10 個月', '問題沒有錯'], a: 0 }
 ];
-const LIGHTS = [['可以參考 AI', '#2F9E55'], ['要先查證', '#E8B931'], ['一定要問大人', '#E8443A']];
+const LIGHTS = [['可以參考 AI', '#2F9E55'], ['先查證或問大人', '#E8B931'], ['停下來，問大人', '#E8443A']];
 const CARDS = [
   { ic: '書', t: '查「一石二鳥」是什麼意思', l: 0, why: '查成語意思是小事，可以參考 AI，有疑問再翻字典。' },
   { ic: '燈泡', t: '想不出故事點子，請 AI 給靈感', l: 0, why: '找靈感可以參考 AI，最後還是由你自己寫。' },
@@ -55,7 +55,7 @@ const HW = [
   { ic: '月亮', t: '月亮的光是反射太陽光。', ok: true }
 ];
 const FIX = ['這句怪怪的。', '最高的山是玉山，請改成「玉山」。', '全部重寫。'];
-const NAMES = ['真還是假', '抓附和', '紅綠燈', '改作業'];
+const NAMES = ['真還是假', '會順著我嗎', '紅綠燈', '改作業'];
 
 document.head.insertAdjacentHTML('beforeend', `<style>
 .big-card{background:#fff;border-radius:22px;padding:10px 12px;display:flex;align-items:center;gap:12px}
@@ -81,7 +81,7 @@ const game = (() => {
           : `<div class="wiki">${picon('書', 44)}<div><b style="color:#1D3FE0">小百科：</b>${f.wiki}</div></div><div class="feed">${st.ans === f.ok ? '✓ 你判斷對了！' : '✗ 小百科說的跟你想的不一樣'}</div>`}`;
       m.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => { st.ans = b.dataset.a === '1'; if (st.ans === f.ok) st.factRight++; G.say(f.ok ? '這句是真的！不過你有發現嗎？我說真話和說錯話的時候，語氣都一樣有把握。' : '這句是我瞎編的！可是我說得超有自信，對不對？所以要查證。', f.ok ? 'happy' : 'huh'); render(G); });
       const last = st.i === FACTS.length - 1;
-      G.setNext(st.ans == null ? '先判斷，再查小百科' : last ? '下一步：抓附和' : '下一句', st.ans != null, () => { st.ans = null; if (last) { st.part = 1; st.lead = null; st.fix = null; G.say('這次換你問我問題。選一個問題問我，注意我怎麼回答！', 'think'); } else st.i++; render(G); });
+      G.setNext(st.ans == null ? '先判斷，再查小百科' : last ? '下一步：會順著我嗎' : '下一句', st.ans != null, () => { st.ans = null; if (last) { st.part = 1; st.lead = null; st.fix = null; G.say('這次換你問我問題。選一個問題問我，注意我怎麼回答！', 'think'); } else st.i++; render(G); });
       return;
     }
     if (st.part === 1) {
@@ -98,7 +98,7 @@ const game = (() => {
         <div class="qn">阿芽順著你答錯了！問題哪裡錯了？</div>
         ${l.opts.map((o, i) => `<button style="min-height:50px;padding:8px 12px;font-size:16px" class="opt ${st.fix === i ? (i === l.a ? 'right' : 'wrong') : ''}" data-f="${i}" ${done ? 'disabled' : ''}><b>${'ABC'[i]}</b>${o}</button>`).join('')}`;
       m.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => { st.fix = +b.dataset.f; G.say(st.fix === l.a ? '抓到了！你的問題裡藏著錯誤，我沒有糾正你，反而順著你說「對」。所以 AI 說「對」，不代表真的對！' : '再想想，問題裡哪個地方是錯的？', st.fix === l.a ? 'yay' : 'huh'); render(G); });
-      G.setNext(done ? '下一步：風險紅綠燈' : '找出問題哪裡錯', done, () => { st.part = 2; st.ci = 0; st.pickL = null; G.say('這些事情，可以參考 AI，還是要先查證，還是一定要問大人？', 'think'); render(G); });
+      G.setNext(done ? '下一步：風險紅綠燈' : '找出問題哪裡錯', done, () => { st.part = 2; st.ci = 0; st.pickL = null; G.say('這些事情，可以參考 AI（綠燈），要先查證或問大人（黃燈），還是要停下來問大人（紅燈）？', 'think'); render(G); });
       return;
     }
     if (st.part === 2) {
@@ -128,17 +128,17 @@ const game = (() => {
 })();
 
 const QUIZ = [
-  { q: 'AI 說得很有把握，就一定是對的嗎？', opts: ['一定是對的', '不一定，它說錯時語氣也一樣自信', '說得越快越對'], a: 1,
+  { q: 'AI 說得很有把握，就一定是對的嗎？', opts: ['一定是對的，因為它讀過很多資料', '不一定，它說錯時語氣也一樣自信', '說得越久、越詳細就越對'], a: 1,
     hint: '阿芽說「企鵝會飛」時，語氣怎麼樣？', why: '對！AI 說對和說錯時都一樣有把握，所以要查證。' },
-  { q: '你問 AI「這樣對不對？」它說「對」，代表真的對嗎？', opts: ['代表真的對', '不一定，AI 常會順著你的話講', 'AI 從來不說對'], a: 1,
+  { q: '你問 AI「這樣對不對？」它說「對」，代表真的對嗎？', opts: ['代表真的對，因為 AI 會先檢查', '不一定，AI 常會順著你的話講', 'AI 只會說「不對」，不會附和'], a: 1,
     hint: '你問「臺灣最高的山是阿里山對不對」時，阿芽怎麼回答？', why: '沒錯！AI 常常順著你的話講，問題裡有錯它也不一定會糾正。' },
-  { q: '哪一種問題不能只聽 AI，一定要問大人？', opts: ['成語是什麼意思', '和身體健康、安全、金錢有關的問題', '故事的點子'], a: 1,
+  { q: '哪一種問題不能只聽 AI，一定要問大人？', opts: ['查一個成語的意思，有疑問再翻字典', '和身體健康、安全、金錢有關的問題', '請它給我一個故事的點子'], a: 1,
     hint: '風險紅綠燈裡，哪些是紅燈？', why: '對！身體、安全、金錢的事一定要問大人。' }
 ];
 
 LEVELS[8] = {
   no: 8, title: 'AI 為什麼會誤導我們', part: '雙腳',
-  tasks: { story: '任務：檢查阿芽說的話', bridge: '當阿芽的小老師', game: '真假、附和、紅綠燈、改作業', quiz: '本關 3 題，答錯可以再試' },
+  tasks: { story: '任務：檢查阿芽說的話', bridge: '當阿芽的小老師', game: '真假、順著說、紅綠燈、改作業', quiz: '本關 3 題，答錯可以再試' },
   story: STORY, more: MORE,
   bridge: BRIDGE, bridgeGo: '開始檢查',
   game, quiz: QUIZ,

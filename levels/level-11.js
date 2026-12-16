@@ -59,9 +59,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .fair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center;font-size:13px;font-weight:900}
 .fair div{background:#fff;border-radius:12px;padding:4px}
 .fair i{display:block;height:10px;border-radius:5px;background:var(--lock);overflow:hidden;margin-top:3px}.fair i b{display:block;height:100%;background:var(--green)}
-.tray{display:flex;gap:4px;overflow-x:auto;background:#FFF8E8;border-radius:14px;padding:4px}
-.tray button{flex:none;background:#fff;border-radius:12px;border:3px solid transparent;padding:0 2px;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:900}
-.tray button[aria-pressed=true]{border-color:var(--blue)}
+.fairtray{display:flex;gap:4px;overflow-x:auto;background:#FFF8E8;border-radius:14px;padding:4px}
+.fairtray button{flex:none;background:#fff;border-radius:12px;border:3px solid transparent;padding:0 2px;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:900}
+.fairtray button[aria-pressed=true]{border-color:var(--blue)}
 </style>`);
 
 const game = (() => {
@@ -87,7 +87,7 @@ const game = (() => {
       + `<div class="cands">${CANDS.map((c, i) => { const g = c.skill >= 4, cls = team[i] ? 'in' : g ? 'miss' : ''; return `<div class="cand ${cls}">${team[i] ? '<em style="background:#2F9E55">入選</em>' : g ? '<em style="background:#FF6B2C">被漏掉</em>' : ''}${mini(c, 52)}</div>`; }).join('')}</div>
       <div class="fair">${shapes.map((s) => `<div>${SH[s]}好球員<br>${inBy(s).length} / ${goodBy(s).length} 入選<i><b style="width:${inBy(s).length / goodBy(s).length * 100}%"></b></i></div>`).join('')}</div>
       <div class="feed" style="${wrongIn ? 'color:#C94F1E' : ''}">${wrongIn ? `有 ${wrongIn} 隻跑得慢的也入選了・` : ''}點下面的例子放進範例箱</div>
-      <div class="tray" aria-label="可以放進範例箱的例子">${TRAY.map((t) => `<button data-t="${t.id}" aria-pressed="${st.added.has(t.id)}">${mini(t, 34)}${t.good ? '好球員' : '沒入選'}</button>`).join('')}</div>`;
+      <div class="fairtray" aria-label="可以放進範例箱的例子">${TRAY.map((t) => `<button data-t="${t.id}" aria-pressed="${st.added.has(t.id)}">${mini(t, 34)}${t.good ? '好球員' : '沒入選'}</button>`).join('')}</div>`;
     m.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => {
       const t = TRAY.find((x) => x.id === b.dataset.t);
       if (st.added.has(t.id)) { st.added.delete(t.id); st.box = st.box.filter((x) => x !== t); } else { st.added.add(t.id); st.box = st.box.concat(t); }
@@ -107,9 +107,9 @@ const game = (() => {
 })();
 
 const QUIZ = [
-  { q: '阿芽一開始為什麼只選圓形的怪獸？', opts: ['它討厭方形怪獸', '它看過的好球員例子全是圓形的', '圓形怪獸跑得比較快'], a: 1,
+  { q: '阿芽一開始為什麼只選圓形的怪獸？', opts: ['它不喜歡方形怪獸，所以故意不選', '它看過的好球員例子全是圓形的', '圓形怪獸本來就跑得比較快'], a: 1,
     hint: '打開範例箱，以前的好球員長什麼樣子？', why: '對！例子偏向圓形，AI 就學到「圓形才是好球員」的錯誤捷徑。' },
-  { q: '怎麼讓 AI 更公平？', opts: ['只給它一種例子', '給它各種不同的例子，並檢查每一種都有被照顧到', '讓它不要做判斷'], a: 1,
+  { q: '怎麼讓 AI 更公平？', opts: ['只給它最多人選的那一種例子', '給它各種不同的例子，並檢查每一種都有被照顧到', '不要再讓它學新例子，免得出錯'], a: 1,
     hint: '公平計量表是在你做了什麼之後才變滿的？', why: '沒錯！給 AI 各種不同的例子，再檢查每一種都有被照顧到。' }
 ];
 

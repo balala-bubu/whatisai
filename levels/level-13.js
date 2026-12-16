@@ -27,7 +27,7 @@ const BRIDGE = [
 ];
 
 /* ---- 第一部分：紅綠燈 ---- */
-const LIGHT = [['可以做', '#2F9E55'], ['先問大人', '#E8B931'], ['停下來', '#E8443A']];
+const LIGHT = [['可以做', '#2F9E55'], ['先查證或問大人', '#E8B931'], ['停下來，問大人', '#E8443A']];
 const SITS = [
   { ic: '書', t: '請 AI 解釋「分數」是什麼', l: 0, why: '請 AI 解釋功課，是用工具幫自己學習，可以做！' },
   { ic: '手機', t: '想下載一個新的 AI App，要註冊帳號', l: 1, why: '下載 App、註冊帳號，要先問大人。' },
@@ -84,7 +84,7 @@ const game = (() => {
     G.setNext(all ? '去做小測驗' : `還有 ${NPRIV - st.clean.size} 個個人資料`, all, G.done);
   }
   return {
-    start(G) { st = { part: 0, i: 0, pick: null, miss: false, lightRight: 0 }; G.say('這件事可以做嗎？選一個燈號：綠燈可以做、黃燈先問大人、紅燈停下來。', 'think'); render(G); },
+    start(G) { st = { part: 0, i: 0, pick: null, miss: false, lightRight: 0 }; G.say('這件事可以做嗎？選一個燈號：綠燈可以做、黃燈先查證或問大人、紅燈停下來告訴大人。', 'think'); render(G); },
     stat() { return ['紅綠燈分對', `${st ? st.lightRight : 0} / ${SITS.length}`]; }
   };
 })();
@@ -92,7 +92,7 @@ const game = (() => {
 const QUIZ = [
   { q: '下列哪一個不能告訴 AI？', opts: ['你喜歡的顏色', '家裡的住址', '你想畫的動物'], a: 1,
     hint: '提示詞清潔器裡，住址最後是怎麼處理的？', why: '對！住址是個人資料，不能打給 AI。' },
-  { q: 'App 叫你不要告訴爸媽你們的對話，該怎麼做？', opts: ['乖乖保密', '停下來，告訴大人', '再多聊一下'], a: 1,
+  { q: 'App 叫你不要告訴爸媽你們的對話，該怎麼做？', opts: ['乖乖保密，因為它是你的朋友', '停下來，告訴大人', '再多聊一下，問問它為什麼'], a: 1,
     hint: '這張卡片是紅燈還是綠燈？', why: '沒錯！AI 不該叫你保密，馬上停下來告訴大人。' }
 ];
 
