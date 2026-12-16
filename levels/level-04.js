@@ -32,7 +32,7 @@ const STORY = [
       ${A('pop', 1.5, '<rect x="276" y="40" width="110" height="150" rx="22" fill="#fff"/><text x="331" y="112" font-size="28" fill="#1D3FE0">#25</text><text x="331" y="172">換號碼</text>')}</g>
       ${A('pop', 2.1, label(200, 220, '小積木叫「詞元」', '#1D3FE0', '#fff'))}${A('pop', 2.5, label(200, 284, '照積木表切，不看意思', '#2F9E55', '#fff'))}` }
 ];
-const MORE = '<b>想知道更多</b><br>AI 切出來的積木，<b>不一定是我們認得的詞</b>，有時候一個詞被切成好幾塊，有時候好幾個字黏成一塊。<br>有些 AI 讀的大多是英文，積木表裡的中文積木比較少，所以同樣的意思，<b>中文要切成比英文更多塊</b>。積木越多，AI 要花的力氣和錢就越多，這對說中文的人有點不公平，叫作「符元不公平」。<br>遊戲裡的切割機是簡化版。真正的 AI 每一個的積木表都不一樣，切出來的塊數也不同。';
+const MORE = '<b>想知道更多</b><br>AI 切出來的積木，<b>不一定是我們認得的詞</b>，有時候一個詞被切成好幾塊，有時候好幾個字黏成一塊。<br>有些 AI 讀的大多是英文，積木表裡的中文積木比較少，所以同樣的意思，<b>中文要切成比英文更多塊</b>。積木越多，AI 要花的力氣和錢就越多，這對說中文的人有點不公平，叫作「詞元不公平」。<br>遊戲裡的切割機是簡化版。真正的 AI 每一個的積木表都不一樣，切出來的塊數也不同。';
 const BRIDGE = [
   { mood: 'happy', text: '換你來操作切割機！在兩個字中間點一下，就會切一刀；再點一下，刀子就收起來。',
     svg: () => `<rect width="400" height="360" fill="#FFF1BF"/>${cutter(200, 110)}${belt(210)}${A('pop', 0.3, `<rect x="40" y="150" width="320" height="58" rx="10" fill="#fff" stroke="#15172A" stroke-width="3"/>${[...'今天是下雨天地面積水'].map((c, i) => `<text x="${64 + i * 30}" y="188" text-anchor="middle" font-size="24" font-weight="900">${c}</text>`).join('')}`)}${A('pop', 0.9, '<path d="M124 140 v80" stroke="#FF6B2C" stroke-width="5" stroke-dasharray="6 6"/><circle cx="124" cy="140" r="10" fill="#FF6B2C"/>')}${A('pop', 1.3, label(200, 280, '點一下 = 切一刀', '#1D3FE0', '#fff'))}` }
@@ -65,7 +65,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .cutrow{display:flex;justify-content:center;align-items:center;background:#fff;border-radius:20px;padding:8px 4px}
 .cutrow .ch{font-size:21px;font-weight:900;width:19px;text-align:center}
 .cutrow .gap{width:13px;height:50px;border-radius:6px;display:grid;place-items:center;background:#ECECE8;position:relative}
-.cutrow .gap:before{content:"";position:absolute;inset:-4px -5px}
+.cutrow .gap:before{content:"";position:absolute;inset:-8px -9px}
 .cutrow .gap{background:transparent;border:2px dashed #B9BBC6;cursor:pointer}
 .cutrow .gap:not(.on):hover,.cutrow .gap:not(.on):active,.cutrow .gap:not(.on):focus-visible{background:#FFE9DE;border-color:var(--orange)}
 .cutrow .gap:not(.on):hover:after,.cutrow .gap:not(.on):active:after,.cutrow .gap:not(.on):focus-visible:after{content:"✂";font-size:14px;color:var(--orange);width:auto;height:auto;background:none}
@@ -108,9 +108,9 @@ const game = (() => {
         + `<div class="gamehead"><span>已找到 ${found}／2 種切法</span><div class="meter"><i style="width:${found * 50}%"></i></div></div>
         <div class="scene">${scene0(st.last)}</div>
         ${cutUI(S1, st.cuts, st.glow ? new Set(GLOW[st.glow]) : new Set(), st.demo ? 1 : -1)}
+        <button class="btn ghost" id="readit">唸唸看，是什麼意思？</button>
         <div style="display:flex;justify-content:flex-end;margin-top:-4px"><button class="small" id="reset" style="min-height:40px;padding:4px 14px" ${st.cuts.size ? '' : 'disabled'}>重來</button></div>
         <div class="card" style="padding:10px">${blocksHTML(split(S1, st.cuts), null, null, true)}</div>
-        <button class="btn ghost" id="readit">唸唸看，是什麼意思？</button>
         <div class="chips" style="justify-content:center">${['A', 'B'].map((k) => `<span class="chip ${st.found.has(k) ? 'ok' : ''}">${st.found.has(k) ? '✓ ' + (k === 'A' ? '地面積水' : '天地、面積') : '？ 還沒找到'}</span>`).join('')}</div>`;
       bindGaps(G);
       m.querySelector('#reset').onclick = () => { st.cuts = new Set(); st.demo = false; st.last = null; idle(G); render(G); };
@@ -189,9 +189,9 @@ const game = (() => {
 })();
 
 const QUIZ = [
-  { q: '語言 AI 讀句子的第一步是什麼？', opts: ['把整句話背下來', '把句子切成一塊一塊的小積木', '把句子翻成英文'], a: 1,
+  { q: '語言 AI 讀句子的第一步是什麼？', opts: ['把整句話存成一個大號碼，再整個記下來', '把句子切成一塊一塊的小積木', '先把句子翻成英文，再慢慢讀'], a: 1,
     hint: '想想語言工廠的切割機做了什麼事？', why: '對！AI 會先把句子切成小積木（詞元），再把每塊換成號碼。' },
-  { q: 'AI 切出來的積木，一定是我們認得的詞嗎？', opts: ['一定是', '不一定，有時候會把一個詞拆開', '積木裡都是英文'], a: 1,
+  { q: 'AI 切出來的積木，一定是我們認得的詞嗎？', opts: ['一定是，AI 只會切成我們認得的詞', '不一定，有時候會把一個詞拆開', '是的，因為 AI 的積木表只有英文字'], a: 1,
     hint: '阿芽把「長頸鹿」切成什麼樣子？', why: '沒錯！AI 不認得的詞，可能被拆成一個字一個字，甚至半個字。' }
 ];
 

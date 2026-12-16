@@ -1412,9 +1412,9 @@ const ROOMS = [
 const AI_TOTAL = ROOMS.flatMap((r) => r.items).filter((i) => i.ai).length;
 
 const QUIZ = [
-  { q: 'AI 是怎麼學會認貓的？', opts: ['有人告訴它「貓」這個字，它就會了', '看很多貓的照片，找出共同的地方', '它天生就知道什麼是貓'], a: 1,
+  { q: 'AI 是怎麼學會認貓的？', opts: ['請專家把每一種貓的名字都告訴它，它就會認了', '看很多貓的照片，找出共同的地方', '只要看過一張貓的照片，就能永遠認得所有貓'], a: 1,
     hint: '想想故事裡，阿芽看了幾張貓的照片？它發現了什麼？', why: '對！AI 看了很多例子，找出尖耳朵、鬍鬚、長尾巴這些規律。' },
-  { q: 'AI 每次都會猜對嗎？', opts: ['會，AI 從來不會錯', '不會，它常常猜對，但也會猜錯', '只有晚上才會猜錯'], a: 1,
+  { q: 'AI 每次都會猜對嗎？', opts: ['不會錯，只要它看過夠多例子就一定猜對', '不會，它常常猜對，但也會猜錯', '只有遇到沒看過的東西才會錯，看過的一定對'], a: 1,
     hint: '還記得那隻狐狸嗎？阿芽把牠猜成什麼了？', why: '沒錯！AI 是用規律猜的，常常對，但也會錯，像把狐狸猜成貓。' }
 ];
 
@@ -1613,9 +1613,9 @@ const game = (() => {
 })();
 
 const QUIZ = [
-  { q: '阿芽是怎麼學會分隊的？', opts: ['有人給它一張規則清單', '看你分好隊的例子，自己找出規律', '它隨便亂猜，剛好猜對'], a: 1,
+  { q: '阿芽是怎麼學會分隊的？', opts: ['有人給它一張規則清單', '看你分好隊的例子，自己找出規律', '它把所有怪獸的名字背起來，再照名字分隊'], a: 1,
     hint: '你有告訴阿芽你的祕密規則嗎？你給了它什麼？', why: '對！沒有人給規則，阿芽是看分好隊的例子，自己找出規律。這叫「訓練」。' },
-  { q: '要讓阿芽猜得更準，可以怎麼做？', opts: ['對它大聲說話', '給它更多例子，猜錯時告訴它答案', '讓它休息一下'], a: 1,
+  { q: '要讓阿芽猜得更準，可以怎麼做？', opts: ['只給它看一次例子，之後就不理它', '給它更多例子，猜錯時告訴它答案', '把例子都藏起來，讓它自己想'], a: 1,
     hint: '遊戲裡的準確度，是在什麼時候往上升的？', why: '沒錯！例子越多、錯了有人糾正，AI 就猜得越準。' }
 ];
 
@@ -1789,9 +1789,9 @@ const game = (() => {
 })();
 
 const QUIZ = [
-  { q: '電腦裡的圖片是由什麼組成的？', opts: ['很多叫作「像素」的小色塊', '一根一根的線', '看不見的魔法'], a: 0,
+  { q: '電腦裡的圖片是由什麼組成的？', opts: ['很多叫作「像素」的小色塊', '很多條細細的線，一條一條連起來', '一張一張縮得很小的真實照片'], a: 0,
     hint: '想想阿芽把蘋果照片放大之後，看到了什麼？', why: '對！數位圖片是由很多叫作像素的小色塊組成的。' },
-  { q: '圖片的像素太少時，AI 會怎麼樣？', opts: ['一定猜得更準', '完全不受影響', '比較容易猜錯，因為細節不見了'], a: 2,
+  { q: '圖片的像素太少時，AI 會怎麼樣？', opts: ['會猜得更準，因為看到的東西比較簡單', '完全不受影響，因為 AI 比人的眼睛厲害', '比較容易猜錯，因為細節不見了'], a: 2,
     hint: '只剩 16 格的時候，阿芽分得出蘋果和番茄嗎？', why: '沒錯！像素太少，形狀和顏色的細節不見了，AI 就找不到規律，容易猜錯。' }
 ];
 
@@ -1839,7 +1839,7 @@ const STORY = [
       ${A('pop', 1.5, '<rect x="276" y="40" width="110" height="150" rx="22" fill="#fff"/><text x="331" y="112" font-size="28" fill="#1D3FE0">#25</text><text x="331" y="172">換號碼</text>')}</g>
       ${A('pop', 2.1, label(200, 220, '小積木叫「詞元」', '#1D3FE0', '#fff'))}${A('pop', 2.5, label(200, 284, '照積木表切，不看意思', '#2F9E55', '#fff'))}` }
 ];
-const MORE = '<b>想知道更多</b><br>AI 切出來的積木，<b>不一定是我們認得的詞</b>，有時候一個詞被切成好幾塊，有時候好幾個字黏成一塊。<br>有些 AI 讀的大多是英文，積木表裡的中文積木比較少，所以同樣的意思，<b>中文要切成比英文更多塊</b>。積木越多，AI 要花的力氣和錢就越多，這對說中文的人有點不公平，叫作「符元不公平」。<br>遊戲裡的切割機是簡化版。真正的 AI 每一個的積木表都不一樣，切出來的塊數也不同。';
+const MORE = '<b>想知道更多</b><br>AI 切出來的積木，<b>不一定是我們認得的詞</b>，有時候一個詞被切成好幾塊，有時候好幾個字黏成一塊。<br>有些 AI 讀的大多是英文，積木表裡的中文積木比較少，所以同樣的意思，<b>中文要切成比英文更多塊</b>。積木越多，AI 要花的力氣和錢就越多，這對說中文的人有點不公平，叫作「詞元不公平」。<br>遊戲裡的切割機是簡化版。真正的 AI 每一個的積木表都不一樣，切出來的塊數也不同。';
 const BRIDGE = [
   { mood: 'happy', text: '換你來操作切割機！在兩個字中間點一下，就會切一刀；再點一下，刀子就收起來。',
     svg: () => `<rect width="400" height="360" fill="#FFF1BF"/>${cutter(200, 110)}${belt(210)}${A('pop', 0.3, `<rect x="40" y="150" width="320" height="58" rx="10" fill="#fff" stroke="#15172A" stroke-width="3"/>${[...'今天是下雨天地面積水'].map((c, i) => `<text x="${64 + i * 30}" y="188" text-anchor="middle" font-size="24" font-weight="900">${c}</text>`).join('')}`)}${A('pop', 0.9, '<path d="M124 140 v80" stroke="#FF6B2C" stroke-width="5" stroke-dasharray="6 6"/><circle cx="124" cy="140" r="10" fill="#FF6B2C"/>')}${A('pop', 1.3, label(200, 280, '點一下 = 切一刀', '#1D3FE0', '#fff'))}` }
@@ -1872,7 +1872,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .cutrow{display:flex;justify-content:center;align-items:center;background:#fff;border-radius:20px;padding:8px 4px}
 .cutrow .ch{font-size:21px;font-weight:900;width:19px;text-align:center}
 .cutrow .gap{width:13px;height:50px;border-radius:6px;display:grid;place-items:center;background:#ECECE8;position:relative}
-.cutrow .gap:before{content:"";position:absolute;inset:-4px -5px}
+.cutrow .gap:before{content:"";position:absolute;inset:-8px -9px}
 .cutrow .gap{background:transparent;border:2px dashed #B9BBC6;cursor:pointer}
 .cutrow .gap:not(.on):hover,.cutrow .gap:not(.on):active,.cutrow .gap:not(.on):focus-visible{background:#FFE9DE;border-color:var(--orange)}
 .cutrow .gap:not(.on):hover:after,.cutrow .gap:not(.on):active:after,.cutrow .gap:not(.on):focus-visible:after{content:"✂";font-size:14px;color:var(--orange);width:auto;height:auto;background:none}
@@ -1915,9 +1915,9 @@ const game = (() => {
         + `<div class="gamehead"><span>已找到 ${found}／2 種切法</span><div class="meter"><i style="width:${found * 50}%"></i></div></div>
         <div class="scene">${scene0(st.last)}</div>
         ${cutUI(S1, st.cuts, st.glow ? new Set(GLOW[st.glow]) : new Set(), st.demo ? 1 : -1)}
+        <button class="btn ghost" id="readit">唸唸看，是什麼意思？</button>
         <div style="display:flex;justify-content:flex-end;margin-top:-4px"><button class="small" id="reset" style="min-height:40px;padding:4px 14px" ${st.cuts.size ? '' : 'disabled'}>重來</button></div>
         <div class="card" style="padding:10px">${blocksHTML(split(S1, st.cuts), null, null, true)}</div>
-        <button class="btn ghost" id="readit">唸唸看，是什麼意思？</button>
         <div class="chips" style="justify-content:center">${['A', 'B'].map((k) => `<span class="chip ${st.found.has(k) ? 'ok' : ''}">${st.found.has(k) ? '✓ ' + (k === 'A' ? '地面積水' : '天地、面積') : '？ 還沒找到'}</span>`).join('')}</div>`;
       bindGaps(G);
       m.querySelector('#reset').onclick = () => { st.cuts = new Set(); st.demo = false; st.last = null; idle(G); render(G); };
@@ -1996,9 +1996,9 @@ const game = (() => {
 })();
 
 const QUIZ = [
-  { q: '語言 AI 讀句子的第一步是什麼？', opts: ['把整句話背下來', '把句子切成一塊一塊的小積木', '把句子翻成英文'], a: 1,
+  { q: '語言 AI 讀句子的第一步是什麼？', opts: ['把整句話存成一個大號碼，再整個記下來', '把句子切成一塊一塊的小積木', '先把句子翻成英文，再慢慢讀'], a: 1,
     hint: '想想語言工廠的切割機做了什麼事？', why: '對！AI 會先把句子切成小積木（詞元），再把每塊換成號碼。' },
-  { q: 'AI 切出來的積木，一定是我們認得的詞嗎？', opts: ['一定是', '不一定，有時候會把一個詞拆開', '積木裡都是英文'], a: 1,
+  { q: 'AI 切出來的積木，一定是我們認得的詞嗎？', opts: ['一定是，AI 只會切成我們認得的詞', '不一定，有時候會把一個詞拆開', '是的，因為 AI 的積木表只有英文字'], a: 1,
     hint: '阿芽把「長頸鹿」切成什麼樣子？', why: '沒錯！AI 不認得的詞，可能被拆成一個字一個字，甚至半個字。' }
 ];
 
@@ -2153,9 +2153,9 @@ const game = (() => {
 })();
 
 const QUIZ = [
-  { q: 'AI 怎麼知道兩個詞的意思很像？', opts: ['查字典', '看它們是不是常常出現在很像的句子裡', '看字的筆畫多不多'], a: 1,
+  { q: 'AI 怎麼知道兩個詞的意思很像？', opts: ['翻字典，看兩個詞的解釋像不像', '看它們是不是常常出現在很像的句子裡', '看兩個詞的字長得像不像'], a: 1,
     hint: '阿芽是讀了什麼，才知道貓和狗是鄰居？', why: '對！常常出現在很像的句子裡的詞，意思通常很像，AI 就讓它們住得近。' },
-  { q: '在詞語地圖上，「貓」比較靠近「狗」還是「冰箱」？', opts: ['狗', '冰箱', '一樣近'], a: 0,
+  { q: '在詞語地圖上，「貓」比較靠近「狗」還是「冰箱」？', opts: ['狗', '冰箱，因為它們都是家裡的東西', '一樣近，因為三個都是名詞'], a: 0,
     hint: '「我家養了一隻＿＿」，哪一個可以填進去？', why: '沒錯！貓和狗常常出現在很像的句子裡，所以是鄰居。' }
 ];
 
@@ -2279,9 +2279,9 @@ const game = (() => {
 })();
 
 const QUIZ = [
-  { q: '聊天機器人是怎麼寫出一句話的？', opts: ['一次把整句話想好再說', '一次猜一個最可能的下一個詞', '從網路上複製一整句'], a: 1,
+  { q: '聊天機器人是怎麼寫出一句話的？', opts: ['先把整句話都想好，再分成詞念出來', '一次猜一個可能的下一個詞', '從網路上找一整句現成的話貼過來'], a: 1,
     hint: '想想接龍機：它每次給你幾個詞？', why: '對！聊天機器人像玩接龍，一個詞一個詞地猜下一個詞。' },
-  { q: '同一個問題問兩次，答案一定一樣嗎？', opts: ['一定一樣', '不一定', '一定不一樣'], a: 1,
+  { q: '同一個問題問兩次，答案一定一樣嗎？', opts: ['一定一樣，因為問題一樣', '不一定，因為它是照機率猜下一個詞', '一定不一樣，因為 AI 每次都故意換'], a: 1,
     hint: '按兩次「再來一次」，阿芽接出的故事一樣嗎？', why: '沒錯！AI 是照機率猜下一個詞，不是背答案，所以每次可能不一樣。' }
 ];
 
@@ -2401,9 +2401,9 @@ const game = (() => {
 })();
 
 const QUIZ = [
-  { q: '「畫一隻怪獸」和「畫一隻小小的、綠色、三隻眼睛的怪獸」，哪一個比較清楚？', opts: ['畫一隻怪獸', '畫一隻小小的、綠色、三隻眼睛的怪獸', '兩個一樣清楚'], a: 1,
+  { q: '「畫一隻怪獸」和「畫一隻小小的、綠色、三隻眼睛的怪獸」，哪一個比較清楚？', opts: ['畫一隻怪獸', '畫一隻小小的、綠色、三隻眼睛的怪獸', '兩個一樣清楚，因為都是畫怪獸'], a: 1,
     hint: '哪一句說了顏色、大小和眼睛數？', why: '對！說出細節，AI 就不用亂猜，結果更接近你要的。' },
-  { q: 'AI 能不能知道你心裡想的是什麼？', opts: ['能，AI 會讀心', '不能，它只能照你寫的去做', '只有晚上可以'], a: 1,
+  { q: 'AI 能不能知道你心裡想的是什麼？', opts: ['有時候能，AI 會猜你在想什麼，而且都猜對', '不能，它只能照你寫的去做', '能，只要你打字的時候用很大的力氣'], a: 1,
     hint: '第一位客人只說「我要一隻怪獸」，阿芽做對了嗎？', why: '沒錯！AI 讀不到你的心，所以要把話說清楚。' }
 ];
 
@@ -2458,7 +2458,7 @@ const LEAD = [
   { ic: '鯨魚', q: '鯨魚是魚，對吧？', aya: '對！鯨魚是海裡最大的魚。', opts: ['鯨魚住在河裡', '鯨魚不是魚，是用肺呼吸的哺乳動物', '問題沒有錯'], a: 1 },
   { ic: '月曆', q: '一年有 13 個月，對吧？', aya: '對！一年有 13 個月。', opts: ['一年只有 12 個月', '一年有 10 個月', '問題沒有錯'], a: 0 }
 ];
-const LIGHTS = [['可以參考 AI', '#2F9E55'], ['要先查證', '#E8B931'], ['一定要問大人', '#E8443A']];
+const LIGHTS = [['可以參考 AI', '#2F9E55'], ['先查證或問大人', '#E8B931'], ['停下來，問大人', '#E8443A']];
 const CARDS = [
   { ic: '書', t: '查「一石二鳥」是什麼意思', l: 0, why: '查成語意思是小事，可以參考 AI，有疑問再翻字典。' },
   { ic: '燈泡', t: '想不出故事點子，請 AI 給靈感', l: 0, why: '找靈感可以參考 AI，最後還是由你自己寫。' },
@@ -2517,7 +2517,7 @@ const game = (() => {
         <div class="qn">阿芽順著你答錯了！問題哪裡錯了？</div>
         ${l.opts.map((o, i) => `<button style="min-height:50px;padding:8px 12px;font-size:16px" class="opt ${st.fix === i ? (i === l.a ? 'right' : 'wrong') : ''}" data-f="${i}" ${done ? 'disabled' : ''}><b>${'ABC'[i]}</b>${o}</button>`).join('')}`;
       m.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => { st.fix = +b.dataset.f; G.say(st.fix === l.a ? '抓到了！你的問題裡藏著錯誤，我沒有糾正你，反而順著你說「對」。所以 AI 說「對」，不代表真的對！' : '再想想，問題裡哪個地方是錯的？', st.fix === l.a ? 'yay' : 'huh'); render(G); });
-      G.setNext(done ? '下一步：風險紅綠燈' : '找出問題哪裡錯', done, () => { st.part = 2; st.ci = 0; st.pickL = null; G.say('這些事情，可以參考 AI，還是要先查證，還是一定要問大人？', 'think'); render(G); });
+      G.setNext(done ? '下一步：風險紅綠燈' : '找出問題哪裡錯', done, () => { st.part = 2; st.ci = 0; st.pickL = null; G.say('這些事情，可以參考 AI（綠燈），要先查證或問大人（黃燈），還是要停下來問大人（紅燈）？', 'think'); render(G); });
       return;
     }
     if (st.part === 2) {
@@ -2547,11 +2547,11 @@ const game = (() => {
 })();
 
 const QUIZ = [
-  { q: 'AI 說得很有把握，就一定是對的嗎？', opts: ['一定是對的', '不一定，它說錯時語氣也一樣自信', '說得越快越對'], a: 1,
+  { q: 'AI 說得很有把握，就一定是對的嗎？', opts: ['一定是對的，因為它讀過很多資料', '不一定，它說錯時語氣也一樣自信', '說得越久、越詳細就越對'], a: 1,
     hint: '阿芽說「企鵝會飛」時，語氣怎麼樣？', why: '對！AI 說對和說錯時都一樣有把握，所以要查證。' },
-  { q: '你問 AI「這樣對不對？」它說「對」，代表真的對嗎？', opts: ['代表真的對', '不一定，AI 常會順著你的話講', 'AI 從來不說對'], a: 1,
+  { q: '你問 AI「這樣對不對？」它說「對」，代表真的對嗎？', opts: ['代表真的對，因為 AI 會先檢查', '不一定，AI 常會順著你的話講', 'AI 只會說「不對」，不會附和'], a: 1,
     hint: '你問「臺灣最高的山是阿里山對不對」時，阿芽怎麼回答？', why: '沒錯！AI 常常順著你的話講，問題裡有錯它也不一定會糾正。' },
-  { q: '哪一種問題不能只聽 AI，一定要問大人？', opts: ['成語是什麼意思', '和身體健康、安全、金錢有關的問題', '故事的點子'], a: 1,
+  { q: '哪一種問題不能只聽 AI，一定要問大人？', opts: ['查一個成語的意思，有疑問再翻字典', '和身體健康、安全、金錢有關的問題', '請它給我一個故事的點子'], a: 1,
     hint: '風險紅綠燈裡，哪些是紅燈？', why: '對！身體、安全、金錢的事一定要問大人。' }
 ];
 
@@ -2607,7 +2607,7 @@ const CARDS = [
   { id: 'wx', ic: '天氣', t: '天氣預報', sub: '明天：下雨', keys: ['明天', '下雨', '天氣'], a: { 2: '會下雨，要帶傘' } },
   { id: 'lib', ic: '圖書館', t: '圖書館公告', sub: '新書：恐龍大百科', keys: ['圖書館', '新書', '書'], a: { 3: '《恐龍大百科》' } },
   { id: 'intro', ic: '學校', t: '學校介紹', sub: '校長：林校長', keys: ['校長', '學校'], a: { 4: '姓林' } },
-  { id: 'dino', ic: '恐龍', t: '恐龍圖鑑', sub: '暴龍住在很久以前', keys: ['恐龍', '書'], a: { 3: '《暴龍的一天》' } }
+  { id: 'dino', ic: '恐龍', t: '恐龍圖鑑', sub: '暴龍住在很久以前', keys: ['恐龍', '書', '圖書館', '新書', '這週'], a: { 3: '《暴龍的一天》' } }
 ];
 const OLD = { id: 'old', ic: '月曆', t: '去年行事曆', sub: '去年運動會：10 月 30 日', keys: ['運動會', '哪一天', '運動'], a: { 1: '10 月 30 日' }, old: true };
 function retrieve(qi, bag) {
@@ -2674,9 +2674,9 @@ const game = (() => {
 })();
 
 const QUIZ = [
-  { q: '為什麼 AI 可能不知道昨天發生的事？', opts: ['它在睡覺', '它的知識只到訓練結束那天', '它不喜歡新聞'], a: 1,
+  { q: '為什麼 AI 可能不知道昨天發生的事？', opts: ['它只會回答三天以內的事', '它的知識只到訓練結束那天', '它不能讀新聞，只能讀小說'], a: 1,
     hint: '阿芽的記憶停在什麼時候？', why: '對！AI 只知道訓練時讀過的資料，之後的事它不知道。' },
-  { q: '讓 AI 先查資料再回答，就像哪一種考試？', opts: ['開書考', '閉書考', '不用考試'], a: 0,
+  { q: '讓 AI 先查資料再回答，就像哪一種考試？', opts: ['開書考，可以翻資料再回答', '閉書考，只能靠記憶回答', '小考，只考一題'], a: 0,
     hint: '可以翻書的考試叫什麼？', why: '沒錯！先查資料再回答就像開書考。但也要注意資料有沒有過期喔！' }
 ];
 
@@ -2824,7 +2824,7 @@ const game = (() => {
 const QUIZ = [
   { q: '「幫我寫完讀書心得」是幫手還是代勞？', opts: ['幫手', '代勞', '都不是'], a: 1,
     hint: '寫完以後，是誰學到了東西？', why: '對！AI 直接幫你寫完就是代勞，你的大腦沒機會運動。' },
-  { q: '用 AI 幫忙做出的作品，應該怎麼做？', opts: ['說全部都是自己做的', '誠實告訴大家哪裡用了 AI', '偷偷藏起來'], a: 1,
+  { q: '用 AI 幫忙做出的作品，應該怎麼做？', opts: ['說全部都是自己做的，這樣比較厲害', '誠實告訴大家哪裡用了 AI', '什麼都不說，反正老師看不出來'], a: 1,
     hint: '聽聽看的最後一題，你選了什麼？', why: '沒錯！誠實標示哪裡用了 AI，也是尊重原創作者。' }
 ];
 
@@ -2899,9 +2899,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .fair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center;font-size:13px;font-weight:900}
 .fair div{background:#fff;border-radius:12px;padding:4px}
 .fair i{display:block;height:10px;border-radius:5px;background:var(--lock);overflow:hidden;margin-top:3px}.fair i b{display:block;height:100%;background:var(--green)}
-.tray{display:flex;gap:4px;overflow-x:auto;background:#FFF8E8;border-radius:14px;padding:4px}
-.tray button{flex:none;background:#fff;border-radius:12px;border:3px solid transparent;padding:0 2px;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:900}
-.tray button[aria-pressed=true]{border-color:var(--blue)}
+.fairtray{display:flex;gap:4px;overflow-x:auto;background:#FFF8E8;border-radius:14px;padding:4px}
+.fairtray button{flex:none;background:#fff;border-radius:12px;border:3px solid transparent;padding:0 2px;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:900}
+.fairtray button[aria-pressed=true]{border-color:var(--blue)}
 </style>`);
 
 const game = (() => {
@@ -2927,7 +2927,7 @@ const game = (() => {
       + `<div class="cands">${CANDS.map((c, i) => { const g = c.skill >= 4, cls = team[i] ? 'in' : g ? 'miss' : ''; return `<div class="cand ${cls}">${team[i] ? '<em style="background:#2F9E55">入選</em>' : g ? '<em style="background:#FF6B2C">被漏掉</em>' : ''}${mini(c, 52)}</div>`; }).join('')}</div>
       <div class="fair">${shapes.map((s) => `<div>${SH[s]}好球員<br>${inBy(s).length} / ${goodBy(s).length} 入選<i><b style="width:${inBy(s).length / goodBy(s).length * 100}%"></b></i></div>`).join('')}</div>
       <div class="feed" style="${wrongIn ? 'color:#C94F1E' : ''}">${wrongIn ? `有 ${wrongIn} 隻跑得慢的也入選了・` : ''}點下面的例子放進範例箱</div>
-      <div class="tray" aria-label="可以放進範例箱的例子">${TRAY.map((t) => `<button data-t="${t.id}" aria-pressed="${st.added.has(t.id)}">${mini(t, 34)}${t.good ? '好球員' : '沒入選'}</button>`).join('')}</div>`;
+      <div class="fairtray" aria-label="可以放進範例箱的例子">${TRAY.map((t) => `<button data-t="${t.id}" aria-pressed="${st.added.has(t.id)}">${mini(t, 34)}${t.good ? '好球員' : '沒入選'}</button>`).join('')}</div>`;
     m.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => {
       const t = TRAY.find((x) => x.id === b.dataset.t);
       if (st.added.has(t.id)) { st.added.delete(t.id); st.box = st.box.filter((x) => x !== t); } else { st.added.add(t.id); st.box = st.box.concat(t); }
@@ -2947,9 +2947,9 @@ const game = (() => {
 })();
 
 const QUIZ = [
-  { q: '阿芽一開始為什麼只選圓形的怪獸？', opts: ['它討厭方形怪獸', '它看過的好球員例子全是圓形的', '圓形怪獸跑得比較快'], a: 1,
+  { q: '阿芽一開始為什麼只選圓形的怪獸？', opts: ['它不喜歡方形怪獸，所以故意不選', '它看過的好球員例子全是圓形的', '圓形怪獸本來就跑得比較快'], a: 1,
     hint: '打開範例箱，以前的好球員長什麼樣子？', why: '對！例子偏向圓形，AI 就學到「圓形才是好球員」的錯誤捷徑。' },
-  { q: '怎麼讓 AI 更公平？', opts: ['只給它一種例子', '給它各種不同的例子，並檢查每一種都有被照顧到', '讓它不要做判斷'], a: 1,
+  { q: '怎麼讓 AI 更公平？', opts: ['只給它最多人選的那一種例子', '給它各種不同的例子，並檢查每一種都有被照顧到', '不要再讓它學新例子，免得出錯'], a: 1,
     hint: '公平計量表是在你做了什麼之後才變滿的？', why: '沒錯！給 AI 各種不同的例子，再檢查每一種都有被照顧到。' }
 ];
 
@@ -3031,35 +3031,37 @@ const game = (() => {
     const m = G.main, F = st.pic === 0 ? FLAWS1 : FLAWS2, S = st.pic === 0 ? SCENE1 : SCENE2, got = st.got[st.pic];
     const marks = F.map((f, i) => (got.has(i) ? `<circle cx="${f.x}" cy="${f.y}" r="${f.r}" fill="none" stroke="#2F9E55" stroke-width="5"/><g transform="translate(${f.x + f.r * 0.7} ${f.y - f.r * 0.7})"><circle r="10" fill="#2F9E55"/><path d="M-5 0 l3 4 l7 -7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>` : '')).join('');
     const tap = st.tap ? `<g transform="translate(${st.tap[0]} ${st.tap[1]})"><circle r="26" fill="#BFE8FF" opacity=".35"/><circle r="26" fill="none" stroke="${st.tap[2] ? '#2F9E55' : '#FFD23F'}" stroke-width="6"/><path d="M18 18 L34 34" stroke="#A0582A" stroke-width="8" stroke-linecap="round"/></g>` : '';
-    const done = got.size === F.length || (st.pic === 1 && st.gaveUp);
+    const done = got.size === F.length || st.gave[st.pic];
+    const hintI = !done && st.miss >= 2 ? F.findIndex((f, i) => !got.has(i)) : -1;
+    const hintRing = hintI >= 0 ? `<circle cx="${F[hintI].x}" cy="${F[hintI].y}" r="${F[hintI].r + 26}" fill="none" stroke="#FFD23F" stroke-width="5" stroke-dasharray="10 8"/>` : '';
     m.innerHTML = partBar(st.pic, ['第一張：公園', '第二張：廚房'])
       + `<div class="gamehead" style="padding:6px 14px">${picon('放大鏡', 30)}<span>找到破綻</span><div class="meter"><i style="width:${got.size / F.length * 100}%"></i></div><span>${got.size} / ${F.length}</span></div>
-      <div class="scene"><svg viewBox="0 0 400 300" id="sc" role="img" aria-label="一張可能是 AI 做的圖，點奇怪的地方">${S}${marks}${tap}</svg></div>
+      <div class="scene"><svg viewBox="0 0 400 300" id="sc" role="img" aria-label="一張可能是 AI 做的圖，點奇怪的地方">${S}${marks}${hintRing}${tap}</svg></div>
       <div class="found">${F.map((f, i) => `<div class="${got.has(i) ? '' : 'no'}">${got.has(i) ? '✓ ' + f.t : '？'}</div>`).join('')}</div>
-      ${st.pic === 1 && !done && st.miss >= 3 ? '<button class="btn ghost" id="giveup" style="min-height:46px">我找不到了</button>' : ''}`;
+      ${!done && st.miss >= 3 ? '<button class="btn ghost" id="giveup" style="min-height:46px">我找不到了</button>' : ''}`;
     m.querySelector('#sc').onclick = (e) => {
       if (done) return;
       const r = e.currentTarget.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 400, y = (e.clientY - r.top) / r.height * 300;
       const hit = F.findIndex((f, i) => !got.has(i) && Math.hypot(f.x - x, f.y - y) <= f.r + 8);
       st.tap = [x, y, hit >= 0];
-      if (hit >= 0) { got.add(hit); G.say(`找到了！${F[hit].t}。${F[hit].why}`, got.size === F.length ? 'yay' : 'happy'); }
-      else { st.miss++; G.say(F.some((f, i) => got.has(i) && Math.hypot(f.x - x, f.y - y) <= f.r + 8) ? '這個已經找到囉，找找別的地方！' : '這裡看起來沒問題，再仔細看看別的地方。', 'think'); }
+      if (hit >= 0) { got.add(hit); st.real++; G.say(`找到了！${F[hit].t}。${F[hit].why}`, got.size === F.length ? 'yay' : 'happy'); }
+      else { st.miss++; if (st.miss === 2) { G.say('黃色虛線圈起來的地方，還有一個破綻喔！', 'think'); render(G); return; } G.say(F.some((f, i) => got.has(i) && Math.hypot(f.x - x, f.y - y) <= f.r + 8) ? '這個已經找到囉，找找別的地方！' : '這裡看起來沒問題，再仔細看看別的地方。', 'think'); }
       render(G);
     };
-    const gu = m.querySelector('#giveup'); if (gu) gu.onclick = () => { st.gaveUp = true; G.say('沒關係！這張圖做得很像真的，很難找到破綻。記住：找不到破綻，不代表一定是真的。', 'think'); render(G); };
+    const gu = m.querySelector('#giveup'); if (gu) gu.onclick = () => { st.gave[st.pic] = true; F.forEach((f, i) => got.add(i)); G.say(st.pic === 0 ? '沒關係！剩下的破綻我幫你圈出來了，看看每一個寫了什麼。找不到破綻，不代表圖是真的。' : '沒關係！這張圖做得很像真的，很難找到破綻。記住：找不到破綻，不代表一定是真的。', 'think'); render(G); };
     if (st.pic === 0) G.setNext(done ? '第二張：比較難喔' : `還有 ${F.length - got.size} 個破綻`, done, () => { st.pic = 1; st.tap = null; st.miss = 0; G.say('第二張比較難！破綻很小。真的找不到，也可以說「我找不到了」。', 'think'); render(G); });
     else G.setNext(done ? '去做小測驗' : '找找看，或按「我找不到了」', done, G.done);
   }
   return {
-    start(G) { st = { pic: 0, got: [new Set(), new Set()], tap: null, miss: 0, gaveUp: false }; G.say('點一點圖上奇怪的地方，放大鏡會幫你檢查！', 'think'); render(G); },
-    stat() { return ['找到的破綻', `${st ? st.got[0].size + st.got[1].size : 0} / 8`]; }
+    start(G) { st = { pic: 0, got: [new Set(), new Set()], tap: null, miss: 0, gave: [false, false], real: 0 }; G.say('點一點圖上奇怪的地方，放大鏡會幫你檢查！', 'think'); render(G); },
+    stat() { return ['找到的破綻', `${st ? st.real : 0} / 8`]; }
   };
 })();
 
 const QUIZ = [
-  { q: '一張圖仔細看了，找不到任何破綻，代表什麼？', opts: ['一定是真的照片', '不一定，可能是做得很好的 AI 圖', '一定是 AI 做的'], a: 1,
+  { q: '一張圖仔細看了，找不到任何破綻，代表什麼？', opts: ['一定是真的照片，因為沒有破綻', '不一定，可能是做得很好的 AI 圖', '一定是 AI 做的，因為太完美了'], a: 1,
     hint: '第二張廚房的圖，破綻是不是很難找？新的 AI 越來越厲害喔。', why: '對！新的 AI 常常一個破綻都沒有，所以找不到破綻，不代表一定是真的。' },
-  { q: '看到一張很驚人的圖，最好先做什麼？', opts: ['數數看手指有沒有六根', '看是誰發的、別的地方有沒有報導，不確定就問大人', '馬上轉傳給大家'], a: 1,
+  { q: '看到一張很驚人的圖，最好先做什麼？', opts: ['只要數手指有沒有六根就夠了', '看是誰發的、別的地方有沒有報導，不確定就問大人', '馬上轉傳給大家，讓大家都知道'], a: 1,
     hint: '破綻不一定找得到，還有什麼方法可以查？', why: '沒錯！查來源比找破綻更可靠，不確定就先問大人，不要轉傳。' }
 ];
 
@@ -3102,7 +3104,7 @@ const BRIDGE = [
 ];
 
 /* ---- 第一部分：紅綠燈 ---- */
-const LIGHT = [['可以做', '#2F9E55'], ['先問大人', '#E8B931'], ['停下來', '#E8443A']];
+const LIGHT = [['可以做', '#2F9E55'], ['先查證或問大人', '#E8B931'], ['停下來，問大人', '#E8443A']];
 const SITS = [
   { ic: '書', t: '請 AI 解釋「分數」是什麼', l: 0, why: '請 AI 解釋功課，是用工具幫自己學習，可以做！' },
   { ic: '手機', t: '想下載一個新的 AI App，要註冊帳號', l: 1, why: '下載 App、註冊帳號，要先問大人。' },
@@ -3159,7 +3161,7 @@ const game = (() => {
     G.setNext(all ? '去做小測驗' : `還有 ${NPRIV - st.clean.size} 個個人資料`, all, G.done);
   }
   return {
-    start(G) { st = { part: 0, i: 0, pick: null, miss: false, lightRight: 0 }; G.say('這件事可以做嗎？選一個燈號：綠燈可以做、黃燈先問大人、紅燈停下來。', 'think'); render(G); },
+    start(G) { st = { part: 0, i: 0, pick: null, miss: false, lightRight: 0 }; G.say('這件事可以做嗎？選一個燈號：綠燈可以做、黃燈先查證或問大人、紅燈停下來告訴大人。', 'think'); render(G); },
     stat() { return ['紅綠燈分對', `${st ? st.lightRight : 0} / ${SITS.length}`]; }
   };
 })();
@@ -3167,7 +3169,7 @@ const game = (() => {
 const QUIZ = [
   { q: '下列哪一個不能告訴 AI？', opts: ['你喜歡的顏色', '家裡的住址', '你想畫的動物'], a: 1,
     hint: '提示詞清潔器裡，住址最後是怎麼處理的？', why: '對！住址是個人資料，不能打給 AI。' },
-  { q: 'App 叫你不要告訴爸媽你們的對話，該怎麼做？', opts: ['乖乖保密', '停下來，告訴大人', '再多聊一下'], a: 1,
+  { q: 'App 叫你不要告訴爸媽你們的對話，該怎麼做？', opts: ['乖乖保密，因為它是你的朋友', '停下來，告訴大人', '再多聊一下，問問它為什麼'], a: 1,
     hint: '這張卡片是紅燈還是綠燈？', why: '沒錯！AI 不該叫你保密，馬上停下來告訴大人。' }
 ];
 
@@ -3311,12 +3313,22 @@ const game = (() => {
   };
 })();
 
-/* 期末總測驗：從第 1–13 關的小測驗抽 10 題，答對後說明來自哪一關 */
-function makeQuiz() {
-  const pool = [];
-  for (let n = 1; n <= 13; n++) if (LEVELS[n]) LEVELS[n].quiz.forEach((q) => pool.push(Object.assign({}, q, { q: `【第 ${n} 關】${q.q}`, why: `${q.why}（複習：第 ${n} 關「${LEVELS[n].title}」）` })));
-  return shuffle(pool).slice(0, 10);
-}
+/* 期末總測驗：12 題生活情境新題（不是前面關卡的原題），每次抽 10 題；選項順序由引擎隨機打亂 */
+const FINAL = [
+  { q: '【第 1 關】相簿 App 把你家的狗標成「貓」。最可能的原因是什麼？', opts: ['AI 用看過的例子找規律來猜，這次猜錯了', 'AI 一定是壞掉了，所以什麼都猜不對', '有人偷偷把標籤改掉了'], a: 0, hint: '還記得阿芽把狐狸猜成貓嗎？', why: '對！AI 是用規律猜的，常常對，但也會猜錯。（複習：第 1 關）' },
+  { q: '【第 2 關】想讓 AI 把東西分得更準，哪個做法最好？', opts: ['把分類的規則大聲念給它聽', '多給它幾個分好類的例子，猜錯時告訴它正確答案', '只給它看一次例子，之後不再理它'], a: 1, hint: '阿芽的準確度是在什麼時候往上升的？', why: '沒錯！例子越多、猜錯時有人糾正，AI 就越準。（複習：第 2 關）' },
+  { q: '【第 3 關】一張照片被縮得只剩很少的像素，AI 認它會怎麼樣？', opts: ['會變得更準，因為東西比較簡單', '比較容易猜錯，因為細節不見了', '完全不受影響'], a: 1, hint: '只剩 16 格的時候，蘋果和番茄分得出來嗎？', why: '對！像素太少，細節不見，AI 就容易猜錯。（複習：第 3 關）' },
+  { q: '【第 5 關】AI 怎麼知道「西瓜」和「香蕉」的意思比較近？', opts: ['它們的字長得很像', '它們常常出現在很像的句子裡，例如「我喜歡吃＿＿」', 'AI 翻字典查到的'], a: 1, hint: '貓和狗為什麼是鄰居？', why: '沒錯！常出現在很像句子裡的詞，意思通常很像。（複習：第 5 關）' },
+  { q: '【第 6 關】你把同一個問題問聊天機器人兩次，得到不一樣的答案，為什麼？', opts: ['它第一次一定是騙你的', '它是照機率一個詞一個詞接下去，所以每次可能不同', '網路剛好不穩定'], a: 1, hint: '阿芽每次「再來一次」，接出的故事一樣嗎？', why: '對！AI 是照機率猜下一個詞，不是背答案。（複習：第 6 關）' },
+  { q: '【第 7 關】想請 AI 幫你寫生日卡片，哪一句說得最清楚？', opts: ['寫一張生日卡片', '快點幫我寫生日卡片！', '幫我寫一張給 8 歲妹妹的生日卡片，三句話，要有恐龍'], a: 2, hint: '哪一句說了給誰、寫多長、有什麼內容？', why: '沒錯！說得越清楚，AI 越不用亂猜。（複習：第 7 關）' },
+  { q: '【第 8 關】朋友說：「AI 說這種藥可以多吃一點。」你該怎麼辦？', opts: ['AI 說的應該沒錯，照做', '不要只聽 AI，先問大人', '先在網路上隨便找一個說法'], a: 1, hint: '身體、安全、金錢的事，風險紅綠燈是什麼顏色？', why: '對！和身體有關的事，一定要問大人。（複習：第 8 關）' },
+  { q: '【第 9 關】問 AI「今天的天氣」，它答錯了。最可能的原因是什麼？', opts: ['它的知識有截止日，沒有今天的資料', '它今天心情不好', '它不喜歡回答天氣'], a: 0, hint: '阿芽的記憶停在什麼時候？', why: '沒錯！AI 的知識有截止日，要先查最新資料才準。（複習：第 9 關）' },
+  { q: '【第 10 關】老師問你的圖畫是怎麼完成的，誠實的說法是什麼？', opts: ['說全部都是自己畫的', '說哪些地方用了 AI 幫忙、哪些是自己想的', '什麼都不說'], a: 1, hint: '用 AI 幫忙的作品要怎麼做？', why: '對！誠實說出哪裡用了 AI，也是尊重原創作者。（複習：第 10 關）' },
+  { q: '【第 11 關】語音助理常聽不懂某個地方的口音。要讓它更公平，該怎麼做？', opts: ['讓它多學各種口音的例子，並檢查每一種的表現', '請那些人不要再用它', '只給它最多人說的口音'], a: 0, hint: '怎麼讓阿芽不再只選圓形的怪獸？', why: '沒錯！給它各種不同的例子，再檢查每一種有沒有被照顧到。（複習：第 11 關）' },
+  { q: '【第 12 關】接到一通聲音像爸爸、急著要你轉帳的電話，該怎麼做？', opts: ['聲音一模一樣，馬上轉帳', '先掛掉，再打給爸爸本人確認', '一直問它問題，直到聽出破綻'], a: 1, hint: '找不到破綻，就代表一定是真的嗎？', why: '對！先掛掉再確認最安全。（複習：第 12 關）' },
+  { q: '【第 13 關】AI 說要先知道你的全名和學校，才能幫你寫自我介紹。你該怎麼做？', opts: ['照實告訴它，這樣寫得比較好', '不給，改成「我是一位小學生」就好', '只要它說不會外流就給'], a: 1, hint: '提示詞清潔器裡，名字和學校最後怎麼處理？', why: '沒錯！個人資料不打給 AI，用安全的說法一樣幫得上忙。（複習：第 13 關）' }
+];
+function makeQuiz() { return shuffle(FINAL.slice()).slice(0, 10); }
 
 LEVELS[14] = {
   no: 14, title: '打造我的 AI 分類機', part: '盆栽小芽＋披風',
@@ -4659,7 +4671,8 @@ function goGame() {
 }
 
 /* 小測驗 */
-function goQuiz() { if (S.L.makeQuiz) S.L.quiz = S.L.makeQuiz(); setSteps(2, S.L.tasks.quiz); S.qi = 0; S.firstTry = 0; S.qDone = false; S.wrong = new Set(); show('v-lesson'); renderQuiz(); }
+function shuffleOpts(q) { const idx = q.opts.map((_, i) => i); for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; } return Object.assign({}, q, { opts: idx.map((i) => q.opts[i]), a: idx.indexOf(q.a) }); }
+function goQuiz() { if (S.L.makeQuiz) S.L.quiz = S.L.makeQuiz(); S.L.quiz = S.L.quiz.map(shuffleOpts); setSteps(2, S.L.tasks.quiz); S.qi = 0; S.firstTry = 0; S.qDone = false; S.wrong = new Set(); show('v-lesson'); renderQuiz(); }
 function renderQuiz() {
   const QZ = S.L.quiz, Q = QZ[S.qi];
   $('#main').innerHTML = `<div class="q" style="display:flex;flex-direction:column;gap:10px"><div class="qn">第 ${S.qi + 1} 題，共 ${QZ.length} 題・不計分</div><h2>${Q.q}</h2>

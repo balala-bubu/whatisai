@@ -1250,7 +1250,8 @@ function goGame() {
 }
 
 /* 小測驗 */
-function goQuiz() { if (S.L.makeQuiz) S.L.quiz = S.L.makeQuiz(); setSteps(2, S.L.tasks.quiz); S.qi = 0; S.firstTry = 0; S.qDone = false; S.wrong = new Set(); show('v-lesson'); renderQuiz(); }
+function shuffleOpts(q) { const idx = q.opts.map((_, i) => i); for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; } return Object.assign({}, q, { opts: idx.map((i) => q.opts[i]), a: idx.indexOf(q.a) }); }
+function goQuiz() { if (S.L.makeQuiz) S.L.quiz = S.L.makeQuiz(); S.L.quiz = S.L.quiz.map(shuffleOpts); setSteps(2, S.L.tasks.quiz); S.qi = 0; S.firstTry = 0; S.qDone = false; S.wrong = new Set(); show('v-lesson'); renderQuiz(); }
 function renderQuiz() {
   const QZ = S.L.quiz, Q = QZ[S.qi];
   $('#main').innerHTML = `<div class="q" style="display:flex;flex-direction:column;gap:10px"><div class="qn">第 ${S.qi + 1} 題，共 ${QZ.length} 題・不計分</div><h2>${Q.q}</h2>
