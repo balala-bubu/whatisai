@@ -147,7 +147,7 @@ function makeQuiz() { return shuffle(FINAL.slice()).slice(0, 10); }
 
 LEVELS[14] = {
   no: 14, title: '打造我的 AI 分類機', part: '盆栽小芽＋披風',
-  tasks: { story: '任務：做一台自己的分類機', bridge: '', game: '選任務、給例子、測試修正、安全規則', quiz: '期末總測驗：10 題，不計分' },
+  tasks: { story: '任務：做一台自己的分類機', bridge: '', game: '選任務、給例子、測試修正、安全規則', quiz: '期末總測驗：10 題，答錯可以再試' },
   story: STORY, more: MORE,
   bridge: BRIDGE, bridgeGo: '開始設計',
   game, quiz: makeQuiz(), makeQuiz,

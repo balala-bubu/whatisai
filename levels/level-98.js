@@ -767,7 +767,7 @@ const Saga = (() => {
       [0.44, A.belt], [0.47, A.pack], [0.50, A.legs], [0.535, A.body],
       [0.70, A.ears], [0.735, A.antenna], [0.77, A.keyboard],
       [0.91, A.camEye], [0.94, A.armL], [0.955, A.armR], [0.985, A.face]];
-    const WORLD_AT = [[0.13, 3, '盾牌、放大鏡、護目鏡……掉進了 AI 小鎮！'], [0.38, 2, '書包、腰帶、雙腳、身體……掉進了圖書館！'], [0.63, 1, '耳朵、天線、鍵盤……掉進了語言工廠！'], [0.84, 0, '鏡頭眼、雙手、螢幕臉……']];
+    const WORLD_AT = [[0.13, 3, '盾牌、放大鏡、護目鏡……掉進了 AI 小公民！'], [0.38, 2, '書包、腰帶、雙腳、身體……掉進了聰明使用館！'], [0.63, 1, '耳朵、天線、鍵盤……掉進了語言工廠！'], [0.84, 0, '鏡頭眼、雙手、螢幕臉……']];
     const SND = ['咻——', '喀啦！', '啪！', '碰！', '咚！'];
     const front = [V(-4.5, 4.5, 1), V(4.2, 5, 0.5), V(-2.6, 6.2, -1.5), V(2.8, 6.5, -2), V(-5.2, 2.6, -1.8), V(5.4, 3, -1.4)];
     const FLY = 13.5;
@@ -781,7 +781,7 @@ const Saga = (() => {
       { d: 7, enter() { fx.sky('day'); SFX.play('whoosh'); }, up(p, t, dt, s) {
         const e = ease(p);
         view = { look: lerpV(V(-112, -6, -12), V(0, 3, -3), e), dir: V(0.15 + e * 0.15, 0.45 - e * 0.15, 1), r: 17 - Math.sin(e * Math.PI) * 3 - e * 5 };
-        once(s, 'a', t > 0.3, () => fx.cap('AI 的世界裡，漂著四座浮島：教室草原、語言工廠、圖書館，還有 AI 小鎮。'));
+        once(s, 'a', t > 0.3, () => fx.cap('AI 的世界裡，漂著四座浮島：阿芽學習中、語言工廠、聰明使用館，還有 AI 小公民。'));
         once(s, 'b', t > 4.2, () => { fx.cap('世界的盡頭，有一座黑漆漆的岩漿島……'); fx.sky('fog'); setFog(0x5C4C7A, 0.008); });
       } },
       { d: 4.6, enter() { fx.sky('hero'); fx.speed(true, '#FFF6C8'); SFX.play('whoosh'); SFX.play('sparkle'); faceOf(A, 'yay'); A.pose.R = 2.5; A.hop = 0; }, up(p, t, dt, s) {
@@ -863,7 +863,7 @@ const Saga = (() => {
         once(s, 'land', t > 1.1, () => { SFX.play('land'); burst(wpos(A.chip), 20, 4); shake = 0.7; fx.boom('咚！', 50, 40, '#fff', -6); fx.impact(clock); });
         once(s, 'g', t > 1.5, () => fx.gray(true));
         once(s, 'off', t > 2.4, () => { chipOf(A, 'off'); SFX.play('thump'); });
-        once(s, 'c', t > 2.0, () => fx.cap('最後，只剩下一顆小小的晶片，掉在世界一的教室草原上。'));
+        once(s, 'c', t > 2.0, () => fx.cap('最後，只剩下一顆小小的晶片，掉在世界一「阿芽學習中」。'));
       } },
       { d: 5.2, enter() { fx.gray(false); fx.sky('fog'); W.boss.visible = true; SFX.play('laugh'); W.rim.intensity = 2; }, up(p, t, dt, s) {
         view = { look: lerpV(V(0, 6, -7.6), V(-45, -2, -14), ease(seg(t, 1.8, 5))), dir: V(0.3, 0.3, 1), r: 8 + ease(seg(t, 1.8, 5)) * 26 };
@@ -911,13 +911,13 @@ const Saga = (() => {
      阿芽用每個世界學到的道具，一個一個拆掉亂碼魔王身上的「壞用法」零件；最後魔王變回一顆邪惡晶片，被收進證物盒。 */
   const SKILLS = [
     { part: 'goggles', bp: 'visor', fx: 'rainbow', r2: 2.2, foeSay: '戴上偏見眼罩，我只看得見跟我一樣的！', aya: '每個人都該被公平對待。', skill: '彩虹護目鏡・公平之眼！', lesson: '第 11 關：AI 看的例子不夠多元，就會不公平。' },
-    { part: 'magnifier', bp: 'proj', fx: 'lens', r2: 2.6, foeSay: '看！這張照片百分之百是真的！', aya: '等等，我仔細看看……', skill: '放大鏡・破綻搜查！', lesson: '第 12 關：AI 做的假照片，常常藏著破綻。', boom: '6 根手指？假的！' },
+    { part: 'magnifier', bp: 'proj', fx: 'lens', r2: 2.6, foeSay: '看！這張照片百分之百是真的！', aya: '等等，我仔細看看……', skill: '放大鏡・破綻搜查！', lesson: '第 12 關：AI 做的假照片常藏著破綻，要查來源、不隨便轉傳。', boom: '6 根手指？假的！' },
     { part: 'pack', bp: 'mega', fx: 'card', r2: 1.9, foeSay: '月亮是起司做的！我說的都是真的！', aya: '我先翻書查一查。', skill: '資料卡・先查再說！', lesson: '第 9 關：不確定的事，要找可靠的資料確認。' },
     { part: 'badge', bp: 'claw', fx: 'shield', r2: 2.6, foeSay: '把你的住址和密碼交出來！', aya: '個人資料，不給！', skill: '盾牌徽章・個資守護！', lesson: '第 13 關：名字、地址、密碼，不隨便告訴別人。' },
     { part: 'pen', bp: 'penArm', fx: 'check', r2: 2.6, foeSay: '作文我幫你寫好了，抄就好！', aya: '謝謝，但我想自己寫。', skill: '工具腰帶・自己動手！', lesson: '第 10 關：AI 可以當幫手，但學習要自己來。' },
-    { part: 'legs', bp: 'antenna', fx: 'stomp', r2: 2.2, foeSay: '快轉傳！不轉就倒大楣！', aya: '先查證，再轉傳！', skill: '穩穩雙腳・不被牽著走！', lesson: '第 8 關：看到嚇人的消息，先停一下、查一查。' }
+    { part: 'legs', bp: 'antenna', fx: 'stomp', r2: 2.2, foeSay: '你說什麼都對！照我說的做就好！', aya: '先查證，不能只聽 AI 的！', skill: '穩穩雙腳・不被牽著走！', lesson: '第 8 關：AI 會順著你講、也會說錯，重要的事要查證。' }
   ];
-  const BOSS_NAME = { visor: '偏見眼罩', proj: '假照片投影機', mega: '亂編大喇叭', claw: '偷資料大爪', penArm: '代寫機械手', antenna: '轉傳天線' };
+  const BOSS_NAME = { visor: '偏見眼罩', proj: '假照片投影機', mega: '亂編大喇叭', claw: '偷資料大爪', penArm: '代寫機械手', antenna: '附和天線' };
   function skillShot(k, i) {
     const A = W.A, P = W.boss.userData, side = i % 2 ? -1 : 1;
     const partObj = () => A[k.part], bossObj = () => P[k.bp];

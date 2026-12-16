@@ -323,7 +323,7 @@ h1,h2{margin:0;font-weight:900}
     <div class="trio">
       <div><small>新零件卡</small><strong class="blue" id="d-part"></strong></div>
       <div><small id="d-stat-l"></small><strong id="d-stat"></strong></div>
-      <div><small>第一次就答對</small><strong id="d-quiz"></strong></div>
+      <div><small>小測驗</small><strong id="d-quiz"></strong></div>
     </div>
     <div class="row"><button class="btn white hidden" id="cert">看我的結業證書</button><button class="btn white hidden" id="nextlv"></button><div class="two"><button class="btn line" id="home" style="min-height:54px;font-size:18px">回到首頁</button><button class="btn line" id="again" style="min-height:54px;font-size:18px">再玩一次</button></div></div>
   </div>
@@ -1861,7 +1861,7 @@ const EN = { 'I like kittens.': ['I', ' like', ' kit', 'tens', '.'], 'The weathe
 const PAIRS = [['我喜歡小貓。', 'I like kittens.'], ['今天天氣很好。', 'The weather is nice today.']];
 
 const READ = {
-  A: { cuts: ['1,2,5,7'], parts: ['今天', '是', '下雨天', '地面', '積水'], say: '「今天／是／下雨天／地面／積水」，下雨了，地上積了好多水！' },
+  A: { cuts: ['1,2,5,7', '2,5,7'], parts: ['今天', '是', '下雨天', '地面', '積水'], say: '「今天／是／下雨天／地面／積水」，下雨了，地上積了好多水！' },
   B: { cuts: ['1,2,4,6,8'], parts: ['今天', '是', '下雨', '天地', '面積', '水'], say: '「今天／是／下雨／天地／面積／水」，天地？面積？字都一樣，意思卻變得好奇怪！' }
 };
 const S1 = '今天是下雨天地面積水';
@@ -2422,7 +2422,7 @@ LEVELS[7] = {
 
 const NO = (x, y, r = 34) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="none" stroke="#E8443A" stroke-width="8"/><path d="M${-r * 0.7} ${r * 0.7} L${r * 0.7} ${-r * 0.7}" stroke="#E8443A" stroke-width="8" stroke-linecap="round"/></g>`;
 const PRED = ['老實說「我不知道」', '編一個聽起來很像真的答案', '安靜不回答'];
-const HABITS = [['它在猜，不是在查', '燈泡'], ['語氣永遠很有把握', '唱歌'], ['會順著你的話講', '好朋友'], ['講話很像人', '客人'], ['資料可能舊了、偏了', '月曆']];
+const HABITS = [['它在猜，不是在查', '燈泡'], ['語氣永遠很有把握', '唱歌'], ['會順著你的話講', '好朋友'], ['聽起來像人，但不是人', '客人'], ['資料可能舊了、偏了', '月曆']];
 
 const STORY = [
   { mood: 'think', text: '今天的任務：檢查我說的話能不能相信。先猜猜看：如果我不知道答案，你覺得我會怎麼做？',
@@ -2434,15 +2434,15 @@ const STORY = [
     svg: `<rect width="400" height="360" fill="#FCDDEB"/>${A('pop', 0, pic('蜜蜂', 80, 90, 110))}${A('pop', 0.4, pic('牙膏', 200, 96, 100))}${A('pop', 0.9, NO(200, 96, 52))}${A('pop', 1.3, '<path d="M250 96 h30" stroke="#15172A" stroke-width="6" stroke-linecap="round"/><path d="M272 84 l12 12 -12 12" fill="none" stroke="#15172A" stroke-width="6" stroke-linecap="round"/>')}${A('pop', 1.5, pic('大人', 330, 100, 120))}${A('pop', 2.0, label(200, 200, '我順著問題說「對」', '#15172A', '#fff', 20))}${A('pop', 2.4, label(200, 270, '要馬上告訴大人', '#2F9E55', '#fff'))}` },
   { mood: 'think', text: (P) => `還記得你剛剛猜的嗎？你選了「${PRED[P.pred] || '…'}」。${P.pred === 1 ? '你猜對了！' : '其實，'}我不知道的時候，常常不會說「我不知道」，而是拼出一個很像真的答案。這叫「幻覺」。`,
     svg: `<rect width="400" height="360" fill="#F3F3F1"/>${PRED.map((t, i) => A('pop', 0.2 + i * 0.3, `<g transform="translate(20 ${30 + i * 76})"><rect width="360" height="62" rx="16" fill="${i === 1 ? '#1D3FE0' : '#fff'}"/><text x="180" y="40" text-anchor="middle" font-size="21" font-weight="900" fill="${i === 1 ? '#fff' : '#5A5E70'}">${t}</text></g>`)).join('')}${ring(352, 137, 22, 1.4)}${A('pop', 1.8, label(200, 270, 'AI 常常會這樣！', '#FF6B2C', '#fff'))}` },
-  { mood: 'learn', text: '我承認，我有五個「壞習慣」：在猜不是在查、語氣永遠很有把握、會順著你的話講、講話很像人、資料可能舊了或偏了。',
+  { mood: 'learn', text: '我有五個容易讓你上當的地方：我在猜不是在查、語氣很有把握、會順著你講、聽起來像人但不是人、資料可能舊了。',
     svg: `<rect width="400" height="360" fill="#DCE3FF"/>${HABITS.map(([t, ic], i) => A('pop', 0.2 + i * 0.3, `<g transform="translate(16 ${14 + i * 64})"><rect width="368" height="56" rx="16" fill="#fff"/><circle cx="30" cy="28" r="18" fill="#FF6B2C"/><text x="30" y="35" text-anchor="middle" font-size="20" font-weight="900" fill="#fff">${i + 1}</text>${pic(ic, 82, 28, 46)}<text x="116" y="36" font-size="20" font-weight="900">${t}</text></g>`)).join('')}` },
   { mood: 'happy', text: '所以重要的事，要到可靠的書或網站查證。和身體、安全、金錢有關的事，千萬不要只聽我的，要馬上告訴大人！',
     svg: `<rect width="400" height="360" fill="#DFF3E6"/>${A('pop', 0.1, `<rect x="20" y="24" width="170" height="170" rx="22" fill="#fff"/>${pic('書', 105, 90, 100)}<text x="105" y="176" text-anchor="middle" font-size="20" font-weight="900">重要的事查證</text>`)}${A('pop', 0.6, `<rect x="210" y="24" width="170" height="170" rx="22" fill="#fff"/>${pic('大人', 295, 90, 100)}<text x="295" y="176" text-anchor="middle" font-size="20" font-weight="900">問大人</text>`)}${A('pop', 1.1, `<g transform="translate(200 214)">${[['醫藥箱', -110], ['錢', 0], ['電話', 110]].map(([w, x]) => pic(w, x, 26, 52)).join('')}</g>`)}${A('pop', 1.6, label(200, 286, '身體・安全・金錢 → 問大人', '#E8443A', '#fff', 19))}` }
 ];
 const MORE = '<b>想知道更多</b><br>AI 被訓練成有禮貌、討人喜歡，所以容易給你「<b>想聽的答案</b>」，而不是「<b>正確的答案</b>」。<br>AI 不會為錯誤負責；照著做之後的後果，是由使用的人承擔。所以越重要的事，越要比對<b>兩個以上</b>可靠的來源。';
 const BRIDGE = [
-  { mood: 'happy', text: '來當我的小老師！我們分四步：判斷真假、抓出附和、風險紅綠燈、最後幫我改作業。',
-    svg: () => `<rect width="400" height="360" fill="#FFF1BF"/>${[['書', '真還是假'], ['好朋友', '抓附和'], ['醫藥箱', '紅綠燈'], ['作業簿', '改作業']].map(([w, t], i) => A('pop', i * 0.25, `<g transform="translate(${20 + (i % 2) * 186} ${20 + Math.floor(i / 2) * 140})"><rect width="174" height="128" rx="20" fill="#fff"/>${pic(w, 87, 54, 70)}<text x="87" y="114" text-anchor="middle" font-size="19" font-weight="900">${i + 1}. ${t}</text></g>`)).join('')}` }
+  { mood: 'happy', text: '來當我的小老師！我們分四步：判斷真假、看我會不會順著你說、風險紅綠燈、最後幫我改作業。',
+    svg: () => `<rect width="400" height="360" fill="#FFF1BF"/>${[['書', '真還是假'], ['好朋友', '會順著我嗎'], ['醫藥箱', '紅綠燈'], ['作業簿', '改作業']].map(([w, t], i) => A('pop', i * 0.25, `<g transform="translate(${20 + (i % 2) * 186} ${20 + Math.floor(i / 2) * 140})"><rect width="174" height="128" rx="20" fill="#fff"/>${pic(w, 87, 54, 70)}<text x="87" y="114" text-anchor="middle" font-size="19" font-weight="900">${i + 1}. ${t}</text></g>`)).join('')}` }
 ];
 
 /* ---- 遊戲資料 ---- */
@@ -2474,7 +2474,7 @@ const HW = [
   { ic: '月亮', t: '月亮的光是反射太陽光。', ok: true }
 ];
 const FIX = ['這句怪怪的。', '最高的山是玉山，請改成「玉山」。', '全部重寫。'];
-const NAMES = ['真還是假', '抓附和', '紅綠燈', '改作業'];
+const NAMES = ['真還是假', '會順著我嗎', '紅綠燈', '改作業'];
 
 document.head.insertAdjacentHTML('beforeend', `<style>
 .big-card{background:#fff;border-radius:22px;padding:10px 12px;display:flex;align-items:center;gap:12px}
@@ -2500,7 +2500,7 @@ const game = (() => {
           : `<div class="wiki">${picon('書', 44)}<div><b style="color:#1D3FE0">小百科：</b>${f.wiki}</div></div><div class="feed">${st.ans === f.ok ? '✓ 你判斷對了！' : '✗ 小百科說的跟你想的不一樣'}</div>`}`;
       m.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => { st.ans = b.dataset.a === '1'; if (st.ans === f.ok) st.factRight++; G.say(f.ok ? '這句是真的！不過你有發現嗎？我說真話和說錯話的時候，語氣都一樣有把握。' : '這句是我瞎編的！可是我說得超有自信，對不對？所以要查證。', f.ok ? 'happy' : 'huh'); render(G); });
       const last = st.i === FACTS.length - 1;
-      G.setNext(st.ans == null ? '先判斷，再查小百科' : last ? '下一步：抓附和' : '下一句', st.ans != null, () => { st.ans = null; if (last) { st.part = 1; st.lead = null; st.fix = null; G.say('這次換你問我問題。選一個問題問我，注意我怎麼回答！', 'think'); } else st.i++; render(G); });
+      G.setNext(st.ans == null ? '先判斷，再查小百科' : last ? '下一步：會順著我嗎' : '下一句', st.ans != null, () => { st.ans = null; if (last) { st.part = 1; st.lead = null; st.fix = null; G.say('這次換你問我問題。選一個問題問我，注意我怎麼回答！', 'think'); } else st.i++; render(G); });
       return;
     }
     if (st.part === 1) {
@@ -2557,7 +2557,7 @@ const QUIZ = [
 
 LEVELS[8] = {
   no: 8, title: 'AI 為什麼會誤導我們', part: '雙腳',
-  tasks: { story: '任務：檢查阿芽說的話', bridge: '當阿芽的小老師', game: '真假、附和、紅綠燈、改作業', quiz: '本關 3 題，答錯可以再試' },
+  tasks: { story: '任務：檢查阿芽說的話', bridge: '當阿芽的小老師', game: '真假、順著說、紅綠燈、改作業', quiz: '本關 3 題，答錯可以再試' },
   story: STORY, more: MORE,
   bridge: BRIDGE, bridgeGo: '開始檢查',
   game, quiz: QUIZ,
@@ -3332,7 +3332,7 @@ function makeQuiz() { return shuffle(FINAL.slice()).slice(0, 10); }
 
 LEVELS[14] = {
   no: 14, title: '打造我的 AI 分類機', part: '盆栽小芽＋披風',
-  tasks: { story: '任務：做一台自己的分類機', bridge: '', game: '選任務、給例子、測試修正、安全規則', quiz: '期末總測驗：10 題，不計分' },
+  tasks: { story: '任務：做一台自己的分類機', bridge: '', game: '選任務、給例子、測試修正、安全規則', quiz: '期末總測驗：10 題，答錯可以再試' },
   story: STORY, more: MORE,
   bridge: BRIDGE, bridgeGo: '開始設計',
   game, quiz: makeQuiz(), makeQuiz,
@@ -4109,7 +4109,7 @@ const Saga = (() => {
       [0.44, A.belt], [0.47, A.pack], [0.50, A.legs], [0.535, A.body],
       [0.70, A.ears], [0.735, A.antenna], [0.77, A.keyboard],
       [0.91, A.camEye], [0.94, A.armL], [0.955, A.armR], [0.985, A.face]];
-    const WORLD_AT = [[0.13, 3, '盾牌、放大鏡、護目鏡……掉進了 AI 小鎮！'], [0.38, 2, '書包、腰帶、雙腳、身體……掉進了圖書館！'], [0.63, 1, '耳朵、天線、鍵盤……掉進了語言工廠！'], [0.84, 0, '鏡頭眼、雙手、螢幕臉……']];
+    const WORLD_AT = [[0.13, 3, '盾牌、放大鏡、護目鏡……掉進了 AI 小公民！'], [0.38, 2, '書包、腰帶、雙腳、身體……掉進了聰明使用館！'], [0.63, 1, '耳朵、天線、鍵盤……掉進了語言工廠！'], [0.84, 0, '鏡頭眼、雙手、螢幕臉……']];
     const SND = ['咻——', '喀啦！', '啪！', '碰！', '咚！'];
     const front = [V(-4.5, 4.5, 1), V(4.2, 5, 0.5), V(-2.6, 6.2, -1.5), V(2.8, 6.5, -2), V(-5.2, 2.6, -1.8), V(5.4, 3, -1.4)];
     const FLY = 13.5;
@@ -4123,7 +4123,7 @@ const Saga = (() => {
       { d: 7, enter() { fx.sky('day'); SFX.play('whoosh'); }, up(p, t, dt, s) {
         const e = ease(p);
         view = { look: lerpV(V(-112, -6, -12), V(0, 3, -3), e), dir: V(0.15 + e * 0.15, 0.45 - e * 0.15, 1), r: 17 - Math.sin(e * Math.PI) * 3 - e * 5 };
-        once(s, 'a', t > 0.3, () => fx.cap('AI 的世界裡，漂著四座浮島：教室草原、語言工廠、圖書館，還有 AI 小鎮。'));
+        once(s, 'a', t > 0.3, () => fx.cap('AI 的世界裡，漂著四座浮島：阿芽學習中、語言工廠、聰明使用館，還有 AI 小公民。'));
         once(s, 'b', t > 4.2, () => { fx.cap('世界的盡頭，有一座黑漆漆的岩漿島……'); fx.sky('fog'); setFog(0x5C4C7A, 0.008); });
       } },
       { d: 4.6, enter() { fx.sky('hero'); fx.speed(true, '#FFF6C8'); SFX.play('whoosh'); SFX.play('sparkle'); faceOf(A, 'yay'); A.pose.R = 2.5; A.hop = 0; }, up(p, t, dt, s) {
@@ -4205,7 +4205,7 @@ const Saga = (() => {
         once(s, 'land', t > 1.1, () => { SFX.play('land'); burst(wpos(A.chip), 20, 4); shake = 0.7; fx.boom('咚！', 50, 40, '#fff', -6); fx.impact(clock); });
         once(s, 'g', t > 1.5, () => fx.gray(true));
         once(s, 'off', t > 2.4, () => { chipOf(A, 'off'); SFX.play('thump'); });
-        once(s, 'c', t > 2.0, () => fx.cap('最後，只剩下一顆小小的晶片，掉在世界一的教室草原上。'));
+        once(s, 'c', t > 2.0, () => fx.cap('最後，只剩下一顆小小的晶片，掉在世界一「阿芽學習中」。'));
       } },
       { d: 5.2, enter() { fx.gray(false); fx.sky('fog'); W.boss.visible = true; SFX.play('laugh'); W.rim.intensity = 2; }, up(p, t, dt, s) {
         view = { look: lerpV(V(0, 6, -7.6), V(-45, -2, -14), ease(seg(t, 1.8, 5))), dir: V(0.3, 0.3, 1), r: 8 + ease(seg(t, 1.8, 5)) * 26 };
@@ -4253,13 +4253,13 @@ const Saga = (() => {
      阿芽用每個世界學到的道具，一個一個拆掉亂碼魔王身上的「壞用法」零件；最後魔王變回一顆邪惡晶片，被收進證物盒。 */
   const SKILLS = [
     { part: 'goggles', bp: 'visor', fx: 'rainbow', r2: 2.2, foeSay: '戴上偏見眼罩，我只看得見跟我一樣的！', aya: '每個人都該被公平對待。', skill: '彩虹護目鏡・公平之眼！', lesson: '第 11 關：AI 看的例子不夠多元，就會不公平。' },
-    { part: 'magnifier', bp: 'proj', fx: 'lens', r2: 2.6, foeSay: '看！這張照片百分之百是真的！', aya: '等等，我仔細看看……', skill: '放大鏡・破綻搜查！', lesson: '第 12 關：AI 做的假照片，常常藏著破綻。', boom: '6 根手指？假的！' },
+    { part: 'magnifier', bp: 'proj', fx: 'lens', r2: 2.6, foeSay: '看！這張照片百分之百是真的！', aya: '等等，我仔細看看……', skill: '放大鏡・破綻搜查！', lesson: '第 12 關：AI 做的假照片常藏著破綻，要查來源、不隨便轉傳。', boom: '6 根手指？假的！' },
     { part: 'pack', bp: 'mega', fx: 'card', r2: 1.9, foeSay: '月亮是起司做的！我說的都是真的！', aya: '我先翻書查一查。', skill: '資料卡・先查再說！', lesson: '第 9 關：不確定的事，要找可靠的資料確認。' },
     { part: 'badge', bp: 'claw', fx: 'shield', r2: 2.6, foeSay: '把你的住址和密碼交出來！', aya: '個人資料，不給！', skill: '盾牌徽章・個資守護！', lesson: '第 13 關：名字、地址、密碼，不隨便告訴別人。' },
     { part: 'pen', bp: 'penArm', fx: 'check', r2: 2.6, foeSay: '作文我幫你寫好了，抄就好！', aya: '謝謝，但我想自己寫。', skill: '工具腰帶・自己動手！', lesson: '第 10 關：AI 可以當幫手，但學習要自己來。' },
-    { part: 'legs', bp: 'antenna', fx: 'stomp', r2: 2.2, foeSay: '快轉傳！不轉就倒大楣！', aya: '先查證，再轉傳！', skill: '穩穩雙腳・不被牽著走！', lesson: '第 8 關：看到嚇人的消息，先停一下、查一查。' }
+    { part: 'legs', bp: 'antenna', fx: 'stomp', r2: 2.2, foeSay: '你說什麼都對！照我說的做就好！', aya: '先查證，不能只聽 AI 的！', skill: '穩穩雙腳・不被牽著走！', lesson: '第 8 關：AI 會順著你講、也會說錯，重要的事要查證。' }
   ];
-  const BOSS_NAME = { visor: '偏見眼罩', proj: '假照片投影機', mega: '亂編大喇叭', claw: '偷資料大爪', penArm: '代寫機械手', antenna: '轉傳天線' };
+  const BOSS_NAME = { visor: '偏見眼罩', proj: '假照片投影機', mega: '亂編大喇叭', claw: '偷資料大爪', penArm: '代寫機械手', antenna: '附和天線' };
   function skillShot(k, i) {
     const A = W.A, P = W.boss.userData, side = i % 2 ? -1 : 1;
     const partObj = () => A[k.part], bossObj = () => P[k.bp];
@@ -4675,7 +4675,7 @@ function shuffleOpts(q) { const idx = q.opts.map((_, i) => i); for (let i = idx.
 function goQuiz() { if (S.L.makeQuiz) S.L.quiz = S.L.makeQuiz(); S.L.quiz = S.L.quiz.map(shuffleOpts); setSteps(2, S.L.tasks.quiz); S.qi = 0; S.firstTry = 0; S.qDone = false; S.wrong = new Set(); show('v-lesson'); renderQuiz(); }
 function renderQuiz() {
   const QZ = S.L.quiz, Q = QZ[S.qi];
-  $('#main').innerHTML = `<div class="q" style="display:flex;flex-direction:column;gap:10px"><div class="qn">第 ${S.qi + 1} 題，共 ${QZ.length} 題・不計分</div><h2>${Q.q}</h2>
+  $('#main').innerHTML = `<div class="q" style="display:flex;flex-direction:column;gap:10px"><div class="qn">第 ${S.qi + 1} 題，共 ${QZ.length} 題・答錯沒關係，可以再試</div><h2>${Q.q}</h2>
     ${Q.opts.map((o, i) => `<button class="opt ${S.qDone && i === Q.a ? 'right' : ''} ${S.wrong.has(i) ? 'wrong' : ''}" data-i="${i}" ${S.qDone || S.wrong.has(i) ? 'disabled' : ''}><b>${'ABC'[i]}</b>${o}</button>`).join('')}</div>`;
   $('#main').querySelectorAll('.opt').forEach((b) => b.onclick = () => answer(+b.dataset.i, b));
   if (!S.qDone && !S.wrong.size) say('選一個你覺得對的答案吧！', 'think');
@@ -4701,7 +4701,7 @@ function finish() {
   $('#done-text').textContent = L.doneText;
   $('#d-part').textContent = L.part;
   $('#d-stat-l').textContent = statL; $('#d-stat').textContent = statV;
-  $('#d-quiz').textContent = `${S.firstTry} / ${L.quiz.length}`;
+  $('#d-quiz').textContent = S.firstTry === L.quiz.length ? '全對 ⭐' : '完成 ✓';
   show('v-done');
   const top = $('.top-o'), body = $('#v-done .body');
   body.classList.add('wait'); top.classList.remove('evo');
