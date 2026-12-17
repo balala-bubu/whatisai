@@ -1989,8 +1989,8 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .scene{background:#DCE3FF;border-radius:20px;overflow:hidden}.scene svg{display:block;width:100%;height:auto}
 .cutrow{display:flex;justify-content:center;align-items:center;background:#fff;border-radius:20px;padding:8px 4px}
 .cutrow .ch{font-size:21px;font-weight:900;width:19px;text-align:center}
-.cutrow .gap{width:13px;height:50px;border-radius:6px;display:grid;place-items:center;background:#ECECE8;position:relative}
-.cutrow .gap:before{content:"";position:absolute;inset:-8px -9px}
+.cutrow .gap{width:13px;height:50px;border-radius:6px;display:grid;place-items:center;background:#ECECE8;position:relative;z-index:1}
+.cutrow .gap:before{content:"";position:absolute;inset:-12px -11.5px}
 .cutrow .gap{background:transparent;border:2px dashed #B9BBC6;cursor:pointer}
 .cutrow .gap:not(.on):hover,.cutrow .gap:not(.on):active,.cutrow .gap:not(.on):focus-visible{background:#FFE9DE;border-color:var(--orange)}
 .cutrow .gap:not(.on):hover:after,.cutrow .gap:not(.on):active:after,.cutrow .gap:not(.on):focus-visible:after{content:"✂";font-size:14px;color:var(--orange);width:auto;height:auto;background:none}
@@ -2031,15 +2031,14 @@ const game = (() => {
       const found = ['A', 'B'].filter((k) => st.found.has(k)).length;
       m.innerHTML = partBar(0, ['切切看', '比比看', '數數看'])
         + `<div class="gamehead"><span>已找到 ${found}／2 種切法</span><div class="meter"><i style="width:${found * 50}%"></i></div></div>
-        <div class="scene">${scene0(st.last)}</div>
         ${cutUI(S1, st.cuts, st.glow ? new Set(GLOW[st.glow]) : new Set(), st.demo ? 1 : -1)}
-        <button class="btn ghost" id="readit">唸唸看，是什麼意思？</button>
-        <div style="display:flex;justify-content:flex-end;margin-top:-4px"><button class="small" id="reset" style="min-height:40px;padding:4px 14px" ${st.cuts.size ? '' : 'disabled'}>重來</button></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:-4px"><span class="note" style="font-size:14px">切好按下面的「唸唸看」</span><button class="small" id="reset" style="min-height:40px;padding:4px 14px" ${st.cuts.size ? '' : 'disabled'}>重來</button></div>
+        <div class="scene">${scene0(st.last)}</div>
         <div class="card" style="padding:10px">${blocksHTML(split(S1, st.cuts), null, null, true)}</div>
         <div class="chips" style="justify-content:center">${['A', 'B'].map((k) => `<span class="chip ${st.found.has(k) ? 'ok' : ''}">${st.found.has(k) ? '✓ ' + (k === 'A' ? '地面積水' : '天地、面積') : '？ 還沒找到'}</span>`).join('')}</div>`;
       bindGaps(G);
       m.querySelector('#reset').onclick = () => { st.cuts = new Set(); st.demo = false; st.last = null; idle(G); render(G); };
-      m.querySelector('#readit').onclick = () => {
+      const readIt = () => {
         const key = [...st.cuts].sort((a, b) => a - b).join(','), hit = ['A', 'B'].find((k) => READ[k].cuts.includes(key));
         st.tries++; st.demo = false; idle(G);
         st.last = hit || null;
@@ -2056,12 +2055,14 @@ const game = (() => {
             [...st.cuts].forEach((c) => { if (!want.has(c)) st.cuts.delete(c); });
             const next = [...want].sort((a, b) => a - b).find((c) => !st.cuts.has(c));
             if (next != null) st.cuts.add(next);
-            G.say(`我來示範：先把不對的刀收起來，再在「${S1[next]}」後面切一刀。剩下的換你接著切完，再按「唸唸看」！`, 'think');
+            G.say(`我來示範：先把不對的刀收起來，再在「${S1[next]}」後面切一刀。剩下的換你接著切完，再按下面的「唸唸看」！`, 'think');
           }
         }
         render(G);
       };
-      G.setNext(st.found.size === 2 ? '下一部分：比比看' : `還有 ${2 - st.found.size} 種切法沒找到`, st.found.size === 2, () => { clearTimeout(st.idleT); st.part = 1; st.si = 0; st.cuts = new Set(); st.shown = false; G.say('現在換你斷詞：把句子切成一個一個「詞」，再看看我是怎麼切的。', 'think'); render(G); });
+      /* 「唸唸看」放在固定在底部的主按鈕上，手機上不會被蓋住或需要往下捲 */
+      if (st.found.size < 2) { G.setNext(st.cuts.size ? '唸唸看，是什麼意思？' : '先在字中間切一刀', st.cuts.size > 0, readIt); return; }
+      G.setNext('下一部分：比比看', true, () => { clearTimeout(st.idleT); st.part = 1; st.si = 0; st.cuts = new Set(); st.shown = false; G.say('現在換你斷詞：把句子切成一個一個「詞」，再看看我是怎麼切的。', 'think'); render(G); });
       return;
     }
     if (st.part === 1) {
@@ -2108,7 +2109,7 @@ const game = (() => {
     G.setNext(ok ? (last ? '去做小測驗' : '下一組') : '數一數，選一個答案', ok, () => { if (last) G.done(); else { st.pi++; st.ans = null; G.say('再比一組！', 'think'); render(G); } });
   }
   return {
-    start(G) { if (st) clearTimeout(st.idleT); st = { part: 0, cuts: new Set([1]), demo: true, found: new Set(), tries: 0, wrong: 0, glow: null, zhMore: 0 }; G.say('字和字中間的小縫可以點，點一下就切一刀！我先幫你在「今天」後面切了一刀，再點一次可以收起來。切好按「唸唸看」，找出兩種不一樣的切法！', 'think'); idle(G); render(G); },
+    start(G) { if (st) clearTimeout(st.idleT); st = { part: 0, cuts: new Set([1]), demo: true, found: new Set(), tries: 0, wrong: 0, glow: null, zhMore: 0 }; G.say('字和字中間的小縫可以點，點一下就切一刀！我先幫你在「今天」後面切了一刀，再點一次可以收起來。切好按最下面的「唸唸看」，找出兩種不一樣的切法！', 'think'); idle(G); render(G); },
     stat() { return ['找到的意思', `${st ? st.found.size : 0} / 2`]; }
   };
 })();
