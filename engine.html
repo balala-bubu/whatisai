@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 溫暖、清楚的國小手機課程；阿芽是孩子要教的 AI 小徒弟
-   IDEA: 一本拿在手上的闖關小冊：看故事 → 玩遊戲 → 小測驗 → 拿零件
+   IDEA: 一本拿在手上的闖關小冊：看故事 → 玩遊戲 → 小測驗 → 回顧 → 拿零件
    PICTURE: 3D 阿芽（晶片→裝上螢幕臉）＋像照片卡一樣的扁平插圖；首頁阿芽站在每個世界的立體浮島上
    COLOUR and TYPE: 藍 #1D3FE0 主色、黃橘粉綠只做裝飾；粉圓 Huninn
    LAYOUT: 手機優先（390 寬）：上方進度與任務、中間內容、下方阿芽對話與大按鈕 */
@@ -27,7 +27,7 @@ h1,h2{margin:0;font-weight:900}
 .circle.read[aria-pressed=true]{background:var(--blue)}
 .circle.read[aria-pressed=true] path{fill:#fff;stroke:#fff}
 .top{display:flex;align-items:center;gap:10px}
-.steps{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;font-size:12px;font-weight:700;text-align:center;color:var(--muted)}
+.steps{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;font-size:12px;font-weight:700;text-align:center;color:var(--muted)}
 .steps div{display:flex;flex-direction:column;gap:4px}
 .steps i{height:9px;border-radius:5px;background:var(--lock)}
 .steps .ok{color:var(--green)}.steps .ok i{background:var(--green)}
@@ -121,6 +121,15 @@ h1,h2{margin:0;font-weight:900}
 .hero .btn.go{background:var(--yellow);color:var(--ink);box-shadow:0 6px 0 rgba(0,0,0,.2)}
 .hero .btn.go[disabled]{background:rgba(255,255,255,.3);color:#fff;box-shadow:none}
 /* 卡關再試：開場提示 */
+.rv-goal{background:#DCE3FF;border-radius:22px;padding:14px 16px;font-size:18px;font-weight:700;line-height:1.6}.rv-goal b{display:block;font-size:14px;color:var(--blue);margin-bottom:2px}
+.rv-h{font-size:16px;font-weight:900;margin:4px 4px 0}
+.rv-list{display:flex;flex-direction:column;gap:8px}
+.rv-card{display:flex;gap:12px;align-items:center;text-align:left;width:100%;min-height:64px;border-radius:20px;padding:12px 14px;background:#fff;border:3px dashed #B9BBC6;font:inherit;color:var(--muted);font-size:16px;font-weight:700;cursor:pointer}
+.rv-card.open{border:3px solid var(--green);color:var(--ink);font-size:18px;line-height:1.55}.rv-card.fresh{animation:pop .35s ease-out}
+.rv-card p{margin:0}
+.rv-n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--lock);color:var(--ink);font-weight:900;font-size:17px}
+.rv-card.open .rv-n{background:var(--green);color:#fff}
+.rv-think{background:#FFF4C7;border:3px solid var(--yellow);border-radius:22px;padding:14px 16px;font-size:18px;font-weight:700;line-height:1.6}.rv-think b{display:block;font-size:14px;color:#9A6B00;margin-bottom:2px}.rv-think small{display:block;font-size:14px;color:var(--muted);font-weight:500;margin-top:4px}
 .hint{background:#FFF4C7;border:3px solid var(--yellow);border-radius:22px;padding:14px 16px;font-size:19px;font-weight:700;line-height:1.6}
 .hint b{display:block;color:#C2541B;font-size:15px;font-weight:900;margin-bottom:2px}
 /* 故事 */
@@ -1125,7 +1134,7 @@ const LEVELS = {};
 /*__LEVELS__*/
 
 /* ================= 流程引擎 ================= */
-const STEPS = ['看故事', '玩遊戲', '小測驗', '拿零件'];
+const STEPS = ['看故事', '玩遊戲', '小測驗', '回顧', '拿零件'];
 const TEST = location.hash === '#test';
 const S = { L: null, step: 0, picks: {}, panel: 0, more: false, qi: 0, wrong: new Set(), firstTry: 0, qDone: false, saying: '' };
 const views = ['v-home', 'v-intro', 'v-lesson', 'v-done'];
@@ -1352,7 +1361,7 @@ function renderQuiz() {
   $('#main').querySelectorAll('.opt').forEach((b) => b.onclick = () => answer(+b.dataset.i, b));
   if (!S.qDone && !S.wrong.size) say('選一個你覺得對的答案吧！', 'think');
   const lastQ = S.qi === QZ.length - 1;
-  setNext(lastQ ? '讓阿芽進化' : '下一題', S.qDone, () => { if (lastQ) finish(); else { S.qi++; S.qDone = false; S.wrong = new Set(); renderQuiz(); } });
+  setNext(lastQ ? (S.L.review ? '回顧學到什麼' : '讓阿芽進化') : '下一題', S.qDone, () => { if (lastQ) (S.L.review ? goReview() : finish()); else { S.qi++; S.qDone = false; S.wrong = new Set(); renderQuiz(); } });
 }
 function answer(i, b) {
   const Q = S.L.quiz[S.qi];
@@ -1361,9 +1370,25 @@ function answer(i, b) {
 }
 
 /* 拿零件：進化演出 */
+/* 學習回顧：翻開每一張重點卡，才能去拿零件 */
+function goReview() { S.opened = new Set(); S.justOpened = -1; setSteps(3, '翻開每一張卡，回顧這一關學到什麼'); show('v-lesson'); renderReview(); say('我們一起來回顧這一關學到的事！把每一張卡片翻開看看。', 'happy'); }
+function renderReview() {
+  const R = S.L.review, all = S.opened.size === R.points.length;
+  $('#main').innerHTML = `<div class="rv-goal"><b>這一關的目標</b>${R.goal}</div>
+    <div class="rv-h">我學到了（${S.opened.size}／${R.points.length}）</div>
+    <div class="rv-list">${R.points.map((t, i) => S.opened.has(i)
+      ? `<div class="rv-card open${i === S.justOpened ? ' fresh' : ''}"><span class="rv-n">${i + 1}</span><p>${t}</p></div>`
+      : `<button class="rv-card" data-rv="${i}" aria-label="翻開第 ${i + 1} 張重點卡"><span class="rv-n">${i + 1}</span><p>點一下，翻開第 ${i + 1} 個重點</p></button>`).join('')}</div>
+    ${all ? `<div class="rv-think"><b>想一想</b>${R.think}<small>不用作答，可以說給家人或同學聽聽看。</small></div>` : ''}`;
+  $('#main').querySelectorAll('[data-rv]').forEach((b) => b.onclick = () => {
+    const i = +b.dataset.rv; S.opened.add(i); S.justOpened = i; SFX.play('tap'); renderReview();
+    say(S.opened.size === R.points.length ? '全部翻開了！最後想一想下面的問題，想好就去拿零件吧。' : R.points[i], S.opened.size === R.points.length ? 'yay' : 'learn');
+  });
+  setNext(all ? '讓阿芽進化' : `還有 ${R.points.length - S.opened.size} 張卡沒翻開`, all, finish);
+}
 function finish() {
   const L = S.L, n = L.no, was = isDone(n), from = doneCount() - (was ? 1 : 0);
-  setSteps(3, '阿芽要進化了！');
+  setSteps(4, '阿芽要進化了！');
   SFX.play('evolve');
   const P = prog(); P.done[n] = { firstTry: S.firstTry, at: Date.now() }; store.set('ayaProgress', P);
   Timer.levelDone();
